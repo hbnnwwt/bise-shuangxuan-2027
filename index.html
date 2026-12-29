@@ -675,6 +675,58 @@ textarea.input{resize:vertical;min-height:84px}
 .stu-chip.asg i{color:#8a6414}
 .wait-list div span:last-child{text-align:right;word-break:break-word;max-width:68%}
 
+/* —— 学生自拟题目 —— */
+.self-entry{width:100%;display:flex;align-items:center;gap:8px;margin-top:8px;background:linear-gradient(135deg,#fffaf0,#fbf3e2);border:1px solid #f0e2c4;border-radius:14px;padding:9px 12px;text-align:left;font-size:11.5px;line-height:1.5;color:#6b5418}
+.self-entry .ic{flex:none;color:var(--gold)}
+.self-entry span:not(.sp){flex:1;min-width:0}
+.self-entry b{color:#5c4310}
+.self-entry .sp{flex:none;display:inline-flex;align-items:center;gap:1px;color:#8a6414;font-weight:700;white-space:nowrap}
+.self-entry.on{background:linear-gradient(135deg,#f2faf6,#e9f5ee);border-color:#cfe4d6;color:#2a5a4f}
+.self-entry.on .ic,.self-entry.on .sp{color:var(--green)}
+.self-entry.on b{color:#1f4a3f}
+.pick-self-intro{margin:5px 0 0;font-size:11px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.pick-item.self-pick{background:linear-gradient(135deg,#fffaf0,#fbf3e2);border-color:#f0e2c4}
+.pick-item.self-pick .pick-rank span{color:#8a6414;font-size:11px}
+.self-submitted{padding:14px 15px;border-color:#eadfc4;background:linear-gradient(160deg,#fffdf7,#fbf4e4);margin-bottom:10px}
+.self-submitted.ok{border-color:#cfe4d6;background:linear-gradient(160deg,#f7fcf9,#eef8f2)}
+.ss-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.ss-kicker{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#8a6414;background:rgba(255,255,255,.65);border-radius:99px;padding:2px 9px}
+.self-submitted.ok .ss-kicker{color:#1f6a50;background:rgba(255,255,255,.7)}
+.ss-date{font-size:10.5px;color:var(--muted)}
+.ss-title{margin:0;font-family:var(--serif);font-size:16.5px;font-weight:800;line-height:1.5;color:var(--ink);word-break:break-word}
+.ss-intro{margin:7px 0 0;font-size:12.5px;line-height:1.75;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.ss-note{margin-top:9px;font-size:11px;line-height:1.6;color:var(--muted)}
+.self-form{padding:14px 15px;margin-bottom:10px}
+.self-form .field>span{font-size:12px}
+.sf-count{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:10.5px;color:var(--muted);line-height:1.5}
+.sf-count b{color:var(--ink-2);font-weight:600}
+.self-off{display:flex;gap:8px;align-items:flex-start;padding:12px 13px;font-size:11.5px;line-height:1.65;color:var(--ink-2);margin-bottom:10px}
+.self-off .ic{flex:none;margin-top:1px;color:var(--muted)}
+.asg-intro{margin:9px 0 0;font-size:12.5px;line-height:1.75;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.assign-card.self-ok{border-color:#cfe4d6;background:linear-gradient(160deg,#f8fcfa,#eaf6ef)}
+.assign-card.self-ok .asg-kicker{color:#1f6a50;background:#e3f2e9}
+.assign-card.self-ok .asg-meta{color:#2a5a4f}
+.sr-assign.self{color:#1f6a50}
+.sr-assign.self .ic{color:var(--green)}
+.asg-tip-self{color:#1f6a50}
+.sub-self{display:flex;align-items:flex-start;gap:6px;margin-top:6px;padding:7px 9px;background:#fbf6ea;border:1px solid #eee0c2;border-radius:10px;font-size:11px;line-height:1.55;color:#6b5418}
+.sub-self .st-tag{flex:none;display:inline-flex;align-items:center;gap:3px;font-weight:700;color:#8a6414}
+.sub-self b{font-weight:600;word-break:break-word}
+.self-apps{padding:2px 14px}
+.self-app{padding:12px 0;border-bottom:1px dashed var(--line)}
+.self-app:last-child{border-bottom:0}
+.sa-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sa-who{font-size:12.5px;font-weight:700;color:var(--ink);min-width:0}
+.sa-who span{margin-left:6px;font-size:10.5px;font-weight:400;color:var(--muted)}
+.sa-title{margin:7px 0 0;font-size:13.5px;font-weight:700;line-height:1.55;color:var(--ink);word-break:break-word}
+.sa-intro{margin:5px 0 0;font-size:12px;line-height:1.7;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.sa-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sa-foot>span{flex:1;min-width:0;font-size:10.5px;color:var(--muted);line-height:1.5}
+.adj-self{margin-top:3px;padding:5px 7px;background:#fbf6ea;border:1px solid #eee0c2;border-radius:8px;font-size:10.5px;line-height:1.55;color:#6b5418;word-break:break-word}
+.adj-self b{font-size:11px;color:#5c4310}
+.stu-chip.asg.self{background:#f0f8f4;border-color:#cfe4d6}
+.stu-chip.asg.self i{color:#1f6a50}
+
 .cmp-table td.best{color:var(--brand-ink);font-weight:800}
 
 </style>
@@ -746,9 +798,10 @@ const AUTH_KEY = 'bs-auth-2027';
 function defaultConfig() { return { maxChoices: 3, requireFull: false, showHot: true, priority: 'score', locked: false, published: false }; }
 function emptyState() { return { version: 1, config: defaultConfig(), topics: [], students: [], submissions: {}, assignments: {}, drafts: {}, matching: null, publishedAt: null }; }
 
+function hasSelfObj(v) { return !!(v && v.self && String(v.self.title || '').trim() && String(v.self.intro || '').trim()); }
 function fingerprintOf(st) {
   const X = st.config.maxChoices;
-  const subs = Object.keys(st.submissions).sort().map((id) => { const x = st.submissions[id]; return [id, x.list.slice(0, X), x.submittedAt]; });
+  const subs = Object.keys(st.submissions).sort().map((id) => { const x = st.submissions[id]; return [id, x.list.slice(0, X), x.submittedAt, x.self ? [x.self.title, x.self.intro, !!x.self.approved] : null]; });
   const stu = st.students.map((s) => [s.id, Number(s.score) || 0]).sort((a, b) => a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0));
   const top = st.topics.map((t) => [t.id, Number(t.quota) || 0]).sort((a, b) => a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0));
   const asg = Object.keys(st.assignments || {}).sort().map((id) => { const a = st.assignments[id] || {}; return [id, String(a.title || ''), String(a.mentor || '')]; });
@@ -792,18 +845,26 @@ function normalizeState(o, keepMatching) {
   const subsIn = (o.submissions && typeof o.submissions === 'object') ? o.submissions : {};
   Object.keys(subsIn).forEach((k) => {
     const sid = String(k); if (!seenS.has(sid) || assignments[sid]) return;
-    const v = subsIn[k]; if (!v || !Array.isArray(v.list)) return;
-    const list = v.list.map(String).filter((x, i, arr) => seenT.has(x) && arr.indexOf(x) === i);
-    if (!list.length) return;
+    const v = subsIn[k]; if (!v || typeof v !== 'object') return;
+    const list = Array.isArray(v.list) ? v.list.map(String).filter((x, i, arr) => seenT.has(x) && arr.indexOf(x) === i) : [];
+    let self = null;
+    if (v.self && typeof v.self === 'object') {
+      const title = String(v.self.title || '').trim().slice(0, 80); const intro = String(v.self.intro || '').trim().slice(0, 600);
+      if (title && intro) { self = { title: title, intro: intro }; if (v.self.approved === true) self.approved = true; }
+    }
+    if (!list.length && !self) return;
     const sa = String(v.submittedAt || new Date().toISOString());
-    submissions[sid] = { list: list, submittedAt: sa, updatedAt: String(v.updatedAt || sa) };
+    const entry = { list: list, submittedAt: sa, updatedAt: String(v.updatedAt || sa) };
+    if (self) entry.self = self;
+    submissions[sid] = entry;
   });
   const drafts = {};
   if (o.drafts && typeof o.drafts === 'object') {
     Object.keys(o.drafts).forEach((k) => {
-      const sid = String(k); if (!seenS.has(sid) || assignments[sid] || !Array.isArray(o.drafts[k])) return;
-      const list = o.drafts[k].map(String).filter((x, i, arr) => seenT.has(x) && arr.indexOf(x) === i);
-      if (list.length) drafts[sid] = list;
+      const sid = String(k); if (!seenS.has(sid) || assignments[sid]) return;
+      const d = cleanDraft(o.drafts[k]); if (!d) return;
+      d.list = d.list.filter((x, i, arr) => seenT.has(x) && arr.indexOf(x) === i);
+      if (d.list.length || d.self) drafts[sid] = d;
     });
   }
   const c = o.config || {};
@@ -855,13 +916,29 @@ let BOOT_ERR = '';        // 启动时连接服务器失败的提示
 function loadAuth() { try { const raw = localStorage.getItem(AUTH_KEY); const o = raw ? JSON.parse(raw) : null; return (o && o.token && (o.role === 'admin' || o.role === 'student')) ? o : null; } catch (e) { return null; } }
 function saveAuth() { try { if (AUTH) localStorage.setItem(AUTH_KEY, JSON.stringify(AUTH)); else localStorage.removeItem(AUTH_KEY); } catch (e) { /* ignore */ } }
 
-/* —— 本地只保存「志愿草稿」，不再把整库数据写进浏览器 —— */
+/* —— 本地只保存「填报草稿」（含普通志愿与自拟题目），不再把整库数据写进浏览器 —— */
+function cleanDraft(v) {
+  if (!v) return null;
+  if (Array.isArray(v)) { const list = v.map(String).filter(Boolean); return list.length ? { list: list, self: null } : null; }
+  if (typeof v !== 'object') return null;
+  const list = Array.isArray(v.list) ? v.list.map(String).filter(Boolean) : [];
+  let self = null;
+  if (v.self && typeof v.self === 'object') {
+    const title = String(v.self.title || '').slice(0, 80), intro = String(v.self.intro || '').slice(0, 600);
+    if (v.self.on || title || intro) self = { on: !!v.self.on, title: title, intro: intro };
+  }
+  if (!list.length && !self) return null;
+  return { list: list, self: self };
+}
 function draftKey() { return DRAFT_PREFIX + (ROLE === 'student' && AUTH ? AUTH.user.id : 'admin'); }
 function loadDrafts() {
   try {
     const raw = localStorage.getItem(draftKey());
     const o = raw ? JSON.parse(raw) : null;
-    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return {};
+    const out = {};
+    Object.keys(o).forEach((k) => { const d = cleanDraft(o[k]); if (d) out[k] = d; });
+    return out;
   } catch (e) { return {}; }
 }
 function saveLocal() { try { localStorage.setItem(draftKey(), JSON.stringify(S.drafts || {})); } catch (e) { /* ignore */ } }
@@ -977,8 +1054,10 @@ function evaluate(data, res, rule) {
   const ranks = {};
   for (const s of data.students) {
     const t = res.assign[s.id]; const list = prefs[s.id];
-    if (list.length) submitted++;
-    if (!t || !tmap[t]) { ranks[s.id] = null; if (list.length) unmatchedSubmitted++; continue; }
+    const sb = data.submissions[s.id];
+    const hasSub = !!(sb && (list.length || hasSelfObj(sb)));
+    if (hasSub) submitted++;
+    if (!t || !tmap[t]) { ranks[s.id] = null; if (hasSub) unmatchedSubmitted++; continue; }
     matched++;
     if (adj[s.id]) { adjusted++; ranks[s.id] = null; scoreSum += 30; continue; }
     const r = list.indexOf(t);
@@ -1040,8 +1119,25 @@ function matchingMetrics() {
 /* ---------------- ④ 派生数据与小工具 ---------------- */
 function topicById(id) { for (const t of S.topics) if (t.id === id) return t; return null; }
 function studentById(id) { for (const s of S.students) if (s.id === id) return s; return null; }
-function assignedOf(sid) { const a = S.assignments && S.assignments[sid]; return (a && a.title) ? a : null; }
+function mentorAssignedOf(sid) { const a = S.assignments && S.assignments[sid]; return (a && a.title) ? a : null; }
+function selfApprovedOf(sid) { const sub = S.submissions && S.submissions[sid]; const sf = sub && sub.self; return (sf && sf.approved && sf.title && sf.intro) ? sf : null; }
+/* 已确定题目的学生：导师直接指定，或学生自拟题目经导师审核通过（两者都不填报、不占名额、不参与匹配） */
+function assignedOf(sid) {
+  const a = mentorAssignedOf(sid);
+  if (a) return { title: a.title, mentor: a.mentor || '', intro: '', source: 'mentor' };
+  const sf = selfApprovedOf(sid);
+  if (sf) return { title: sf.title, mentor: '', intro: sf.intro, source: 'self' };
+  return null;
+}
 function assignedCount() { let n = 0; S.students.forEach((s) => { if (assignedOf(s.id)) n++; }); return n; }
+function mentorAssignedCount() { let n = 0; S.students.forEach((s) => { if (mentorAssignedOf(s.id)) n++; }); return n; }
+function selfApprovedCount() { let n = 0; S.students.forEach((s) => { if (!mentorAssignedOf(s.id) && selfApprovedOf(s.id)) n++; }); return n; }
+function fixedMixText() {
+  const d = mentorAssignedCount(), s = selfApprovedCount();
+  if (d && s) return '导师指定 ' + d + ' 人、自拟题目通过 ' + s + ' 人';
+  if (s) return '自拟题目通过 ' + s + ' 人';
+  return '导师指定 ' + d + ' 人';
+}
 function poolStudents() { return S.students.filter((s) => !assignedOf(s.id)); }
 function poolCount() { return poolStudents().length; }
 function quotaSum() { let q = 0; S.topics.forEach((t) => { q += Number(t.quota) || 0; }); return q; }
@@ -1049,7 +1145,11 @@ function xMax() { return S.topics.length ? Math.min(6, S.topics.length) : 6; }
 function isStudentLocked() { return !!S.config.locked; }
 function submittedSet() {
   const set = new Set();
-  for (const s of S.students) { if (assignedOf(s.id)) continue; const sub = S.submissions[s.id]; if (sub && sub.list.some((t) => !!topicById(t))) set.add(s.id); }
+  for (const s of S.students) {
+    if (assignedOf(s.id)) continue;
+    const sub = S.submissions[s.id];
+    if (sub && (sub.list.some((t) => !!topicById(t)) || hasSelfObj(sub))) set.add(s.id);
+  }
   return set;
 }
 function submittedCount() { return submittedSet().size; }
@@ -1065,22 +1165,67 @@ function hotStats() {
   }
   return { first: first, total: total };
 }
+/* —— 学生填报草稿：{ list: [题目ID], self: {on,title,intro} }，统一保存在本机 —— */
+function draftOf(sid) {
+  if (!S.drafts || !sid) return null;
+  const d = cleanDraft(S.drafts[sid]); if (!d) return null;
+  d.list = d.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices);
+  return d;
+}
+function selfBaseOf(sid) {
+  const sub = S.submissions[sid];
+  return (sub && sub.self) ? { on: true, title: sub.self.title, intro: sub.self.intro } : { on: false, title: '', intro: '' };
+}
+function draftEnsure(sid) {
+  const sub = S.submissions[sid];
+  const baseList = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
+  const baseSelf = selfBaseOf(sid);
+  const cur = draftOf(sid);
+  if (cur) return { list: cur.list.slice(), self: cur.self ? Object.assign({}, cur.self) : Object.assign({}, baseSelf) };
+  return { list: baseList.slice(), self: Object.assign({}, baseSelf) };
+}
+function draftMatchesSubmission(sid, d) {
+  const sub = S.submissions[sid]; const X = S.config.maxChoices;
+  const baseList = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, X) : [];
+  const baseSelf = selfBaseOf(sid);
+  const dList = d.list.filter((t) => !!topicById(t)).slice(0, X);
+  const dSelf = d.self ? { on: !!d.self.on, title: String(d.self.title || ''), intro: String(d.self.intro || '') } : baseSelf;
+  return JSON.stringify(dList) === JSON.stringify(baseList) && JSON.stringify(dSelf) === JSON.stringify(baseSelf);
+}
+function saveDraft(sid, d) {
+  if (!S.drafts) S.drafts = {};
+  if (draftMatchesSubmission(sid, d)) delete S.drafts[sid]; else S.drafts[sid] = d;
+  saveLocal();
+}
 function myPicks() {
   const sid = ui.curStudent; if (!sid || assignedOf(sid)) return [];
   const sub = S.submissions[sid];
   const base = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
   if (isStudentLocked()) return base;
-  const draft = S.drafts && S.drafts[sid];
-  return draft ? draft.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : base;
+  const d = draftOf(sid);
+  return d ? d.list : base;
 }
 function updateMyPicks(mut) {
   const sid = ui.curStudent; if (!sid) return;
-  const sub = S.submissions[sid];
-  const base = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
-  const cur = (S.drafts && S.drafts[sid]) ? S.drafts[sid].filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : base.slice();
-  const list = cur.slice(); mut(list);
-  if (JSON.stringify(list) === JSON.stringify(base)) delete S.drafts[sid]; else S.drafts[sid] = list;
-  saveLocal(); render();
+  const d = draftEnsure(sid);
+  mut(d.list);
+  saveDraft(sid, d); render();
+}
+function mySelf() {
+  const sid = ui.curStudent; if (!sid) return { on: false, title: '', intro: '' };
+  const base = selfBaseOf(sid);
+  if (isStudentLocked() || assignedOf(sid)) return base;
+  const d = draftOf(sid);
+  if (d && d.self) return { on: !!d.self.on, title: String(d.self.title || ''), intro: String(d.self.intro || '') };
+  return base;
+}
+function updateMySelf(mut, rerender) {
+  const sid = ui.curStudent; if (!sid || isStudentLocked() || assignedOf(sid)) return;
+  const d = draftEnsure(sid);
+  if (!d.self) d.self = Object.assign({}, selfBaseOf(sid));
+  mut(d.self);
+  saveDraft(sid, d);
+  if (rerender) render();
 }
 function remainingMap() {
   const rem = {}; S.topics.forEach((t) => { rem[t.id] = t.quota; });
@@ -1096,11 +1241,11 @@ function stageInfo() {
   let key, label, hint;
   if (S.config.published && fresh) { key = 'published'; label = '结果已发布'; hint = '最终结果已发布，学生端可查看各自录取的题目。'; }
   else if (fresh) { key = 'matched'; label = '匹配已完成，待发布'; hint = '请核对结果并处理未匹配学生，确认后发布。'; }
-  else if (Np === 0 && A > 0) { key = 'assigned'; label = '全部已指定，待发布'; hint = '全部 ' + N + ' 名学生均已由导师直接指定题目，无需填报与匹配，可在「匹配」页直接发布最终结果。'; }
+  else if (Np === 0 && A > 0) { key = 'assigned'; label = selfApprovedCount() ? '全部已定题，待发布' : '全部已指定，待发布'; hint = '全部 ' + N + ' 名学生的题目均已确定（' + fixedMixText() + '），无需填报与匹配，可在「匹配」页直接发布最终结果。'; }
   else if (S.config.locked) { key = 'locked'; label = '填报已截止，待匹配'; hint = '请在「匹配」中运行策略，核对结果后发布。'; }
   else if (!hasBase) { key = 'prep'; label = '准备阶段'; hint = '先设置题目与名额，并导入学生名单。'; }
-  else if (subN > 0) { key = 'collecting'; label = '学生填报中'; hint = '已提交 ' + subN + ' / ' + Np + ' 人' + (A ? '（另有 ' + A + ' 人已由导师直接指定）' : '') + '，截止后即可汇总匹配。'; }
-  else { key = 'collecting'; label = A ? '学生填报中' : '等待学生填报'; hint = (A ? '已由导师直接指定 ' + A + ' 人，其余 ' + Np + ' 人待填报；' : '') + '学生端已开放，可把入口发给学生填报志愿。'; }
+  else if (subN > 0) { key = 'collecting'; label = '学生填报中'; hint = '已提交 ' + subN + ' / ' + Np + ' 人' + (A ? '（另有 ' + fixedMixText() + '，不参与填报）' : '') + '，截止后即可汇总匹配。'; }
+  else { key = 'collecting'; label = A ? '学生填报中' : '等待学生填报'; hint = (A ? fixedMixText() + '，不参与填报；其余 ' + Np + ' 人待填报；' : '') + '学生端已开放，可把入口发给学生填报志愿。'; }
   return { key: key, label: label, hint: hint, hasBase: hasBase, fresh: fresh, subN: subN, N: N, A: A, Np: Np };
 }
 function canPublish() {
@@ -1202,7 +1347,7 @@ function parseHashToUi() {
   const raw = (location.hash || '').replace(/^#\/?/, '');
   const parts = raw.split('/'); const route = parts[0] || ''; const tab = parts[1];
   if (route === 'admin' && ROLE === 'admin') { if (['overview', 'topics', 'students', 'subs', 'match', 'accounts'].indexOf(tab) >= 0) ui.adminTab = tab; ui.route = 'admin'; }
-  else if (route === 'student' && ROLE === 'student') { if (['topics', 'picks', 'result'].indexOf(tab) >= 0) ui.studentTab = tab; ui.route = 'student'; }
+  else if (route === 'student' && ROLE === 'student') { if (['topics', 'picks', 'self', 'result'].indexOf(tab) >= 0) ui.studentTab = tab; ui.route = 'student'; }
   else if (route === 'guide') { ui.route = 'guide'; }
   else if (ROLE) { ui.route = defaultRoute(ROLE); }
   else if (route === 'setup' && !BOOTSTRAPPED) { ui.route = 'setup'; }
@@ -1382,13 +1527,16 @@ function studentHtml() {
     curTab = ui.studentTab === 'result' ? 'result' : 'topics';
     inner = curTab === 'result' ? studentResultHtml(me, freshPub) : studentTopicsHtml(me, [], X, freshPub);
   } else {
+    const selfCur = mySelf();
     tabs = [
       { id: 'topics', act: 'stuTab', label: '选题大厅', icon: 'book' },
       { id: 'picks', act: 'stuTab', label: '我的志愿', icon: 'edit', badge: picks.length ? picks.length : '' },
+      { id: 'self', act: 'stuTab', label: '自拟题目', icon: 'spark', dot: selfCur.on },
       { id: 'result', act: 'stuTab', label: '我的结果', icon: 'award', dot: freshPub }
     ];
     curTab = ui.studentTab;
     if (curTab === 'picks') inner = studentPicksHtml(me, picks, X, freshPub);
+    else if (curTab === 'self') inner = studentSelfHtml(me, picks, X, freshPub);
     else if (curTab === 'result') inner = studentResultHtml(me, freshPub);
     else inner = studentTopicsHtml(me, picks, X, freshPub);
   }
@@ -1398,12 +1546,17 @@ function studentHtml() {
     topbarHtml('学生端', { sub: me.name + ' · ' + me.id + (me.cls ? ' · ' + me.cls : ''), right: right }) + inner + tabbarHtml(tabs, curTab) + '</div>';
 }
 function studentAssignCardHtml(asg, freshPub) {
+  const isSelf = asg.source === 'self';
   return '<div class="tab-body">' +
-    '<div class="card assign-card">' +
-      '<div class="asg-kicker">' + icon('pin', 14) + ' 导师已为你指定题目</div>' +
+    '<div class="card assign-card' + (isSelf ? ' self-ok' : '') + '">' +
+      '<div class="asg-kicker">' + icon(isSelf ? 'spark' : 'pin', 14) + ' ' + (isSelf ? '自拟题目已通过导师审核' : '导师已为你指定题目') + '</div>' +
       '<h3 class="asg-title">' + esc(asg.title) + '</h3>' +
-      (asg.mentor ? '<div class="asg-meta">' + icon('user', 14) + ' ' + esc(asg.mentor) + ' 老师</div>' : '') +
-      '<p class="asg-note">你的毕业设计题目已由导师确定，无需在选题大厅填报志愿，也不参与志愿匹配。' + (freshPub ? '最终结果已发布，可在「我的结果」查看。' : '最终结果发布后会显示在「我的结果」。') + '</p>' +
+      (isSelf && asg.intro ? '<p class="asg-intro">' + esc(asg.intro) + '</p>' : '') +
+      (asg.mentor ? '<div class="asg-meta">' + icon('user', 14) + ' ' + esc(asg.mentor) + ' 老师</div>' : (isSelf ? '<div class="asg-meta">' + icon('check', 14) + ' 导师审核通过</div>' : '')) +
+      '<p class="asg-note">' + (isSelf
+        ? '你自拟的题目已通过导师审核，确定为你的毕业设计题目；无需在选题大厅填报志愿，也不参与志愿匹配。'
+        : '你的毕业设计题目已由导师确定，无需在选题大厅填报志愿，也不参与志愿匹配。') +
+        (freshPub ? '最终结果已发布，可在「我的结果」查看。' : '最终结果发布后会显示在「我的结果」。') + '</p>' +
       (freshPub ? '<div class="btn-row" style="margin-top:12px"><button class="btn primary small" data-act="stuTab" data-tab="result">查看我的结果</button></div>' : '') +
     '</div></div>';
 }
@@ -1418,11 +1571,16 @@ function studentTopicsHtml(me, picks, X, freshPub) {
   const fields = []; S.topics.forEach((t) => { if (t.field && fields.indexOf(t.field) < 0) fields.push(t.field); });
   const chips = '<button class="fchip ' + (ui.fieldFilter === 'all' ? 'on' : '') + '" data-act="stuField" data-field="all">全部</button>' +
     fields.map((f) => '<button class="fchip ' + (ui.fieldFilter === f ? 'on' : '') + '" data-act="stuField" data-field="' + esc(f) + '">' + esc(f) + '</button>').join('');
+  const selfCur = mySelf();
+  const selfEntry = '<button class="self-entry' + (selfCur.on ? ' on' : '') + '" data-act="stuTab" data-tab="self">' + icon('spark', 16) +
+    '<span><b>' + (selfCur.on ? '已填写自拟题目' : '想自己拟题？') + '</b> ' + (selfCur.on ? esc(selfCur.title || '待补全题目名称') : '除了选题目，也可以提交自拟题目，由导师审核') + '</span>' +
+    '<span class="sp">' + (selfCur.on ? '查看' : '去填写') + ' ' + icon('chevron', 12) + '</span></button>';
   return banner +
     '<div class="tab-body">' +
       '<div class="stu-prog"><div class="sp-num"><b>' + picks.length + '</b> / ' + X + ' 个志愿</div>' +
         '<div class="sp-dots">' + Array.from({ length: X }).map((_, i) => '<i class="' + (i < picks.length ? 'on' : '') + '"></i>').join('') + '</div>' +
         '<button class="btn tiny soft sp-btn" data-act="stuTab" data-tab="picks">查看志愿表</button></div>' +
+      selfEntry +
       '<div class="searchbar">' + icon('search', 18) + '<input id="stuSearch" type="search" placeholder="搜索题目、导师或方向" value="' + esc(ui.search || '') + '" autocomplete="off"></div>' +
       '<div class="field-chips">' + chips + '</div>' +
       '<div id="stTopicList" class="topic-list">' + studentTopicCardsHtml() + '</div>' +
@@ -1472,6 +1630,7 @@ function studentPicksHtml(me, picks, X, freshPub) {
   if (asg0) return studentAssignCardHtml(asg0, freshPub);
   const locked = isStudentLocked(); const sub = S.submissions[me.id];
   const dirty = !!(S.drafts && S.drafts[me.id]);
+  const sf = mySelf();
   const rows = picks.map((tid, i) => {
     const t = topicById(tid); if (!t) return '';
     return '<div class="pick-item">' +
@@ -1483,12 +1642,19 @@ function studentPicksHtml(me, picks, X, freshPub) {
         '<button class="mini-icon danger" data-act="removePick" data-id="' + esc(tid) + '" aria-label="移除" ' + (locked ? 'disabled' : '') + '>' + icon('close', 15) + '</button>' +
       '</div></div>';
   }).join('');
+  const selfRow = sf.on ? '<div class="pick-item self-pick">' +
+    '<div class="pick-rank"><span>自拟</span><small>导师审核</small></div>' +
+    '<div class="pick-main"><h4>' + esc(sf.title || '（待填写自拟题目名称）') + '</h4>' +
+      '<div class="pick-meta">自拟题目 · 不占普通志愿名额，由导师审核</div>' +
+      (sf.intro ? '<p class="pick-self-intro">' + esc(sf.intro) + '</p>' : '') + '</div>' +
+    '<div class="pick-ctrl"><button class="mini-icon" data-act="stuTab" data-tab="self" aria-label="编辑自拟题目" title="编辑自拟题目">' + icon('edit', 15) + '</button></div>' +
+  '</div>' : '';
   let body;
-  if (!picks.length) {
-    body = emptyBox('还没有选择题目', '去选题大厅挑几个感兴趣的题目，按想去程度排个序') +
-      '<div style="margin-top:10px;text-align:center"><button class="btn primary" data-act="stuTab" data-tab="topics">去选题大厅</button></div>';
+  if (!picks.length && !sf.on) {
+    body = emptyBox('还没有选择题目', '去选题大厅挑几个感兴趣的题目，或者自己拟一个题目') +
+      '<div class="btn-row" style="margin-top:10px;justify-content:center"><button class="btn primary" data-act="stuTab" data-tab="topics">去选题大厅</button><button class="btn ghost" data-act="stuTab" data-tab="self">去自拟题目</button></div>';
   } else {
-    body = '<div class="pick-list">' + rows + '</div>';
+    body = '<div class="pick-list">' + rows + selfRow + '</div>';
   }
   let submitHtml;
   if (locked) {
@@ -1496,56 +1662,109 @@ function studentPicksHtml(me, picks, X, freshPub) {
       '<button class="btn primary big" disabled>' + (freshPub ? '结果已发布 · 去看结果' : '已截止，等待汇总') + '</button>' +
       (freshPub ? '<div style="margin-top:8px"><button class="btn ghost block" data-act="stuTab" data-tab="result">查看我的结果</button></div>' : '') + '</div>';
   } else {
-    const dis = picks.length === 0 || (!!sub && !dirty);
+    const canSubmit = picks.length > 0 || sf.on;
+    const dis = !canSubmit || (!!sub && !dirty);
     const label = sub ? (dirty ? '保存修改' : '已提交') : '提交志愿';
+    const meta = sub ? '已提交 · ' + fmtShort(sub.updatedAt) + (dirty ? ' <b>· 有未保存的修改</b>' : '')
+      : (sf.on ? '已填写自拟题目，提交时与普通志愿一起保存，截止前可随时修改' : '填好后记得提交，截止前可随时修改');
     submitHtml = '<div class="submit-box">' +
-      '<div class="submit-meta"><span>' + (sub ? '已提交 · ' + fmtShort(sub.updatedAt) + (dirty ? ' <b>· 有未保存的修改</b>' : '') : '填好后记得提交，截止前可随时修改') + '</span>' + (dirty && sub ? '<button class="undo" data-act="discardDraft">撤销修改</button>' : '') + '</div>' +
+      '<div class="submit-meta"><span>' + meta + '</span>' + (dirty && sub ? '<button class="undo" data-act="discardDraft">撤销修改</button>' : '') + '</div>' +
       '<button class="btn primary big" data-act="submitPicks" ' + (dis ? 'disabled' : '') + '>' + label + '</button></div>';
   }
   return '<div class="tab-body">' +
     (freshPub ? '<button class="banner brand" data-act="stuTab" data-tab="result">' + icon('award', 16) + '<span>最终结果已发布，点击查看你的题目</span><span class="sp">查看 ' + icon('chevron', 13) + '</span></button>' : '') +
-    '<div class="sec-head" style="margin-top:4px"><div><h2>我的志愿表</h2><p>按顺序优先考虑 · 最多 ' + X + ' 个</p></div></div>' + body +
-    '<div class="rules-mini">' + icon('spark', 16) + '<div>匹配按志愿顺序依次进行：把最想去的放最前，留一个保底。如实排序对你是最优的，不用猜别人怎么填。<button class="btn link-link" data-act="goGuide">了解匹配规则 ' + icon('chevron', 12) + '</button></div></div>' +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>我的志愿表</h2><p>按顺序优先考虑 · 最多 ' + X + ' 个' + (sf.on ? ' · 已填写自拟题目' : '') + '</p></div></div>' + body +
+    '<div class="rules-mini">' + icon('spark', 16) + '<div>匹配按志愿顺序依次进行：把最想去的放最前，留一个保底。如实排序对你是最优的，不用猜别人怎么填。没有合适的题目，也可以去「自拟题目」提出自己的题目。<button class="btn link-link" data-act="goGuide">了解匹配规则 ' + icon('chevron', 12) + '</button></div></div>' +
     submitHtml +
+  '</div>';
+}
+
+/* ——— 学生端 · 自拟题目 ——— */
+function studentSelfHtml(me, picks, X, freshPub) {
+  const asg0 = assignedOf(me.id);
+  if (asg0) return studentAssignCardHtml(asg0, freshPub);
+  const locked = isStudentLocked(); const sub = S.submissions[me.id]; const sf = mySelf();
+  const dirty = !!(S.drafts && S.drafts[me.id]);
+  let banner = '';
+  if (freshPub) banner = '<button class="banner brand" data-act="stuTab" data-tab="result">' + icon('award', 16) + '<span>最终结果已发布，点击查看你的题目</span><span class="sp">查看 ' + icon('chevron', 13) + '</span></button>';
+  else if (locked) banner = '<div class="banner amber">' + icon('check', 15) + '<span>填报已截止，填报内容已锁定，等待导师端审核与发布。</span></div>';
+  else if (dirty) banner = '<div class="banner amber">' + icon('edit', 15) + '<span>你有修改尚未提交，记得点「保存修改」。</span></div>';
+  const submittedCard = (sub && sub.self) ? '<div class="card self-submitted' + (sub.self.approved ? ' ok' : '') + '">' +
+    '<div class="ss-head"><span class="ss-kicker">' + icon(sub.self.approved ? 'check' : 'edit', 12) + ' ' + (sub.self.approved ? '已通过导师审核' : '已提交 · 待导师审核') + '</span><span class="ss-date">' + fmtShort(sub.updatedAt) + '</span></div>' +
+    '<h3 class="ss-title">' + esc(sub.self.title) + '</h3>' +
+    '<p class="ss-intro">' + esc(sub.self.intro) + '</p>' +
+    '<div class="ss-note">' + (sub.self.approved ? '该自拟题目已通过导师审核，将作为你的最终题目公布。' : '导师审核通过后会按该题目公布最终结果；在此之前，你的普通志愿仍可参与匹配或调剂。') + '</div>' +
+  '</div>' : '';
+  const switchCard = '<div class="card set-card"><label class="set-row"><div class="set-txt"><div class="set-title">申请自拟题目</div><div class="set-desc">' + (locked ? '填报已截止，不可修改' : '开启后填写题目名称与介绍，随普通志愿一起提交；普通志愿可只填 0–' + X + ' 个作为备选') + '</div></div>' +
+    '<span class="switch"><input type="checkbox" data-change="toggleSelf" ' + (sf.on ? 'checked' : '') + ' ' + (locked ? 'disabled' : '') + '><span></span></span></label></div>';
+  const fields = sf.on ? '<div class="card self-form">' +
+      '<label class="field"><span>题目名称 <i>*</i></span><input class="input" id="selfTitle" type="text" maxlength="80" placeholder="例如：基于……的方法设计与实现" value="' + esc(sf.title) + '" ' + (locked ? 'disabled' : '') + ' autocomplete="off"></label>' +
+      '<label class="field" style="margin-top:10px"><span>题目介绍 <i>*</i></span><textarea class="input" id="selfIntro" rows="6" maxlength="600" placeholder="请简要介绍题目要研究的问题、主要内容、拟采用的方法或数据等（200 字左右即可）" ' + (locked ? 'disabled' : '') + '>' + esc(sf.intro) + '</textarea></label>' +
+      '<div class="sf-count"><span>介绍越具体，导师越容易判断是否通过</span><span><b id="selfIntroCnt">' + sf.intro.length + '</b> / 600 字</span></div>' +
+    '</div>' : '<div class="card self-off">' + icon('info', 16) + '<span>暂未申请自拟题目。打开上方开关并填写题目名称与介绍即可；没有合适的公布题目时，可以自己提出一个。</span></div>';
+  let submitHtml;
+  if (locked) {
+    submitHtml = '<div class="submit-box"><div class="submit-meta"><span>' + (sub ? '已提交（' + fmtShort(sub.updatedAt) + '）' : '未提交') + ' · 填报已截止，不可修改</span></div>' +
+      '<button class="btn primary big" disabled>' + (freshPub ? '结果已发布 · 去看结果' : '已截止，等待汇总') + '</button>' +
+      (freshPub ? '<div style="margin-top:8px"><button class="btn ghost block" data-act="stuTab" data-tab="result">查看我的结果</button></div>' : '') + '</div>';
+  } else {
+    const canSubmit = picks.length > 0 || sf.on;
+    const dis = !canSubmit || (!!sub && !dirty);
+    const label = sub ? (dirty ? '保存修改' : '已提交') : (sub && sub.self ? '提交修改' : '提交志愿与自拟题目');
+    const meta = sub ? '已提交 · ' + fmtShort(sub.updatedAt) + (dirty ? ' <b>· 有未保存的修改</b>' : '')
+      : (sf.on ? '提交时将与普通志愿（' + picks.length + ' 个）一起保存' : '填好后记得提交，截止前可随时修改');
+    submitHtml = '<div class="submit-box">' +
+      '<div class="submit-meta"><span>' + meta + '</span>' + (dirty && sub ? '<button class="undo" data-act="discardDraft">撤销修改</button>' : '') + '</div>' +
+      '<button class="btn primary big" data-act="submitPicks" ' + (dis ? 'disabled' : '') + '>' + label + '</button></div>';
+  }
+  return '<div class="tab-body">' + banner +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>自拟题目</h2><p>除了选择公布的题目，也可以提出自己的毕设题目，由导师审核</p></div></div>' +
+    '<div class="rules-mini" style="margin-top:0">' + icon('spark', 16) + '<div><b>怎么用：</b>可以只提交自拟题目，也可以同时选几个普通志愿作为备选。提交后由导师在后台审核：<b>通过</b>则直接按自拟题目公布最终结果（不占题目池名额、不参与匹配）；未通过则仍按普通志愿匹配。</div></div>' +
+    submittedCard + switchCard + fields + submitHtml +
   '</div>';
 }
 
 function studentResultHtml(me, freshPub) {
   const asg = assignedOf(me.id);
   if (asg) {
+    const isSelf = asg.source === 'self';
     if (!freshPub) {
       return '<div class="tab-body">' +
-        '<div class="card wait-card"><span class="wc-ic">' + icon('pin', 26) + '</span><h3>导师已为你指定题目</h3>' +
-        '<p>题目已确定，无需填报志愿；最终结果发布后会在这里显示。</p>' +
-        '<div class="wait-list"><div><span>指定题目</span><span>' + esc(asg.title) + '</span></div>' + (asg.mentor ? '<div><span>指导教师</span><span>' + esc(asg.mentor) + '</span></div>' : '') + '</div>' +
+        '<div class="card wait-card"><span class="wc-ic">' + icon(isSelf ? 'spark' : 'pin', 26) + '</span><h3>' + (isSelf ? '自拟题目已通过导师审核' : '导师已为你指定题目') + '</h3>' +
+        '<p>' + (isSelf ? '你自拟的题目已通过导师审核，确定为你的毕业设计题目；最终结果发布后会在这里显示。' : '题目已确定，无需填报志愿；最终结果发布后会在这里显示。') + '</p>' +
+        '<div class="wait-list"><div><span>' + (isSelf ? '自拟题目' : '指定题目') + '</span><span>' + esc(asg.title) + '</span></div>' +
+        (isSelf && asg.intro ? '<div><span>题目介绍</span><span>' + esc(asg.intro) + '</span></div>' : '') +
+        (asg.mentor ? '<div><span>指导教师</span><span>' + esc(asg.mentor) + '</span></div>' : '') + '</div>' +
         '</div></div>';
     }
     return '<div class="tab-body">' +
-      '<section class="result-hero"><div class="rh-kicker">' + icon('award', 13) + ' 导师指定题目</div>' +
+      '<section class="result-hero"><div class="rh-kicker">' + icon(isSelf ? 'spark' : 'award', 13) + ' ' + (isSelf ? '自拟题目 · 导师通过' : '导师指定题目') + '</div>' +
         '<h2 class="rh-title">' + esc(asg.title) + '</h2>' +
-        '<div class="rh-meta">' + (asg.mentor ? '<span>' + esc(asg.mentor) + ' 老师</span>' : '') + '<span>导师直接指定</span></div>' +
-        '<p class="rh-note">该题目由导师直接为你指定，不参与志愿匹配。</p></section>' +
+        '<div class="rh-meta">' + (asg.mentor ? '<span>' + esc(asg.mentor) + ' 老师</span>' : '') + '<span>' + (isSelf ? '导师审核通过' : '导师直接指定') + '</span></div>' +
+        '<p class="rh-note">' + (isSelf ? '该题目由你自拟并经导师审核通过，不参与志愿匹配。' : '该题目由导师直接为你指定，不参与志愿匹配。') + '</p></section>' +
+      (isSelf && asg.intro ? '<div class="card self-submitted ok" style="margin-top:12px"><div class="ss-head"><span class="ss-kicker">' + icon('edit', 12) + ' 题目介绍</span></div><p class="ss-intro">' + esc(asg.intro) + '</p></div>' : '') +
       '<div class="card" style="margin-top:12px"><div class="tiny-note" style="margin-top:0">结果由导师端于 ' + fmtDateTime(S.publishedAt) + ' 发布。如有疑问请联系指导教师或教务老师。</div></div>' +
     '</div>';
   }
   const sub = S.submissions[me.id];
   const subList = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
+  const subSelf = (sub && sub.self && !sub.self.approved) ? sub.self : null;
   if (!freshPub) {
     const locked = S.config.locked; const fresh = isFresh();
     const s1 = (sub || locked) ? 'done' : 'active';
     const s2 = fresh ? 'done' : ((locked && sub) ? 'active' : 'todo');
     const s3 = fresh ? 'active' : 'todo';
     const tl = [['填报志愿', s1], ['汇总匹配', s2], ['发布结果', s3]].map((x) => '<div class="tl-step ' + x[1] + '"><i>' + (x[1] === 'done' ? '✓' : '') + '</i><span>' + x[0] + '</span></div>').join('');
-    const myList = subList.length
-      ? '<div class="wait-list">' + subList.map((tid, i) => { const t = topicById(tid); return '<div><span>' + rankLabel(i + 1) + '</span><span>' + esc(t.name) + '</span></div>'; }).join('') + '</div>'
+    const myList = (subList.length || subSelf)
+      ? '<div class="wait-list">' + subList.map((tid, i) => { const t = topicById(tid); return '<div><span>' + rankLabel(i + 1) + '</span><span>' + esc(t.name) + '</span></div>'; }).join('') +
+        (subSelf ? '<div><span>自拟题目（待导师审核）</span><span>' + esc(subSelf.title) + '</span></div>' : '') + '</div>'
       : '<div class="wait-list"><div><span>还没有提交志愿</span><span>截止前都可以去选题</span></div></div>';
     return '<div class="tab-body">' +
       '<div class="card wait-card"><span class="wc-ic">' + icon('award', 26) + '</span><h3>' + (sub ? '志愿已提交，等待结果发布' : '还没有提交志愿') + '</h3>' +
       '<p>' + (locked ? '填报已截止，导师端正在汇总匹配；结果发布后会在这里显示。' : '结果发布后会在这里显示你被录取的题目。现在可以先去完善志愿。') + '</p>' +
       '<div class="timeline">' + tl + '</div>' + myList +
-      (sub ? '' : '<div style="margin-top:12px"><button class="btn primary" data-act="stuTab" data-tab="topics">去选题</button></div>') +
+      (sub ? '' : '<div class="btn-row" style="margin-top:12px;justify-content:center"><button class="btn primary" data-act="stuTab" data-tab="topics">去选题</button><button class="btn ghost" data-act="stuTab" data-tab="self">去自拟题目</button></div>') +
       '</div>' +
-      (sub && !subList.length ? '' : '') +
     '</div>';
   }
   const mm = matchingMetrics(); const res = S.matching;
@@ -1562,9 +1781,9 @@ function studentResultHtml(me, freshPub) {
       '<p class="rh-note">' + (adj ? '你填报的志愿均已满额，导师端按剩余名额为你调剂到该题目。' : '恭喜！你被自己的' + rankLabel(k) + '录取。') + '</p></section>';
   } else {
     hero = '<section class="result-hero miss"><div class="rh-kicker">暂未匹配</div><h2 class="rh-title">很遗憾，暂未匹配到题目</h2>' +
-      '<p class="rh-note">' + (subList.length ? '你填报的志愿均已满额。' : '你没有提交志愿。') + '请等待导师端调剂或学院统筹安排。</p></section>';
+      '<p class="rh-note">' + (subList.length ? '你填报的志愿均已满额。' : (subSelf ? '你提交的自拟题目未通过导师审核，且没有填报普通志愿。' : '你没有提交志愿。')) + '请等待导师端调剂或学院统筹安排。</p></section>';
   }
-  if (subList.length || t) {
+  if (subList.length || t || subSelf) {
     rows = subList.map((x, i) => {
       const tx = topicById(x); if (!tx) return '';
       const won = !adj && x === tid;
@@ -1572,6 +1791,10 @@ function studentResultHtml(me, freshPub) {
         '<span class="mp-name">' + esc(tx.name) + '<small>' + esc(tx.mentor) + ' 老师</small></span>' +
         '<span>' + (won ? '<span class="chip green">已录取</span>' : '<span class="chip gray">未录取</span>') + '</span></div>';
     }).join('');
+    if (subSelf) {
+      const si = subSelf.intro.length > 34 ? subSelf.intro.slice(0, 34) + '…' : subSelf.intro;
+      rows += '<div class="my-pref-row"><span class="mp-rank">自拟</span><span class="mp-name">' + esc(subSelf.title) + '<small>' + esc(si) + '</small></span><span><span class="chip gray">未采用</span></span></div>';
+    }
     if (t && adj) rows += '<div class="my-pref-row won"><span class="mp-rank">调剂</span><span class="mp-name">' + esc(t.name) + '<small>' + esc(t.mentor) + ' 老师</small></span><span><span class="chip amber">录取</span></span></div>';
   }
   return '<div class="tab-body">' + hero +
@@ -1675,7 +1898,7 @@ function overviewHtml() {
           '<div class="btn-row"><button class="btn primary tiny" data-act="importStudents">' + icon('upload', 13) + ' 批量导入学生</button><button class="btn ghost tiny" data-act="addStudent">' + icon('plus', 13) + ' 新增一位</button></div></div></div>' +
         '<div class="ob-step"><i>2</i><div><b>录入题目与名额</b><span>每行一题：题目名称, 指导教师, 名额, 方向, 简介（题目多时可直接粘贴 Excel 表格）</span>' +
           '<div class="btn-row"><button class="btn primary tiny" data-act="importTopics">' + icon('upload', 13) + ' 批量导入题目</button><button class="btn ghost tiny" data-act="addTopic">' + icon('plus', 13) + ' 新增一题</button></div></div></div>' +
-        '<div class="ob-step"><i>3</i><div><b>设好 X → 开放填报 → 截止 → 匹配 → 发布</b><span>把本站地址发给学生，学生用学号和初始密码登录填报；结果发布后学生在「我的结果」查看本人最终题目。</span></div></div>' +
+        '<div class="ob-step"><i>3</i><div><b>设好 X → 开放填报 → 截止 → 匹配 → 发布</b><span>把本站地址发给学生，学生用学号和初始密码登录填报（也可以提交自拟题目，由导师在「填报」页审核通过）；结果发布后学生在「我的结果」查看本人最终题目。</span></div></div>' +
       '</section>'
     : '';
   return '<div class="tab-body">' +
@@ -1683,13 +1906,13 @@ function overviewHtml() {
       '<div class="stage-steps">' + stepsHtml + '</div></section>' +
     onboard +
     '<div class="kpi-grid" style="margin-top:10px;grid-template-columns:repeat(3,1fr)">' + kpis + '</div>' +
-    (A ? '<p class="tiny-note" style="margin:8px 4px 0">已由导师直接指定 <b>' + A + '</b> 人（不占题目池名额、不参与志愿匹配）；其余 <b>' + Np + '</b> 人参与双选。<button class="btn link-link" data-act="adminTab" data-tab="students">去学生页管理指定 ' + icon('chevron', 12) + '</button></p>' : '') +
+    (A ? '<p class="tiny-note" style="margin:8px 4px 0">已确定题目 <b>' + A + '</b> 人（' + fixedMixText() + '；不占题目池名额、不参与志愿匹配）；其余 <b>' + Np + '</b> 人参与双选。<button class="btn link-link" data-act="adminTab" data-tab="students">去学生页管理指定 ' + icon('chevron', 12) + '</button></p>' : '') +
 
     '<div class="sec"><div class="sec-head"><div><h2>基本设置</h2><p>决定学生怎么填、同分怎么排</p></div></div>' +
       '<div class="card set-card">' +
-        '<div class="set-row"><div class="set-txt"><div class="set-title">每生可填志愿数 X</div><div class="set-desc">学生最多可按顺序填报 ' + X + ' 个志愿（范围 1–' + xMax() + '）</div></div>' +
+        '<div class="set-row"><div class="set-txt"><div class="set-title">每生可填志愿数 X</div><div class="set-desc">学生最多可按顺序填报 ' + X + ' 个志愿（范围 1–' + xMax() + '）；另可提交 1 个自拟题目，不占志愿数</div></div>' +
           '<div class="stepper"><button class="step-btn" data-act="xMinus" aria-label="减少" ' + (X <= 1 ? 'disabled' : '') + '>' + icon('minus', 15) + '</button><b>' + X + '</b><button class="step-btn" data-act="xPlus" aria-label="增加" ' + (X >= xMax() ? 'disabled' : '') + '>' + icon('plus', 15) + '</button></div></div>' +
-        '<label class="set-row"><div class="set-txt"><div class="set-title">必须填满全部志愿</div><div class="set-desc">开启后，学生必须选满 X 个才能提交；关闭则允许少填（提交时会二次确认）</div></div>' +
+        '<label class="set-row"><div class="set-txt"><div class="set-title">必须填满全部志愿</div><div class="set-desc">开启后，未申请自拟题目的学生必须选满 X 个才能提交；关闭则允许少填（提交时会二次确认）；申请了自拟题目的学生普通志愿可少填</div></div>' +
           '<span class="switch"><input type="checkbox" data-change="toggleRequireFull" ' + (S.config.requireFull ? 'checked' : '') + '><span></span></span></label>' +
         '<label class="set-row"><div class="set-txt"><div class="set-title">向学生展示实时热度</div><div class="set-desc">显示每题「第一志愿人数 / 总意向人数」，可关闭以减少跟风</div></div>' +
           '<span class="switch"><input type="checkbox" data-change="toggleShowHot" ' + (S.config.showHot ? 'checked' : '') + '><span></span></span></label>' +
@@ -1758,15 +1981,16 @@ function adminStudentListHtml() {
   return list.map((s) => {
     const asg = assignedOf(s.id);
     const submitted = subSet.has(s.id);
-    const chip = asg ? '<span class="chip amber">已指定</span>' : (submitted ? '<span class="chip green">已提交</span>' : '<span class="chip gray">未提交</span>');
+    const isSelfAsg = !!(asg && asg.source === 'self');
+    const chip = asg ? (isSelfAsg ? '<span class="chip green">自拟通过</span>' : '<span class="chip amber">已指定</span>') : (submitted ? '<span class="chip green">已提交</span>' : '<span class="chip gray">未提交</span>');
     return '<div class="stu-row">' +
       '<span class="avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
       '<div class="sr-main"><div class="sr-name">' + esc(s.name) + chip + '</div>' +
       '<div class="sr-meta">' + esc(s.id) + (s.cls ? ' · ' + esc(s.cls) : '') + '</div>' +
-      (asg ? '<div class="sr-assign">' + icon('pin', 11) + '<span>' + esc(asg.title) + (asg.mentor ? ' · ' + esc(asg.mentor) + ' 老师' : '') + '</span></div>' : '') +
+      (asg ? '<div class="sr-assign' + (isSelfAsg ? ' self' : '') + '">' + icon(isSelfAsg ? 'spark' : 'pin', 11) + '<span>' + (isSelfAsg ? '<b>自拟题目</b> · ' : '') + esc(asg.title) + (asg.mentor ? ' · ' + esc(asg.mentor) + ' 老师' : (isSelfAsg ? ' · 导师审核通过' : '')) + '</span></div>' : '') +
       '</div>' +
       '<div class="sr-score"><b>' + Number(s.score).toFixed(2) + '</b><small>绩点</small></div>' +
-      '<div class="sr-acts"><button class="mini-icon pin ' + (asg ? 'on' : '') + '" data-act="assignStudent" data-id="' + esc(s.id) + '" aria-label="' + (asg ? '修改指定题目' : '指定题目') + '" title="' + (asg ? '修改指定题目' : '指定题目') + '">' + icon('pin', 15) + '</button>' +
+      '<div class="sr-acts">' + (isSelfAsg ? '' : '<button class="mini-icon pin ' + (asg ? 'on' : '') + '" data-act="assignStudent" data-id="' + esc(s.id) + '" aria-label="' + (asg ? '修改指定题目' : '指定题目') + '" title="' + (asg ? '修改指定题目' : '指定题目') + '">' + icon('pin', 15) + '</button>') +
       '<button class="mini-icon" data-act="resetStudentPwd" data-id="' + esc(s.id) + '" data-name="' + esc(s.name) + '" aria-label="重置密码" title="重置密码为初始密码">' + icon('key', 15) + '</button>' +
       '<button class="mini-icon" data-act="editStudent" data-id="' + esc(s.id) + '" aria-label="编辑" title="编辑">' + icon('edit', 15) + '</button>' +
       '<button class="mini-icon danger" data-act="delStudent" data-id="' + esc(s.id) + '" aria-label="删除" title="删除">' + icon('trash', 15) + '</button></div>' +
@@ -1777,19 +2001,19 @@ function refreshAdminStudentList() { const el = document.getElementById('adminSt
 function studentsHtml() {
   const total = S.students.length, A = assignedCount(), pool = total - A, sub = submittedSet().size, unsub = pool - sub;
   return '<div class="tab-body">' +
-    '<div class="sec-head" style="margin-top:4px"><div><h2>学生名单</h2><p>共 ' + total + ' 人' + (A ? ' · 已指定 ' + A + ' 人' : '') + ' · 待双选 ' + pool + ' 人 · 已提交 ' + sub + ' 人 · 账号=学号（初始密码=学号后 6 位）</p></div></div>' +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>学生名单</h2><p>共 ' + total + ' 人' + (A ? ' · 已定题 ' + A + ' 人（' + fixedMixText() + '）' : '') + ' · 待双选 ' + pool + ' 人 · 已提交 ' + sub + ' 人 · 账号=学号（初始密码=学号后 6 位）</p></div></div>' +
     '<div class="btn-row" style="margin-bottom:10px">' +
       '<button class="btn primary small" data-act="addStudent">' + icon('plus', 15) + ' 新增学生</button>' +
       '<button class="btn ghost small" data-act="importStudents">' + icon('upload', 15) + ' 批量导入</button>' +
       '<button class="btn ghost small" data-act="exportAccounts">' + icon('download', 15) + ' 账号表</button>' +
     '</div>' +
-    '<div class="assign-tip">' + icon('pin', 14) + '<span>题目已提前确定的学生：点该行右侧<b>图钉</b>按钮为其「<b>指定题目</b>」。指定后无需填报志愿、不占题目池名额、不参与志愿匹配，发布结果时一并公布；再次点图钉可修改或取消指定。</span></div>' +
+    '<div class="assign-tip">' + icon('pin', 14) + '<span>题目已提前确定的学生：点该行右侧<b>图钉</b>按钮为其「<b>指定题目</b>」，指定后无需填报志愿、不占题目池名额、不参与志愿匹配。学生自己提交的<b>自拟题目</b>由导师在「填报」页审核，通过后同样不占名额、不参与匹配（本页显示绿色「自拟通过」）。</span></div>' +
     '<div class="stu-tools"><div class="searchbar">' + icon('search', 17) + '<input id="adminStuSearch" type="search" placeholder="搜索姓名 / 学号 / 班级 / 指定题目" value="' + esc(ui.adminSearch || '') + '" autocomplete="off"></div></div>' +
     '<div class="field-chips" style="padding-top:0">' +
       '<button class="fchip ' + (ui.studentFilter === 'all' ? 'on' : '') + '" data-act="stuFilter" data-f="all">全部 ' + total + '</button>' +
       '<button class="fchip ' + (ui.studentFilter === 'sub' ? 'on' : '') + '" data-act="stuFilter" data-f="sub">已提交 ' + sub + '</button>' +
       '<button class="fchip ' + (ui.studentFilter === 'unsub' ? 'on' : '') + '" data-act="stuFilter" data-f="unsub">未提交 ' + unsub + '</button>' +
-      '<button class="fchip ' + (ui.studentFilter === 'assigned' ? 'on' : '') + '" data-act="stuFilter" data-f="assigned">已指定 ' + A + '</button>' +
+      '<button class="fchip ' + (ui.studentFilter === 'assigned' ? 'on' : '') + '" data-act="stuFilter" data-f="assigned">已定题 ' + A + '</button>' +
     '</div>' +
     '<div class="card" style="padding:2px 13px;margin-top:10px"><div id="adminStuList">' + adminStudentListHtml() + '</div></div>' +
   '</div>';
@@ -1807,16 +2031,47 @@ function subDetailListHtml() {
       const short = t.name.length > 12 ? t.name.slice(0, 12) + '…' : t.name;
       return '<span class="sub-pick"><i>' + (i + 1) + '</i><span>' + esc(short) + '</span></span>';
     }).join('');
-    return '<div class="sub-row"><div class="sub-who">' + esc(s.name) + '<span>' + esc(s.id) + '</span><em>' + fmtShort(sub.updatedAt) + ' 提交</em></div><div class="sub-picks">' + picks + '</div></div>';
+    const sf = sub.self;
+    const selfTag = sf ? '<div class="sub-self"><span class="st-tag">' + icon('spark', 11) + ' 自拟题目</span><b>' + esc(sf.title) + '</b></div>' : '';
+    return '<div class="sub-row"><div class="sub-who">' + esc(s.name) + '<span>' + esc(s.id) + '</span><em>' + fmtShort(sub.updatedAt) + ' 提交</em></div>' +
+      '<div class="sub-picks">' + picks + '</div>' + selfTag + '</div>';
   }).join('');
+}
+/* 所有提交了自拟题目的学生（待审核与已通过都列出，供导师查看/通过/撤销） */
+function selfProposalList() {
+  return S.students.filter((s) => !mentorAssignedOf(s.id) && S.submissions[s.id] && S.submissions[s.id].self)
+    .map((s) => ({ s: s, sub: S.submissions[s.id], sf: S.submissions[s.id].self }))
+    .sort((a, b) => a.s.id < b.s.id ? -1 : 1);
+}
+function selfAppsHtml() {
+  const list = selfProposalList();
+  if (!list.length) return '';
+  const rows = list.map((x) => {
+    const s = x.s, sub = x.sub, sf = x.sf;
+    const picksN = (sub.list || []).filter((t) => !!topicById(t)).length;
+    return '<div class="self-app' + (sf.approved ? ' ok' : '') + '">' +
+      '<div class="sa-head"><div class="sa-who">' + esc(s.name) + '<span>' + esc(s.id) + (s.cls ? ' · ' + esc(s.cls) : '') + '</span></div>' +
+        (sf.approved ? '<span class="chip green">已通过</span>' : '<span class="chip amber">待审核</span>') + '</div>' +
+      '<h4 class="sa-title">' + esc(sf.title) + '</h4>' +
+      '<p class="sa-intro">' + esc(sf.intro) + '</p>' +
+      '<div class="sa-foot"><span>' + (picksN ? '另有 ' + picksN + ' 个普通志愿' : '未填普通志愿') + ' · ' + (sf.approved ? '已按自拟题目定题，不占名额、不参与匹配' : '通过后按自拟题目定题，不占名额、不参与匹配') + '</span>' +
+        (sf.approved
+          ? '<button class="btn tiny ghost" data-act="unapproveSelf" data-id="' + esc(s.id) + '">撤销通过</button>'
+          : '<button class="btn tiny primary" data-act="approveSelf" data-id="' + esc(s.id) + '">通过并采用</button>') +
+      '</div></div>';
+  }).join('');
+  return '<div class="sec"><div class="sec-head"><div><h2>自拟题目申请</h2><p>共 ' + list.length + ' 条 · 请导师审核：通过后直接按自拟题目公布最终结果</p></div></div>' +
+    '<div class="card self-apps" style="padding:4px 14px">' + rows + '</div></div>';
 }
 function subsHtml() {
   const A = assignedCount(); const poolList = poolStudents(); const N = poolList.length; const subSet = submittedSet(), subN = subSet.size;
+  const selfList = selfProposalList();
   if (!S.students.length) return '<div class="tab-body">' + emptyBox('还没有学生名单', '请先到「学生」中添加学生') + '</div>';
-  if (!N) return '<div class="tab-body">' + emptyBox('全部学生已由导师指定题目', '共 ' + A + ' 人已直接定题，无需填报志愿；可到「匹配」页直接发布最终结果') + '</div>';
-  if (!subN) return '<div class="tab-body"><div class="empty" style="margin-top:8px"><b>还没有学生提交志愿</b>' + (A ? '已由导师指定 ' + A + ' 人不参与填报；把学生端入口发给其余 ' + N + ' 名学生，提交后会在这里实时汇总' : '把学生端入口发给学生，提交后会在这里实时汇总') + '</div></div>';
+  if (!N && !selfList.length) return '<div class="tab-body">' + emptyBox('全部学生已由导师指定题目', '共 ' + A + ' 人已直接定题，无需填报志愿；可到「匹配」页直接发布最终结果') + '</div>';
+  if (!subN && !selfList.length) return '<div class="tab-body"><div class="empty" style="margin-top:8px"><b>还没有学生提交志愿</b>' + (A ? fixedMixText() + '（不参与填报）；把学生端入口发给其余 ' + N + ' 名学生，提交后会在这里实时汇总' : '把学生端入口发给学生，提交后会在这里实时汇总') + '</div></div>';
   const unsub = poolList.filter((s) => !subSet.has(s.id));
-  const asgList = S.students.filter((s) => !!assignedOf(s.id));
+  const mentorList = S.students.filter((s) => !!mentorAssignedOf(s.id));
+  const selfOkList = S.students.filter((s) => !mentorAssignedOf(s.id) && !!selfApprovedOf(s.id));
   const hot = hotStats();
   const topicsSorted = S.topics.slice().sort((a, b) => ((hot.first[b.id] || 0) - (hot.first[a.id] || 0)) || ((hot.total[b.id] || 0) - (hot.total[a.id] || 0)));
   const heatHtml = topicsSorted.map((t) => {
@@ -1829,18 +2084,24 @@ function subsHtml() {
       '<div class="heat-meta"><span>第一志愿 <b>' + first + '</b> 人' + (first > t.quota ? ' <span class="hot-over">· 超额 ' + (first - t.quota) + '</span>' : '') + '</span><span>总意向 <b>' + total + '</b> 人</span><span>报录比 <b>' + (t.quota ? (total / t.quota).toFixed(1) : '—') + '</b> : 1</span></div>' +
     '</div>';
   }).join('');
+  const progPct = N ? Math.round(subN / N * 100) : 100;
+  const progHtml = N
+    ? '<div class="prog-card"><div class="prog-top"><b>' + subN + '</b><span>/ ' + N + ' 人已提交</span><span class="pct">' + progPct + '%</span></div>' +
+        '<div class="bar"><i style="width:' + progPct + '%"></i></div>' +
+        (unsub.length ? '<div class="unsub-line">未提交 <b>' + unsub.length + '</b> 人：' + unsub.map((s) => esc(s.name)).join('、') + '</div>' : '<div class="unsub-line">全部待双选学生均已提交志愿。</div>') +
+        (mentorList.length ? '<div class="unsub-line">已由导师直接指定 <b>' + mentorList.length + '</b> 人（不参与填报）：' + mentorList.map((s) => esc(s.name)).join('、') + '</div>' : '') +
+        (selfOkList.length ? '<div class="unsub-line">自拟题目已通过 <b>' + selfOkList.length + '</b> 人（不参与填报）：' + selfOkList.map((s) => esc(s.name)).join('、') + '</div>' : '') +
+      '</div>'
+    : '<div class="prog-card"><div class="prog-top"><b>' + A + '</b><span>/ ' + S.students.length + ' 人已定题</span><span class="pct">100%</span></div>' +
+        '<div class="unsub-line">全部学生题目已确定（' + fixedMixText() + '），无需填报与匹配。</div></div>';
   return '<div class="tab-body">' +
     '<div class="sec-head" style="margin-top:4px"><div><h2>志愿填报汇总</h2><p>实时统计 · 可导出给导师组查看</p></div>' +
       '<button class="btn ghost tiny" data-act="exportSubsCsv">' + icon('download', 14) + ' 导出 CSV</button></div>' +
-    '<div class="prog-card"><div class="prog-top"><b>' + subN + '</b><span>/ ' + N + ' 人已提交</span><span class="pct">' + Math.round(subN / N * 100) + '%</span></div>' +
-      '<div class="bar"><i style="width:' + Math.round(subN / N * 100) + '%"></i></div>' +
-      (unsub.length ? '<div class="unsub-line">未提交 <b>' + unsub.length + '</b> 人：' + unsub.map((s) => esc(s.name)).join('、') + '</div>' : '<div class="unsub-line">全部待双选学生均已提交志愿。</div>') +
-      (asgList.length ? '<div class="unsub-line">已由导师直接指定 <b>' + asgList.length + '</b> 人（不参与填报）：' + asgList.map((s) => esc(s.name)).join('、') + '</div>' : '') +
-    '</div>' +
-    '<div class="sec"><div class="sec-head"><div><h2>每题热度</h2><p>按第一志愿人数排序 · 条形长度 = 第一志愿人数 / max(名额, 第一志愿)</p></div></div>' +
+    progHtml + selfAppsHtml() +
+    (N ? '<div class="sec"><div class="sec-head"><div><h2>每题热度</h2><p>按第一志愿人数排序 · 条形长度 = 第一志愿人数 / max(名额, 第一志愿)</p></div></div>' +
       '<div class="card" style="padding:6px 14px">' + (heatHtml || '<div class="empty small">暂无题目</div>') + '</div></div>' +
-    '<div class="sec"><div class="sec-head"><div><h2>学生志愿明细</h2><p>共 ' + subN + ' 人 · 按学号排序</p></div></div>' +
-      '<div class="card" style="padding:4px 14px">' + subDetailListHtml() + '</div></div>' +
+    '<div class="sec"><div class="sec-head"><div><h2>学生填报明细</h2><p>共 ' + subN + ' 人 · 按学号排序（含普通志愿与待审核自拟题目）</p></div></div>' +
+      '<div class="card" style="padding:4px 14px">' + subDetailListHtml() + '</div></div>' : '') +
   '</div>';
 }
 
@@ -1885,12 +2146,16 @@ function adjustPanelHtml(m) {
   const rem = remainingMap();
   let remTotal = 0; for (const k in rem) remTotal += Math.max(0, rem[k]);
   const rows = unmatched.slice().sort((a, b) => a.id < b.id ? -1 : 1).map((s) => {
-    const why = S.submissions[s.id] ? '所填志愿均落选' : '未提交志愿';
+    const sub = S.submissions[s.id];
+    const sf = (sub && sub.self && !sub.self.approved) ? sub.self : null;
+    const why = sf ? '自拟题目待导师审核' : (sub ? '所填志愿均落选' : '未提交志愿');
+    const selfIntro = sf ? (sf.intro.length > 46 ? sf.intro.slice(0, 46) + '…' : sf.intro) : '';
     const opts = remTotal ? S.topics.filter((t) => rem[t.id] > 0).map((t) => '<option value="' + esc(t.id) + '">' + esc(t.id) + ' ' + esc(t.name.length > 9 ? t.name.slice(0, 9) + '…' : t.name) + '（余 ' + rem[t.id] + '）</option>').join('') : '';
-    return '<div class="adjust-row"><div class="adj-who"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + ' · 绩点 ' + Number(s.score).toFixed(2) + '</span><em>' + why + '</em></div>' +
-      '<div class="adj-act">' + (remTotal
+    return '<div class="adjust-row"><div class="adj-who"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + ' · 绩点 ' + Number(s.score).toFixed(2) + '</span><em>' + why + '</em>' +
+        (sf ? '<div class="adj-self">自拟：<b>' + esc(sf.title) + '</b>' + (selfIntro ? '（' + esc(selfIntro) + '）' : '') + '</div>' : '') + '</div>' +
+      '<div class="adj-act">' + (sf ? '<button class="btn tiny primary" data-act="approveSelf" data-id="' + esc(s.id) + '">通过自拟</button>' : '') + (remTotal
         ? '<select data-adjust="' + esc(s.id) + '"><option value="">调剂到…</option>' + opts + '</select><button class="btn tiny primary" data-act="adjustStudent" data-sid="' + esc(s.id) + '">调剂</button>'
-        : '<span class="muted" style="font-size:11px">暂无剩余名额</span>') + '</div></div>';
+        : (sf ? '' : '<span class="muted" style="font-size:11px">暂无剩余名额</span>')) + '</div></div>';
   }).join('');
   return '<div class="adjust-panel"><div class="ap-head"><b>未匹配 ' + unmatched.length + ' 人</b><span>· 剩余名额 ' + remTotal + ' 个</span>' + (remTotal ? '<button class="btn tiny soft" data-act="autoAdjust">一键调剂</button>' : '') + '</div>' + rows +
     '<div class="ap-none">' + (remTotal ? '「一键调剂」按当前优先规则排序，把未匹配学生依次安排到剩余名额最多的题目；也可逐个选择题目调剂。' : '没有剩余名额，可先增加题目名额后重新匹配。') + '</div></div>';
@@ -1901,8 +2166,13 @@ function resultByStudentHtml(m) {
     const asg = assignedOf(s.id);
     let badge, to;
     if (asg) {
-      badge = '<span class="chip amber">导师指定</span>';
-      to = '<b>指定</b>' + esc(asg.title) + '<small>' + (asg.mentor ? esc(asg.mentor) + ' 老师 · ' : '') + '导师直接指定，不参与志愿匹配</small>';
+      if (asg.source === 'self') {
+        badge = '<span class="chip green">自拟通过</span>';
+        to = '<b>自拟</b>' + esc(asg.title) + '<small>学生自拟 · 导师审核通过，不参与志愿匹配</small>';
+      } else {
+        badge = '<span class="chip amber">导师指定</span>';
+        to = '<b>指定</b>' + esc(asg.title) + '<small>' + (asg.mentor ? esc(asg.mentor) + ' 老师 · ' : '') + '导师直接指定，不参与志愿匹配</small>';
+      }
     } else {
       const tid = S.matching.assign[s.id]; const t = tid ? topicById(tid) : null; const k = m.ranks[s.id];
       if (!t) { badge = '<span class="chip gray">未匹配</span>'; to = '<span class="muted">待调剂</span>'; }
@@ -1916,11 +2186,17 @@ function resultByStudentHtml(m) {
 }
 function resultByTopicHtml(m) {
   const adj = S.matching.adjusted || {};
-  const asgList = S.students.filter((s) => !!assignedOf(s.id)).sort((a, b) => a.id < b.id ? -1 : 1);
-  const asgHtml = asgList.length
+  const mentorList = S.students.filter((s) => !!mentorAssignedOf(s.id)).sort((a, b) => a.id < b.id ? -1 : 1);
+  const selfList = S.students.filter((s) => !mentorAssignedOf(s.id) && !!selfApprovedOf(s.id)).sort((a, b) => a.id < b.id ? -1 : 1);
+  const asgHtml = mentorList.length
     ? '<div class="res-topic"><div class="rt-head"><div><span class="tcode">指定</span> <b>导师直接指定题目</b></div>' +
-      '<span class="rt-count" style="color:var(--gold);background:var(--gold-soft)">' + asgList.length + ' 人</span></div>' +
-      '<div class="rt-students">' + asgList.map((s) => { const a = assignedOf(s.id); return '<span class="stu-chip asg"><b>' + esc(s.name) + '</b> ' + esc(a.title) + '<i>' + esc(a.mentor || '导师') + '</i></span>'; }).join('') + '</div></div>'
+      '<span class="rt-count" style="color:var(--gold);background:var(--gold-soft)">' + mentorList.length + ' 人</span></div>' +
+      '<div class="rt-students">' + mentorList.map((s) => { const a = mentorAssignedOf(s.id); return '<span class="stu-chip asg"><b>' + esc(s.name) + '</b> ' + esc(a.title) + '<i>' + esc(a.mentor || '导师') + '</i></span>'; }).join('') + '</div></div>'
+    : '';
+  const selfHtml = selfList.length
+    ? '<div class="res-topic"><div class="rt-head"><div><span class="tcode">自拟</span> <b>学生自拟题目（导师通过）</b></div>' +
+      '<span class="rt-count" style="color:var(--green);background:#eaf5ef">' + selfList.length + ' 人</span></div>' +
+      '<div class="rt-students">' + selfList.map((s) => { const a = assignedOf(s.id); return '<span class="stu-chip asg self"><b>' + esc(s.name) + '</b> ' + esc(a.title) + '<i>自拟通过</i></span>'; }).join('') + '</div></div>'
     : '';
   return '<div class="res-list">' + S.topics.map((t) => {
     const adm = S.students.filter((s) => !assignedOf(s.id) && S.matching.assign[s.id] === t.id).map((s) => ({ s: s, k: adj[s.id] ? null : m.ranks[s.id] }))
@@ -1931,7 +2207,7 @@ function resultByTopicHtml(m) {
     return '<div class="res-topic"><div class="rt-head"><div><span class="tcode">' + esc(t.id) + '</span> <b>' + esc(t.name) + '</b></div>' +
       '<span class="rt-count ' + (adm.length < t.quota ? 'short' : '') + '">已录 ' + adm.length + '/' + t.quota + '</span></div>' +
       '<div class="rt-students">' + chips + '</div></div>';
-  }).join('') + asgHtml + '</div>';
+  }).join('') + asgHtml + selfHtml + '</div>';
 }
 function matchResultHtml() {
   if (!isFresh()) {
@@ -1939,7 +2215,7 @@ function matchResultHtml() {
   }
   const m = matchingMetrics(); const res = S.matching; const A = assignedCount();
   return '<section class="card sec">' +
-    '<div class="res-head"><div><div class="sec-title">当前匹配结果</div><div class="res-ver">采用 <b>' + STRATS[res.strategy].name + '</b> · ' + fmtShort(res.at) + ' 生成 · 可继续手动调剂' + (A ? ' · 另有 ' + A + ' 人由导师直接指定' : '') + '</div></div>' +
+    '<div class="res-head"><div><div class="sec-title">当前匹配结果</div><div class="res-ver">采用 <b>' + STRATS[res.strategy].name + '</b> · ' + fmtShort(res.at) + ' 生成 · 可继续手动调剂' + (A ? ' · 另有 ' + A + ' 人已定题（' + fixedMixText() + '）' : '') + '</div></div>' +
       '<button class="btn ghost tiny" data-act="exportResultCsv">' + icon('download', 14) + ' 导出 CSV</button></div>' +
     '<div class="match-kpi">' +
       '<div class="kpi"><b>' + m.matched + '<em>/' + m.n + '</em></b><span>已匹配</span></div>' +
@@ -1979,10 +2255,10 @@ function matchHtml() {
   let html = '<div class="tab-body">' +
     '<div class="sec-head" style="margin-top:4px"><div><h2>智能匹配</h2><p>对比策略 → 运行匹配 → 处理未匹配 → 发布结果</p></div>' +
     '<button class="btn ghost tiny" data-act="goGuide">' + icon('book', 14) + ' 规则说明</button></div>' +
-    (A ? '<div class="assign-tip" style="margin-bottom:10px">' + icon('pin', 14) + '<span>已由导师直接指定 <b>' + A + '</b> 人（不占题目池名额、不参与匹配）；其余 <b>' + Np + '</b> 人参与志愿匹配。指定名单见「学生」页，或下方「按学生看 / 按题目看」结果。</span></div>' : '') +
+    (A ? '<div class="assign-tip" style="margin-bottom:10px">' + icon('pin', 14) + '<span>已定题 <b>' + A + '</b> 人（' + fixedMixText() + '；不占题目池名额、不参与匹配）；其余 <b>' + Np + '</b> 人参与志愿匹配。导师指定名单见「学生」页，自拟题目审核见「填报」页，结果见下方「按学生看 / 按题目看」。</span></div>' : '') +
     '<div class="sec-title" style="font-size:14.5px;margin:2px 2px 8px">① 选择策略</div>' + stratPickerHtml() +
     '<div style="margin-top:10px"><button class="btn primary big" data-act="runMatch" ' + (hasData ? '' : 'disabled') + '>' + icon('spark', 17) + ' ' + (S.matching && fresh ? '重新运行' : '运行') + '「' + STRATS[ui.matchStrategy].name + '」</button></div>';
-  if (allAssigned) html += '<p class="tiny-note" style="text-align:center">全部学生已由导师直接指定题目，无需运行匹配，直接在最下方「发布最终结果」即可。</p>';
+  if (allAssigned) html += '<p class="tiny-note" style="text-align:center">全部学生题目均已确定（' + fixedMixText() + '），无需运行匹配，直接在最下方「发布最终结果」即可。</p>';
   else if (!hasData) html += '<p class="tiny-note" style="text-align:center">' + (!S.topics.length ? '请先到「题目」添加题目' : (!S.students.length ? '请先到「学生」添加名单' : '还没有学生提交志愿，暂时无法匹配')) + '</p>';
   else if (!S.config.locked) html += '<p class="tiny-note" style="text-align:center">提示：正式汇总前建议先在「概览」截止填报并锁定志愿，避免匹配后志愿再变动。</p>';
   if (S.matching && fresh) html += '<p class="tiny-note" style="text-align:center">当前结果采用：<b>' + STRATS[S.matching.strategy].name + '</b> · 于 ' + fmtShort(S.matching.at) + ' 生成' + (S.config.published ? ' · 已发布' : '') + '</p>';
@@ -2299,8 +2575,8 @@ function queuePush() {
     } finally { pushPending = Math.max(0, pushPending - 1); }
   });
 }
-async function submitOnline(picks) {
-  const res = await api('api/submit', { body: { list: picks } });
+async function submitOnline(picks, selfPayload) {
+  const res = await api('api/submit', { body: { list: picks, self: selfPayload || null } });
   if (res.unauthorized) return;
   const j = res.json || {};
   if (res.ok && j.ok && j.state) {
@@ -2311,7 +2587,9 @@ async function submitOnline(picks) {
       delete drafts[sid];
       ns.drafts = drafts; ns._rev = j.rev; S = ns; cmpCache = { key: null, val: null };
       saveLocal(); reconcile(); render();
-      toast('志愿已提交，截止前可随时修改');
+      if (selfPayload && !picks.length) toast('自拟题目已提交，等待导师审核');
+      else if (selfPayload) toast('志愿与自拟题目已提交，截止前可随时修改');
+      else toast('志愿已提交，截止前可随时修改');
     }
   } else if (res.netError) toast('网络异常，提交失败，请检查网络后重试');
   else toast(j.error || '提交失败，请稍后重试');
@@ -2360,18 +2638,19 @@ function setMaxChoices(n) {
   const max = xMax(); n = Math.max(1, Math.min(max, n));
   if (n === S.config.maxChoices) return;
   const apply = () => { S.config.maxChoices = n; truncateAllLists(n); const u = commit(); render(); toast(u ? '已修改，数据变更导致已发布结果被撤回' : '已设置每生可填 ' + n + ' 个志愿'); };
-  const longer = Object.keys(S.submissions).some((k) => S.submissions[k].list.length > n) || Object.keys(S.drafts || {}).some((k) => (S.drafts[k] || []).length > n);
+  const longer = Object.keys(S.submissions).some((k) => S.submissions[k].list.length > n) || Object.keys(S.drafts || {}).some((k) => { const d = draftOf(k); return !!(d && d.list.length > n); });
   if (n < S.config.maxChoices && longer) openConfirm({ title: '减少可填志愿数到 ' + n + ' 个？', html: '超出部分的志愿会被截断（保留每人靠前的 ' + n + ' 个），已提交的志愿也会同步调整。', okText: '确认调整', danger: true, onOk: apply });
   else apply();
 }
 function truncateAllLists(n) {
   Object.keys(S.submissions).forEach((k) => {
     const x = S.submissions[k]; const l = x.list.filter((t) => !!topicById(t)).slice(0, n);
-    if (l.length) x.list = l; else delete S.submissions[k];
+    x.list = l; if (!l.length && !hasSelfObj(x)) delete S.submissions[k];
   });
   Object.keys(S.drafts || {}).forEach((k) => {
-    const l = (S.drafts[k] || []).filter((t) => !!topicById(t)).slice(0, n);
-    if (l.length) S.drafts[k] = l; else delete S.drafts[k];
+    const d = draftOf(k); if (!d) { delete S.drafts[k]; return; }
+    d.list = d.list.filter((t) => !!topicById(t)).slice(0, n);
+    if (d.list.length || (d.self && (d.self.on || d.self.title || d.self.intro))) S.drafts[k] = d; else delete S.drafts[k];
   });
 }
 function onToggleLock(el) {
@@ -2394,7 +2673,7 @@ function onToggleLock(el) {
     const unsub = Np - submittedCount();
     openConfirm({
       title: '截止填报并锁定志愿？',
-      html: Np === 0 ? '全部学生已由导师直接指定题目，无需填报志愿。确认截止？' : (unsub > 0 ? '还有 <b>' + unsub + '</b> 名待双选学生未提交志愿，截止后他们不能再填报或修改。确认截止？' : '全部待双选学生均已提交志愿。截止后学生端将锁定，不能再修改。'),
+      html: Np === 0 ? '全部学生题目均已确定（' + fixedMixText() + '），无需填报志愿。确认截止？' : (unsub > 0 ? '还有 <b>' + unsub + '</b> 名待双选学生未提交志愿，截止后他们不能再填报或修改。确认截止？' : '全部待双选学生均已提交志愿。截止后学生端将锁定，不能再修改。'),
       okText: '截止填报', onOk: function () { S.config.locked = true; commit(); render(); toast('已截止填报，志愿已锁定'); }
     });
   }
@@ -2407,7 +2686,7 @@ function requestPublish() {
   if (Np === 0) {
     openConfirm({
       title: '发布最终结果？',
-      html: '全部 <b>' + S.students.length + '</b> 名学生均已由导师直接指定题目，发布后学生端立即可见各自的最终题目。',
+      html: '全部 <b>' + S.students.length + '</b> 名学生题目均已确定（' + fixedMixText() + '），发布后学生端立即可见各自的最终题目。',
       okText: '确认发布', onOk: function () {
         if (!S.matching || !isFresh()) S.matching = { strategy: ui.matchStrategy || 'da', at: Date.now(), assign: {}, adjusted: {}, fingerprint: fingerprint() };
         S.config.published = true; S.publishedAt = Date.now(); commit(); render(); toast('结果已发布，学生端已可查看');
@@ -2417,7 +2696,7 @@ function requestPublish() {
   }
   const m = matchingMetrics();
   const warn = m.unmatched > 0 ? '<br>仍有 <b>' + m.unmatched + '</b> 名待双选学生未匹配，可先调剂再发布。' : '';
-  const asgNote = A ? '<br>另有 <b>' + A + '</b> 名学生由导师直接指定题目，将一并公布。' : '';
+  const asgNote = A ? '<br>另有 <b>' + A + '</b> 名学生已确定题目（' + fixedMixText() + '），将一并公布。' : '';
   openConfirm({
     title: '发布最终结果？',
     html: '采用「' + STRATS[S.matching.strategy].name + '」，已匹配 <b>' + m.matched + '/' + m.n + '</b> 人，第一志愿率 <b>' + pct(m.firstRate) + '</b>。' + warn + asgNote + '<br>发布后学生端立即可见各自结果。',
@@ -2436,7 +2715,7 @@ function requestUnpublish() {
 function runMatch() {
   if (!S.topics.length) return toast('请先添加题目');
   if (!S.students.length) return toast('请先添加学生');
-  if (poolCount() === 0) return toast('全部学生已由导师指定题目，无需运行匹配，直接发布即可');
+  if (poolCount() === 0) return toast('全部学生题目均已确定，无需运行匹配，直接发布即可');
   if (!Object.keys(S.submissions).length) return toast('还没有学生提交志愿');
   const all = getComparison(); if (!all) return toast('暂无可匹配的志愿数据');
   const k = ui.matchStrategy; const r = all[k];
@@ -2462,8 +2741,9 @@ function adjustStudent(sid, sel) {
 function autoAdjust() {
   if (!isFresh()) return toast('请先运行匹配');
   const assign = S.matching.assign; const adj = S.matching.adjusted;
-  const unmatched = S.students.filter((s) => !assign[s.id]);
-  if (!unmatched.length) return toast('没有未匹配的学生');
+  // 只调剂待双选学生；已申请自拟题目待审核的学生不参与「一键调剂」，由导师单独选择「通过自拟」或手动调剂
+  const unmatched = poolStudents().filter((s) => !assign[s.id] && !(S.submissions[s.id] && S.submissions[s.id].self && !S.submissions[s.id].self.approved));
+  if (!unmatched.length) return toast('没有可一键调剂的未匹配学生（自拟题目待审核学生请单独「通过自拟」或手动调剂）');
   if (!remainingTotal()) return toast('没有剩余名额，无法调剂');
   const smap = {}; S.students.forEach((s) => { smap[s.id] = s; });
   const cmp = cmpFactory(S.config.priority, smap);
@@ -2488,22 +2768,24 @@ function exportSubsCsv() {
   const X = S.config.maxChoices;
   const header = ['学号', '姓名', '班级', '绩点', '是否提交', '提交时间'];
   for (let i = 0; i < X; i++) header.push(rankLabel(i + 1));
-  header.push('导师指定题目');
+  header.push('导师指定题目', '自拟题目', '自拟题目介绍', '自拟审核');
   const rows = S.students.slice().sort((a, b) => a.id < b.id ? -1 : 1).map((s) => {
-    const asg = assignedOf(s.id);
+    const asg = mentorAssignedOf(s.id);
     if (asg) {
       const cells = [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), '已指定', ''];
       for (let i = 0; i < X; i++) cells.push('');
-      cells.push(asg.title + (asg.mentor ? '（' + asg.mentor + '）' : ''));
+      cells.push(asg.title + (asg.mentor ? '（' + asg.mentor + '）' : ''), '', '', '');
       return cells;
     }
     const sub = S.submissions[s.id];
-    const cells = [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), sub ? '是' : '否', sub ? fmtDateTime(sub.submittedAt) : ''];
+    const sf = sub && sub.self;
+    const status = sf && sf.approved ? '自拟通过' : (sub ? '是' : '否');
+    const cells = [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), status, sub ? fmtDateTime(sub.submittedAt) : ''];
     for (let i = 0; i < X; i++) {
       const tid = sub ? sub.list[i] : null; const t = tid ? topicById(tid) : null;
       cells.push(t ? t.id + ' ' + t.name + '（' + t.mentor + '）' : '');
     }
-    cells.push('');
+    cells.push('', sf ? sf.title : '', sf ? sf.intro : '', sf ? (sf.approved ? '已通过' : '待审核') : '');
     return cells;
   });
   download('毕设双选_志愿汇总_' + todayStr() + '.csv', toCsv([header].concat(rows)), 'text/csv;charset=utf-8');
@@ -2517,7 +2799,10 @@ function exportResultCsv() {
   const header = ['学号', '姓名', '班级', '绩点', '最终题目', '指导教师', '题目方向', '志愿位次', '录取方式', '匹配策略'];
   const rows = S.students.slice().sort((a, b) => a.id < b.id ? -1 : 1).map((s) => {
     const asg = assignedOf(s.id);
-    if (asg) return [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), asg.title, asg.mentor || '', '', '导师指定', '导师指定', '导师直接指定'];
+    if (asg) {
+      if (asg.source === 'self') return [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), asg.title, asg.mentor || '', '', '自拟题目', '自拟通过', '自拟题目导师通过'];
+      return [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), asg.title, asg.mentor || '', '', '导师指定', '导师指定', '导师直接指定'];
+    }
     const tid = S.matching.assign[s.id]; const t = tid ? topicById(tid) : null; const k = m ? m.ranks[s.id] : null;
     const how = t ? (adj[s.id] ? '调剂' : '志愿录取') : '未匹配';
     return [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), t ? (t.id + ' ' + t.name) : '未匹配', t ? t.mentor : '', t ? (t.field || '') : '',
@@ -2531,14 +2816,17 @@ function buildPublishText() {
   const lines = [];
   lines.push('【2027届毕业设计题目双选结果】');
   if (m && m.n > 0) {
-    lines.push('共 ' + S.students.length + ' 名学生' + (A ? '（其中 ' + A + ' 人由导师直接指定题目）' : '') + '，' + m.submitted + ' 人提交志愿；采用「' + STRATS[S.matching.strategy].name + '」，已匹配 ' + m.matched + ' 人，第一志愿 ' + m.first + ' 人（' + pct(m.firstRate) + '），综合满意度 ' + m.avgScore.toFixed(1) + ' 分。');
+    lines.push('共 ' + S.students.length + ' 名学生' + (A ? '（其中 ' + fixedMixText() + '）' : '') + '，' + m.submitted + ' 人提交志愿；采用「' + STRATS[S.matching.strategy].name + '」，已匹配 ' + m.matched + ' 人，第一志愿 ' + m.first + ' 人（' + pct(m.firstRate) + '），综合满意度 ' + m.avgScore.toFixed(1) + ' 分。');
   } else {
-    lines.push('共 ' + S.students.length + ' 名学生，全部由导师直接指定题目。');
+    lines.push('共 ' + S.students.length + ' 名学生，题目均已确定（' + fixedMixText() + '）。');
   }
   lines.push('————————————');
   S.students.slice().sort((a, b) => a.id < b.id ? -1 : 1).forEach((s) => {
     const asg = assignedOf(s.id);
-    if (asg) { lines.push(s.id + ' ' + s.name + '：' + asg.title + (asg.mentor ? '（' + asg.mentor + '）' : '') + ' · 导师指定'); return; }
+    if (asg) {
+      if (asg.source === 'self') { lines.push(s.id + ' ' + s.name + '：' + asg.title + ' · 自拟题目（导师审核通过）'); return; }
+      lines.push(s.id + ' ' + s.name + '：' + asg.title + (asg.mentor ? '（' + asg.mentor + '）' : '') + ' · 导师指定'); return;
+    }
     const tid = S.matching ? S.matching.assign[s.id] : null; const t = tid ? topicById(tid) : null; const k = m ? m.ranks[s.id] : null;
     if (!t) { lines.push(s.id + ' ' + s.name + '：未匹配（待调剂）'); return; }
     const tag = adj[s.id] ? '调剂' : (k ? rankLabel(k) : '拟录取');
@@ -2589,7 +2877,7 @@ function handleAction(act, d, el) {
     case 'logout':
       openConfirm({
         title: '退出登录？',
-        html: '退出后需要重新输入账号和密码才能进入。' + (ROLE === 'student' && S.drafts && S.drafts[ui.curStudent] ? '<br>你有<b>尚未提交</b>的志愿草稿，退出后仍保留在本机，下次登录可继续。' : ''),
+        html: '退出后需要重新输入账号和密码才能进入。' + (ROLE === 'student' && S.drafts && S.drafts[ui.curStudent] ? '<br>你有<b>尚未提交</b>的填报草稿（志愿/自拟题目），退出后仍保留在本机，下次登录可继续。' : ''),
         okText: '退出登录', onOk: function () { doLogout('已退出登录'); }
       });
       break;
@@ -2622,17 +2910,56 @@ function handleAction(act, d, el) {
       break;
     }
     case 'discardDraft': delete S.drafts[ui.curStudent]; saveLocal(); render(); toast('已撤销未保存的修改'); break;
+    case 'approveSelf': {
+      const s = studentById(d.id); const sub = S.submissions[d.id];
+      const sf = (sub && sub.self && !sub.self.approved) ? sub.self : null;
+      if (!s || !sf) return toast('没有待审核的自拟题目');
+      openConfirm({
+        title: '通过「' + s.name + '」的自拟题目？',
+        html: '题目：<b>' + esc(sf.title) + '</b><br>题目介绍：' + esc(sf.intro) + '<br><br>通过后，该生按自拟题目确定最终结果：<b>无需填报志愿、不占题目池名额、不参与志愿匹配</b>，发布时与其他同学一并公布。' +
+          (S.config.published ? '<br>当前已发布的结果会随之撤回，需要重新发布。' : ''),
+        okText: '通过并采用',
+        onOk: function () {
+          sf.approved = true;
+          if (S.drafts) delete S.drafts[d.id];
+          const u = commit(); cmpCache = { key: null, val: null }; render();
+          toast('已通过自拟题目：' + s.name + (u ? '；已发布结果被撤回，请重新发布' : '') + (S.matching && !isFresh() ? '；如已有匹配结果，请重新运行匹配' : ''));
+        }
+      });
+      break;
+    }
+    case 'unapproveSelf': {
+      const s = studentById(d.id); const sub = S.submissions[d.id];
+      const sf = (sub && sub.self && sub.self.approved) ? sub.self : null;
+      if (!s || !sf) return toast('该自拟题目未处于通过状态');
+      openConfirm({
+        title: '撤销「' + s.name + '」的自拟题目通过？',
+        html: '撤销后该生恢复为待双选学生：原提交的自拟题目与普通志愿都会保留，可重新修改或参与匹配。' + (S.config.published ? '<br>当前已发布的结果会被撤回，需要重新发布。' : ''),
+        okText: '撤销通过', danger: true,
+        onOk: function () {
+          delete sf.approved;
+          const u = commit(); cmpCache = { key: null, val: null }; render();
+          toast('已撤销通过：' + s.name + (u ? '；已发布结果被撤回' : '') + '；该生已恢复为待双选学生');
+        }
+      });
+      break;
+    }
     case 'submitPicks': {
-      if (assignedOf(ui.curStudent)) return toast('你已被导师指定题目，无需填报志愿');
+      if (assignedOf(ui.curStudent)) return toast('你的题目已确定（导师指定或自拟题目已通过），无需填报志愿');
       if (isStudentLocked()) return toast('填报已截止，志愿不可修改');
-      const picks = myPicks(); const X = S.config.maxChoices;
-      if (!picks.length) return toast('请至少选择 1 个志愿');
-      if (S.config.requireFull && picks.length < X) return toast('已开启「必须填满全部志愿」，请选满 ' + X + ' 个');
+      const picks = myPicks(); const X = S.config.maxChoices; const sf = mySelf();
+      const selfPayload = sf.on ? { title: sf.title.trim(), intro: sf.intro.trim() } : null;
+      if (selfPayload) {
+        if (!selfPayload.title) return toast('请填写自拟题目名称');
+        if (!selfPayload.intro) return toast('请填写自拟题目介绍');
+      }
+      if (!picks.length && !selfPayload) return toast('请至少选择 1 个志愿，或申请自拟题目');
+      if (!selfPayload && S.config.requireFull && picks.length < X) return toast('已开启「必须填满全部志愿」，请选满 ' + X + ' 个（或申请自拟题目）');
       const doSubmit = () => {
-        if (ROLE === 'student') { submitOnline(picks); return; }
+        if (ROLE === 'student') { submitOnline(picks, selfPayload); return; }
         toast('请使用学生账号登录后提交');
       };
-      if (!S.config.requireFull && picks.length < X) {
+      if (!selfPayload && !S.config.requireFull && picks.length < X) {
         openConfirm({ title: '只提交 ' + picks.length + ' 个志愿？', html: '你还可以再填 <b>' + (X - picks.length) + '</b> 个志愿。多填一个保底志愿，可以降低落选风险。', okText: '仍然提交', onOk: doSubmit });
       } else doSubmit();
       break;
@@ -2654,8 +2981,14 @@ function handleAction(act, d, el) {
           S.topics = S.topics.filter((x) => x.id !== t.id);
           S.students.forEach((s) => {
             const sub = S.submissions[s.id];
-            if (sub) { sub.list = sub.list.filter((x) => x !== t.id); if (!sub.list.length) delete S.submissions[s.id]; }
-            if (S.drafts && S.drafts[s.id]) { S.drafts[s.id] = S.drafts[s.id].filter((x) => x !== t.id); if (!S.drafts[s.id].length) delete S.drafts[s.id]; }
+            if (sub) { sub.list = sub.list.filter((x) => x !== t.id); if (!sub.list.length && !hasSelfObj(sub)) delete S.submissions[s.id]; }
+            if (S.drafts && S.drafts[s.id]) {
+              const d = draftOf(s.id);
+              if (d) {
+                d.list = d.list.filter((x) => x !== t.id);
+                if (d.list.length || d.self) S.drafts[s.id] = d; else delete S.drafts[s.id];
+              } else delete S.drafts[s.id];
+            }
           });
           if (S.config.maxChoices > xMax()) { S.config.maxChoices = xMax(); truncateAllLists(S.config.maxChoices); }
           const u = commit(); cmpCache = { key: null, val: null }; render(); toast(u ? '已删除题目，已发布的结果被撤回' : '已删除题目');
@@ -2686,7 +3019,7 @@ function handleAction(act, d, el) {
       const s = studentById(d.id); if (!s) return;
       const sub = S.submissions[s.id]; const asg = assignedOf(s.id);
       openConfirm({
-        title: '删除学生「' + s.name + '」？', html: (asg ? '该学生已由导师指定题目（' + esc(asg.title) + '），删除后指定题目记录会一并移除。' : (sub ? '该学生已提交志愿，删除后志愿记录会一并移除。' : '该学生尚未提交志愿。')) + '删除后已生成的匹配结果会失效。', okText: '删除学生', danger: true,
+        title: '删除学生「' + s.name + '」？', html: (asg ? (asg.source === 'self' ? '该学生的自拟题目已通过审核（' + esc(asg.title) + '），删除后自拟题目记录会一并移除。' : '该学生已由导师指定题目（' + esc(asg.title) + '），删除后指定题目记录会一并移除。') : (sub ? '该学生已提交志愿，删除后志愿记录会一并移除。' : '该学生尚未提交志愿。')) + '删除后已生成的匹配结果会失效。', okText: '删除学生', danger: true,
         onOk: function () {
           S.students = S.students.filter((x) => x.id !== s.id);
           delete S.submissions[s.id]; if (S.assignments) delete S.assignments[s.id]; if (S.drafts) delete S.drafts[s.id];
@@ -2764,6 +3097,11 @@ function handleChange(el) {
   else if (ch === 'setPriority') { S.config.priority = el.value; const u = commit(); render(); toast(u ? '优先规则已更新；数据变更导致已发布结果被撤回' : '优先规则已更新为：' + PRIORITY_LABEL[S.config.priority]); }
   else if (ch === 'toggleLock') onToggleLock(el);
   else if (ch === 'togglePublish') onTogglePublish(el);
+  else if (ch === 'toggleSelf') {
+    if (assignedOf(ui.curStudent) || isStudentLocked()) { render(); return; }
+    updateMySelf((s) => { s.on = !!el.checked; }, true);
+    toast(el.checked ? '已开启自拟题目，请填写题目名称与介绍' : '已关闭自拟题目');
+  }
 }
 
 function isImportHeader(p) {
@@ -2813,7 +3151,7 @@ function handleFormSubmit(form) {
     const title = str('title'); const mentor = str('mentor');
     if (!title) return toast('请填写题目名称');
     if (!S.assignments) S.assignments = {};
-    const had = !!assignedOf(sid);
+    const had = !!mentorAssignedOf(sid);
     S.assignments[sid] = { title: title.slice(0, 120), mentor: mentor.slice(0, 40) };
     delete S.submissions[sid]; if (S.drafts) delete S.drafts[sid];
     ui.modal = null; renderModal();
@@ -2875,6 +3213,11 @@ document.addEventListener('input', function (e) {
   const t = e.target; if (!t || !t.id) return;
   if (t.id === 'stuSearch') { ui.search = t.value; refreshStudentTopics(); }
   else if (t.id === 'adminStuSearch') { ui.adminSearch = t.value; refreshAdminStudentList(); }
+  else if (t.id === 'selfTitle') { updateMySelf((s) => { s.title = t.value; }, false); }
+  else if (t.id === 'selfIntro') {
+    updateMySelf((s) => { s.intro = t.value; }, false);
+    const c = document.getElementById('selfIntroCnt'); if (c) c.textContent = String(t.value.length);
+  }
 });
 window.addEventListener('popstate', function () { parseHashToUi(); render(); });
 window.addEventListener('hashchange', function () { parseHashToUi(); render(); });
