@@ -1,0 +1,18 @@
+# Render 蓝图（可选）：在 Render 控制台 New + → Blueprint 选择含本文件的仓库，即可按下面配置创建。
+# 注意：Render 免费实例的本地磁盘在重启/休眠后会清空，必须在控制台补填 Upstash Redis 的两个环境变量才能持久化数据。
+services:
+  - type: web
+    name: bise-shuangxuan
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /api/state
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false

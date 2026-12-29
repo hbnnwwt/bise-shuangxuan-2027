@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d5c52">
+<meta name="description" content="2027届本科毕业设计题目双选系统：学生填报志愿、导师端设定题目名额、三策略对比、稳定匹配与结果发布。">
+<title>毕设双选 · 2027届毕业设计题目双选</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* ============ 毕设双选 · 基础与设计变量 ============ */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f4f0e6;
+  --card:#fffdf8;
+  --card-2:#fbf7ee;
+  --ink:#1b2a27;
+  --ink-2:#44534f;
+  --muted:#7c8a85;
+  --line:#e6dfd0;
+  --line-2:#d5ccb9;
+  --brand:#0d5c52;
+  --brand-2:#127565;
+  --brand-ink:#0a3e38;
+  --brand-soft:#e3efeb;
+  --brand-softer:#eef6f3;
+  --gold:#b87a24;
+  --gold-soft:#f7edd9;
+  --red:#b8463a;
+  --red-soft:#f8e7e2;
+  --green:#2c7a58;
+  --green-soft:#e3f1e8;
+  --radius:18px;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --shadow:0 10px 30px rgba(22,46,41,.08);
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;padding:0;font-family:var(--sans);color:var(--ink);font-size:14px;line-height:1.55;
+  background:
+    radial-gradient(circle at 12% -4%,rgba(18,117,101,.16),transparent 42%),
+    radial-gradient(circle at 88% 104%,rgba(184,122,36,.12),transparent 46%),
+    #e9e3d5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+b,strong{font-weight:700}
+small{font-size:12px}
+a{color:inherit}
+.ic{flex:none;vertical-align:-3px}
+.muted{color:var(--muted)}
+
+#app{
+  position:relative;width:100%;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;
+  background-color:var(--bg);
+  background-image:radial-gradient(rgba(13,92,82,.045) 1px,transparent 1.2px);
+  background-size:22px 22px;
+  overflow-x:hidden;
+}
+@media (min-width:560px){
+  #app{box-shadow:0 0 0 1px rgba(20,50,45,.09),0 30px 80px rgba(20,50,45,.18)}
+}
+.page{min-height:100vh;min-height:100dvh;padding-bottom:36px}
+.page.has-tabbar{padding-bottom:104px}
+.ic{display:inline-block}
+button:disabled{cursor:not-allowed}
+.btn:disabled{opacity:.45;box-shadow:none}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:12px 16px;background:rgba(244,240,230,.9);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.topbar .t-title{flex:1;min-width:0;font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .t-title small{display:block;font-family:var(--sans);font-weight:400;font-size:11px;color:var(--muted);letter-spacing:.2px}
+.icon-btn{
+  width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:var(--card);
+  display:inline-flex;align-items:center;justify-content:center;color:var(--ink);padding:0;
+}
+.icon-btn:active{transform:scale(.96)}
+.tb-user{
+  display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:99px;
+  border:1px solid var(--line-2);background:var(--card);font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap;
+}
+.tb-user:active{transform:scale(.97)}
+
+/* ============ 按钮 / 标签 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 16px;border-radius:13px;border:1px solid transparent;font-size:14px;font-weight:600;line-height:1.3;
+  transition:transform .12s ease,opacity .12s ease,background .12s ease;text-decoration:none;white-space:nowrap;
+}
+.btn:active{transform:scale(.975)}
+.btn.primary{background:linear-gradient(180deg,#127565,#0d5c52);color:#fff;box-shadow:0 6px 16px rgba(13,92,82,.24)}
+.btn.ghost{background:var(--card);border-color:var(--line-2);color:var(--ink)}
+.btn.soft{background:var(--brand-soft);color:var(--brand-ink)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.danger-ghost{background:var(--card);border-color:#e6c6bf;color:var(--red)}
+.btn.small{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.btn.tiny{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.big{width:100%;padding:14px 18px;font-size:15px;border-radius:15px}
+.btn.block{width:100%}
+.btn.link-link{background:none;border:0;padding:0;color:var(--brand);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:2px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:0}
+a.btn{cursor:pointer}
+
+.chip{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;line-height:1.5;white-space:nowrap}
+.chip.green{background:var(--green-soft);color:var(--green)}
+.chip.amber{background:var(--gold-soft);color:var(--gold)}
+.chip.red{background:var(--red-soft);color:var(--red)}
+.chip.gray{background:#efeae0;color:#7a7365}
+.chip.brand{background:var(--brand-soft);color:var(--brand-ink)}
+.tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;font-size:10.5px;background:var(--brand-softer);color:var(--brand-2);border:1px solid #d6e8e2;white-space:nowrap}
+.tcode{font-family:var(--serif);font-weight:700;font-size:12px;color:var(--brand);letter-spacing:.4px}
+.over-txt{color:var(--red);font-weight:600}
+
+/* ============ 卡片 / 布局 ============ */
+.tab-body{padding:6px 16px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 2px 0 rgba(28,43,40,.02)}
+.card + .card{margin-top:12px}
+.sec{margin-top:18px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.sec-head h2{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.3px}
+.sec-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.sec-title{font-family:var(--serif);font-size:16px;font-weight:700;margin-bottom:2px}
+.sec-sub{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;background:var(--card);border:1px dashed var(--line-2);border-radius:16px}
+.empty.small{padding:18px 12px;font-size:12px;background:transparent}
+.empty b{display:block;color:var(--ink-2);font-size:14px;margin-bottom:4px}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 8px 9px;text-align:center;min-width:0}
+.kpi b{display:block;font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.25;letter-spacing:.2px;color:var(--ink);white-space:nowrap}
+.kpi b em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);margin-left:1px}
+.kpi span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.warn b{color:var(--red)}
+.kpi.ok b{color:var(--brand)}
+
+.warn-card{border-color:#e8c8bf;background:#fdf3ef}
+.warn-card .warn-title{font-weight:700;color:var(--red);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.warn-card p{font-size:12.5px;color:#7a4a41}
+
+/* ============ 首页 ============ */
+.home{padding-bottom:30px}
+.home-hero{
+  position:relative;overflow:hidden;color:#f4f0e2;padding:18px 20px 24px;border-radius:0 0 32px 32px;
+  background:
+    radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.2px) 0 0/14px 14px,
+    linear-gradient(155deg,#0a3f39 0%,#0d5a50 52%,#127463 100%);
+}
+.home-hero::before{content:"";position:absolute;right:-74px;top:-70px;width:236px;height:236px;border-radius:50%;border:1px solid rgba(244,240,226,.16);pointer-events:none}
+.home-hero::after{content:"";position:absolute;right:-12px;top:26px;width:190px;height:190px;border-radius:50%;border:1px dashed rgba(244,240,226,.14);pointer-events:none}
+.home-hero > *{position:relative;z-index:1}
+.hh-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brandline{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:1.5px}
+.brand-mark{width:26px;height:26px;border-radius:8px;background:rgba(244,240,226,.14);border:1px solid rgba(244,240,226,.28);display:inline-flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:0;color:#f4e2bf}
+.hh-guide{display:inline-flex;align-items:center;gap:3px;background:rgba(244,240,226,.1);border:1px solid rgba(244,240,226,.25);color:#f4f0e2;border-radius:99px;padding:5px 10px 5px 12px;font-size:11.5px;font-weight:500}
+.hh-eyebrow{margin-top:22px;font-size:11px;letter-spacing:2.4px;color:#e7c98f;font-weight:600}
+.hh-title{margin-top:8px;font-family:var(--serif);font-weight:900;font-size:33px;line-height:1.22;letter-spacing:1px}
+.hh-title span{display:inline-block;margin-top:6px;font-size:19px;font-weight:600;letter-spacing:.6px;color:#f6efdc}
+.hh-sub{margin-top:10px;font-size:12.5px;line-height:1.65;color:rgba(244,240,226,.78);max-width:330px}
+.hh-stats{display:flex;margin-top:18px;padding:12px 0 0;border-top:1px solid rgba(244,240,226,.16)}
+.hh-stats div{flex:1;min-width:0;padding:0 2px 0 12px;border-left:1px solid rgba(244,240,226,.14)}
+.hh-stats div:first-child{padding-left:0;border-left:0}
+.hh-stats b{display:block;font-family:var(--serif);font-size:23px;font-weight:700;line-height:1.2;color:#f8f2e1}
+.hh-stats span{font-size:10.5px;color:rgba(244,240,226,.62);letter-spacing:.5px}
+.home-body{padding:16px 16px 0}
+.stage-chip{
+  display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);
+  background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:12px;
+}
+.stage-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none;box-shadow:0 0 0 3px var(--gold-soft)}
+.stage-chip .dot.live{background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.stage-chip .dot.done{background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.stage-chip b{font-weight:600}
+.stage-chip .sc-right{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap}
+.role-grid{display:grid;gap:10px}
+.role-card{
+  display:flex;align-items:center;gap:13px;width:100%;padding:16px 16px;text-align:left;border-radius:20px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 8px 22px rgba(24,47,42,.06);
+  transition:transform .14s ease;
+}
+.role-card:active{transform:scale(.985)}
+.role-ico{width:46px;height:46px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.role-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.role-kicker{font-size:10.5px;letter-spacing:1.6px;font-weight:700;color:var(--gold)}
+.role-txt strong{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.3}
+.role-desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.role-go{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.role-student .role-ico{background:var(--brand-soft);color:var(--brand)}
+.role-student .role-go{background:var(--brand-soft);color:var(--brand)}
+.role-admin{background:linear-gradient(155deg,#0c453f,#0f6258);border-color:#0c453f;color:#f4f0e2;box-shadow:0 12px 26px rgba(10,62,56,.25)}
+.role-admin .role-kicker{color:#e7c98f}
+.role-admin .role-desc{color:rgba(244,240,226,.66)}
+.role-admin .role-ico{background:rgba(244,240,226,.12);color:#f2dfb4}
+.role-admin .role-go{background:rgba(244,240,226,.14);color:#f4f0e2}
+.home-note{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.home-note .hn-title{font-family:var(--serif);font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.home-note p{font-size:11.5px;color:var(--ink-2);line-height:1.65;margin-top:4px}
+.home-note .btn.link-link{margin-top:6px}
+.footnote{margin:16px 4px 0;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.6}
+.mode-pill{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;background:#efe9dc;color:#7a7365;font-size:10.5px;font-weight:600}
+.mode-pill.on{background:var(--green-soft);color:var(--green)}
+
+/* ============ 底部导航 ============ */
+.tabbar{
+  position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:30;width:100%;max-width:480px;
+  display:flex;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:rgba(255,252,246,.95);border-top:1px solid var(--line);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.tab{
+  position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 2px 5px;border:0;background:transparent;border-radius:12px;color:#8a948e;font-size:10.5px;font-weight:500;
+}
+.tab.active{color:var(--brand-ink);font-weight:700;background:var(--brand-softer)}
+.tab .tab-badge{
+  position:absolute;top:2px;left:calc(50% + 5px);min-width:15px;height:15px;padding:0 4px;border-radius:99px;
+  background:var(--gold);color:#fff;font-style:normal;font-size:9.5px;font-weight:700;line-height:15px;text-align:center;
+}
+.tab .tab-dot{position:absolute;top:6px;left:calc(50% + 7px);width:7px;height:7px;border-radius:50%;background:var(--red)}
+
+/* ============ 学生端 ============ */
+.banner{
+  display:flex;align-items:center;gap:8px;margin:2px 16px 10px;padding:10px 12px;border-radius:13px;font-size:12px;font-weight:500;
+  background:var(--green-soft);color:#215e46;border:1px solid #cfe6d8;width:calc(100% - 32px);text-align:left;
+}
+.banner .sp{margin-left:auto;font-weight:700;white-space:nowrap}
+.banner.amber{background:var(--gold-soft);color:#7a5320;border-color:#ead7b5}
+.banner.brand{background:var(--brand-soft);color:var(--brand-ink);border-color:#cfe4de}
+
+.stu-prog{
+  display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin-bottom:10px;
+}
+.stu-prog .sp-num{font-family:var(--serif);font-weight:700;font-size:15px;white-space:nowrap}
+.stu-prog .sp-num b{font-size:22px;color:var(--brand)}
+.stu-prog .sp-dots{display:flex;gap:5px;margin-left:4px}
+.stu-prog .sp-dots i{width:8px;height:8px;border-radius:50%;background:#e3dccd;display:block}
+.stu-prog .sp-dots i.on{background:var(--brand)}
+.stu-prog .sp-btn{margin-left:auto;flex:none}
+.searchbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line-2);border-radius:13px;padding:0 12px;color:var(--muted)}
+.searchbar input{flex:1;min-width:0;border:0;background:transparent;padding:10px 0;font-size:13.5px;color:var(--ink);outline:none}
+.searchbar input::placeholder{color:#a3aca7}
+.field-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;margin:0 -2px;scrollbar-width:none}
+.field-chips::-webkit-scrollbar{display:none}
+.fchip{flex:none;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:500}
+.fchip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.topic-list{display:grid;gap:10px;margin-top:10px}
+.topic-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 15px 13px;position:relative;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+.topic-card.selected{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand),0 8px 20px rgba(13,92,82,.08);background:linear-gradient(180deg,#fffdf8 0%,#f2f8f5 100%)}
+.tc-top{display:flex;align-items:center;gap:6px}
+.tc-quota{margin-left:auto;font-size:11px;color:var(--ink-2);font-weight:600;background:#f1ecdf;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.topic-card.selected .tc-quota{background:var(--brand-soft);color:var(--brand-ink)}
+.tc-name{font-family:var(--serif);font-size:16px;font-weight:700;line-height:1.45;margin-top:7px;letter-spacing:.2px}
+.tc-mentor{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-2);margin-top:5px;font-weight:500}
+.tc-intro{font-size:12px;color:var(--muted);line-height:1.62;margin-top:6px}
+.tc-foot{display:flex;align-items:flex-end;gap:8px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.tc-hot{font-size:11px;color:var(--ink-2);line-height:1.5;min-width:0}
+.tc-hot b{font-family:var(--serif);font-size:13px}
+.tc-hot span{color:var(--muted);font-size:10.5px}
+.tc-action{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px}
+.rank-pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:9px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pick-state{display:flex;align-items:center;gap:6px}
+
+/* 我的志愿 */
+.pick-list{display:grid;gap:8px}
+.pick-item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px}
+.pick-rank{flex:none;width:46px;text-align:center;border-right:1px dashed var(--line-2);padding-right:8px}
+.pick-rank span{display:block;font-family:var(--serif);font-size:20px;font-weight:700;color:var(--brand);line-height:1.15}
+.pick-rank small{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap}
+.pick-main{flex:1;min-width:0}
+.pick-main h4{font-family:var(--serif);font-size:14.5px;font-weight:700;line-height:1.4}
+.pick-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.pick-ctrl{display:flex;gap:4px;flex:none}
+.mini-icon{width:28px;height:28px;padding:0;border-radius:9px;border:1px solid var(--line-2);background:var(--card);display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.mini-icon.danger{color:var(--red);border-color:#ead0ca}
+.mini-icon:disabled{opacity:.3}
+.rules-mini{margin-top:12px;display:flex;gap:9px;align-items:flex-start;background:var(--brand-softer);border:1px solid #d5e8e1;border-radius:14px;padding:11px 12px;font-size:11.5px;color:#2a5a4f;line-height:1.6}
+.rules-mini .ic{margin-top:1px;color:var(--brand)}
+.rules-mini button{margin-left:2px}
+.submit-box{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.submit-meta{font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:9px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.submit-meta b{color:var(--green);font-weight:600}
+.submit-meta .undo{color:var(--brand);font-weight:600;background:none;border:0;padding:0;font-size:11.5px;text-decoration:underline;text-underline-offset:2px}
+
+/* 结果 */
+.result-hero{
+  position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;color:#f4f0e2;
+  background:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px) 0 0/14px 14px,linear-gradient(150deg,#0a3f39,#0e6358 62%,#16806d);
+  box-shadow:0 14px 32px rgba(10,62,56,.24);
+}
+.result-hero::after{content:"";position:absolute;right:-46px;bottom:-70px;width:170px;height:170px;border-radius:50%;border:26px solid rgba(244,240,226,.07);pointer-events:none}
+.rh-kicker{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:rgba(231,201,143,.18);border:1px solid rgba(231,201,143,.42);color:#f3d9a8;font-size:11.5px;font-weight:700;letter-spacing:.6px}
+.rh-title{font-family:var(--serif);font-size:23px;font-weight:900;line-height:1.4;margin-top:12px;letter-spacing:.4px}
+.rh-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rh-meta span{font-size:11px;padding:2px 8px;border-radius:7px;background:rgba(244,240,226,.12);border:1px solid rgba(244,240,226,.16);color:rgba(244,240,226,.9)}
+.rh-note{font-size:12px;color:rgba(244,240,226,.76);margin-top:10px;line-height:1.65}
+.result-hero.miss{background:linear-gradient(150deg,#3d3730,#5a4a3a)}
+.my-prefs{margin-top:12px}
+.my-pref-row{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px dashed var(--line);font-size:12.5px}
+.my-pref-row:last-child{border-bottom:0}
+.my-pref-row .mp-rank{flex:none;width:44px;font-size:10.5px;color:var(--muted);font-weight:600}
+.my-pref-row .mp-name{flex:1;min-width:0;font-weight:500;line-height:1.45}
+.my-pref-row .mp-name small{display:block;color:var(--muted);font-weight:400;font-size:10.5px}
+.my-pref-row.won .mp-name{color:var(--brand-ink);font-weight:700}
+.wait-card{padding:22px 18px;text-align:center}
+.wait-card .wc-ic{width:54px;height:54px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:inline-flex;align-items:center;justify-content:center}
+.wait-card h3{font-family:var(--serif);font-size:18px;margin-top:10px}
+.wait-card p{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.65}
+.timeline{display:flex;align-items:flex-start;justify-content:space-between;margin:18px 4px 0;gap:2px}
+.tl-step{flex:1;text-align:center;position:relative;font-size:10.5px;color:var(--muted)}
+.tl-step::before{content:"";position:absolute;top:7px;left:calc(-50% + 8px);right:calc(50% + 8px);height:2px;background:#e2dbcc;z-index:0}
+.tl-step:first-child::before{display:none}
+.tl-step i{position:relative;z-index:1;display:inline-flex;width:16px;height:16px;border-radius:50%;background:#e2dbcc;color:#fff;align-items:center;justify-content:center;font-style:normal;font-size:9px}
+.tl-step.done{color:var(--brand-ink);font-weight:600}
+.tl-step.done i{background:var(--brand)}
+.tl-step.done::before{background:var(--brand)}
+.tl-step.active{color:var(--gold);font-weight:700}
+.tl-step.active i{background:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+.wait-list{margin-top:14px;text-align:left;background:var(--card-2);border:1px solid var(--line);border-radius:13px;padding:10px 12px;font-size:12px}
+.wait-list div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:var(--ink-2)}
+
+/* 学生登录 */
+.login-lead{padding:6px 18px 0}
+.login-lead h2{font-family:var(--serif);font-size:22px;font-weight:900}
+.login-lead p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.65}
+.login-list{margin-top:10px;display:grid;gap:7px}
+.login-row{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:15px;border:1px solid var(--line);background:var(--card);text-align:left}
+.login-row:active{transform:scale(.985)}
+.avatar{width:36px;height:36px;flex:none;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);display:inline-flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:15px}
+.lr-main{flex:1;min-width:0}
+.lr-main b{display:block;font-size:14px;line-height:1.35}
+.lr-main small{color:var(--muted);font-size:11px}
+.lr-right{flex:none;display:flex;align-items:center;gap:4px;color:#a8b1ac}
+
+/* ============ 管理端 · 概览 ============ */
+.stage-card{background:linear-gradient(160deg,#0b463f,#0f6257 70%,#147a69);color:#f4f0e2;border-radius:22px;padding:17px 16px 15px;box-shadow:0 12px 28px rgba(10,62,56,.22);margin-top:4px}
+.stage-kicker{font-size:10px;letter-spacing:1.8px;color:#e7c98f;font-weight:700}
+.stage-card h2{font-family:var(--serif);font-size:22px;font-weight:900;line-height:1.3;margin-top:4px}
+.stage-card p{font-size:12px;color:rgba(244,240,226,.74);margin-top:4px;line-height:1.6}
+.stage-steps{display:flex;gap:4px;margin-top:15px;padding-top:13px;border-top:1px solid rgba(244,240,226,.15)}
+.step{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:rgba(244,240,226,.5);text-align:center;line-height:1.3}
+.step i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(244,240,226,.32);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:700;background:rgba(244,240,226,.06)}
+.step.done{color:rgba(244,240,226,.9)}
+.step.done i{background:#e7c98f;border-color:#e7c98f;color:#0a3e38}
+.step.active{color:#fbf5e4;font-weight:700}
+.step.active i{background:#f4f0e2;border-color:#f4f0e2;color:var(--brand-ink);box-shadow:0 0 0 3px rgba(244,240,226,.18)}
+.step.todo i{opacity:.75}
+
+.set-card{padding:4px 15px 4px}
+.set-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+.set-txt{flex:1;min-width:0}
+.set-title{font-size:13.5px;font-weight:600}
+.set-desc{font-size:11px;color:var(--muted);line-height:1.55;margin-top:2px}
+.stepper{display:flex;align-items:center;gap:10px;flex:none}
+.stepper b{font-family:var(--serif);font-size:18px;min-width:18px;text-align:center}
+.step-btn{width:30px;height:30px;border-radius:10px;border:1px solid var(--line-2);background:var(--card-2);display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--ink-2)}
+.step-btn:disabled{opacity:.35}
+.switch{position:relative;width:44px;height:26px;flex:none;display:inline-block}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch span{position:absolute;inset:0;border-radius:99px;background:#d8d1c3;transition:background .18s ease}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,40,36,.25);transition:transform .18s ease}
+.switch input:checked + span{background:var(--brand)}
+.switch input:checked + span::after{transform:translateX(18px)}
+.switch input:focus-visible + span{outline:2px solid var(--brand);outline-offset:2px}
+.mini-select{border:1px solid var(--line-2);background:var(--card-2);border-radius:10px;padding:6px 8px;font-size:12px;font-weight:600;color:var(--ink);max-width:132px;flex:none}
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.data-grid .btn{width:100%;padding:9px 8px;font-size:12px;border-radius:11px}
+.tiny-note{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:9px}
+
+/* ============ 管理端 · 题目 / 学生 / 填报 ============ */
+.a-topic{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px 14px 11px}
+.a-topic + .a-topic{margin-top:9px}
+.at-head{display:flex;align-items:flex-start;gap:7px}
+.at-head h3{flex:1;min-width:0;font-family:var(--serif);font-size:15px;font-weight:700;line-height:1.45}
+.at-quota{flex:none;font-size:11.5px;font-weight:700;color:var(--brand-ink);background:var(--brand-soft);border-radius:8px;padding:2px 8px;white-space:nowrap}
+.at-meta{font-size:11.5px;color:var(--ink-2);margin-top:5px}
+.at-meta b{font-weight:600}
+.at-intro{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.at-foot{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.at-stats{flex:1;min-width:0;font-size:11px;color:var(--ink-2);line-height:1.5}
+.at-stats b{font-family:var(--serif);font-size:12.5px}
+.at-actions{display:flex;gap:4px;flex:none}
+.at-actions .btn{padding:5px 9px;font-size:11.5px;border-radius:8px}
+
+.stu-tools{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+.stu-tools .searchbar{flex:1}
+.stu-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.stu-row:last-child{border-bottom:0}
+.sr-main{flex:1;min-width:0}
+.sr-name{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sr-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.sr-score{flex:none;text-align:right;margin-right:2px}
+.sr-score b{display:block;font-family:var(--serif);font-size:15px;line-height:1.2}
+.sr-score small{font-size:9.5px;color:var(--muted)}
+.sr-acts{display:flex;gap:2px;flex:none}
+.sr-acts .mini-icon{border-color:transparent;background:transparent;width:30px;height:30px}
+.sr-acts .mini-icon:hover{background:var(--card-2);border-color:var(--line)}
+
+.prog-card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:10px}
+.prog-top{display:flex;align-items:baseline;gap:6px}
+.prog-top b{font-family:var(--serif);font-size:24px;color:var(--brand);line-height:1}
+.prog-top span{font-size:12px;color:var(--muted)}
+.prog-top .pct{margin-left:auto;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ink)}
+.bar{height:7px;background:#ece6d8;border-radius:99px;overflow:hidden;margin-top:9px}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#127565,#2b9a84);min-width:2px}
+.bar.warn > i{background:linear-gradient(90deg,#c05443,#d98a5f)}
+.unsub-line{font-size:11.5px;color:var(--ink-2);margin-top:9px;line-height:1.8}
+.unsub-line b{color:var(--red);font-weight:600}
+.heat-row{padding:10px 0;border-bottom:1px dashed var(--line)}
+.heat-row:last-child{border-bottom:0;padding-bottom:2px}
+.heat-top{display:flex;align-items:baseline;gap:8px;font-size:12.5px}
+.heat-name{flex:1;min-width:0;font-weight:500;line-height:1.45}
+.heat-name .tcode{margin-right:4px}
+.heat-q{flex:none;font-size:11px;color:var(--muted);white-space:nowrap}
+.heat-meta{font-size:11px;color:var(--muted);margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.heat-meta b{color:var(--ink-2)}
+.heat-meta .hot-over{color:var(--red);font-weight:600}
+.sub-row{padding:10px 0;border-bottom:1px dashed var(--line)}
+.sub-row:last-child{border-bottom:0}
+.sub-who{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:600}
+.sub-who span{font-size:10.5px;color:var(--muted);font-weight:400}
+.sub-who em{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);font-weight:400}
+.sub-picks{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.sub-pick{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:11px;color:var(--ink-2);background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+.sub-pick i{font-style:normal;font-weight:700;color:var(--brand);font-size:10.5px;flex:none}
+.sub-pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+
+/* ============ 管理端 · 匹配 ============ */
+.strat-list{display:grid;gap:8px}
+.strat-card{
+  display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px 13px;border-radius:16px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);position:relative;
+}
+.strat-card.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:linear-gradient(180deg,#fffdf8,#f1f8f5)}
+.strat-radio{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#fff;margin-top:1px}
+.strat-card.on .strat-radio{background:var(--brand);border-color:var(--brand)}
+.strat-body{flex:1;min-width:0;display:block}
+.strat-head{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
+.strat-head b{font-family:var(--serif);font-size:15px;font-weight:700}
+.strat-head small{width:100%;font-size:11px;color:var(--muted)}
+.badge-rec{font-style:normal;font-size:10px;font-weight:700;color:#7a5320;background:var(--gold-soft);border:1px solid #ead3aa;border-radius:6px;padding:0 5px;line-height:1.6}
+.strat-desc{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.62;margin-top:5px}
+.strat-points{display:flex;flex-direction:column;gap:1px;margin-top:5px}
+.strat-points i{font-style:normal;font-size:11px;color:var(--muted);line-height:1.55}
+
+.cmp-wrap{margin:0 -2px;overflow-x:auto}
+.cmp-table{width:100%;border-collapse:collapse;font-size:11.5px;min-width:300px}
+.cmp-table th{font-weight:500;color:var(--muted);font-size:10.5px;text-align:right;padding:4px 2px 7px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.cmp-table th:first-child,.cmp-table td:first-child{text-align:left}
+.cmp-table td{text-align:right;padding:9px 2px;border-bottom:1px dashed var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp-table tr:last-child td{border-bottom:0}
+.cmp-table td.cmp-name{font-weight:600;white-space:nowrap}
+.cmp-table tr.rec td{background:rgba(227,239,235,.42)}
+.cmp-table .rec-dot{display:inline-block;font-style:normal;font-size:9px;font-weight:700;color:#fff;background:var(--gold);border-radius:5px;padding:0 4px;margin-left:4px;line-height:1.55;vertical-align:1px}
+.cmp-table b.best{color:var(--brand-ink);font-weight:800}
+.tbl-note{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:8px}
+
+.match-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.res-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.res-ver{font-size:11px;color:var(--muted)}
+.res-ver b{color:var(--ink-2);font-weight:600}
+.seg{display:inline-flex;background:#ece6d8;border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:5px 11px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--brand-ink);box-shadow:0 1px 4px rgba(20,40,36,.1)}
+
+.adjust-panel{border:1px solid #ead3aa;background:#fdf8ec;border-radius:16px;padding:12px 13px;margin-top:10px}
+.ap-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ap-head b{font-family:var(--serif);font-size:14.5px}
+.ap-head span{font-size:11.5px;color:var(--ink-2)}
+.ap-head .btn{margin-left:auto}
+.adjust-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px dashed #e7d8b9;margin-top:6px}
+.adj-who{flex:1;min-width:0;line-height:1.4}
+.adj-who b{font-size:12.5px}
+.adj-who span{display:block;font-size:10.5px;color:var(--muted)}
+.adj-who em{display:inline-block;font-style:normal;font-size:10px;color:var(--red);font-weight:600;margin-top:1px}
+.adj-act{display:flex;align-items:center;gap:4px;flex:none}
+.adj-act select{max-width:112px;border:1px solid var(--line-2);border-radius:9px;padding:5px 4px;font-size:11px;background:#fff;color:var(--ink)}
+.ap-none{font-size:11.5px;color:var(--muted);padding-top:6px}
+
+.res-list{margin-top:9px}
+.res-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:12px}
+.res-row:last-child{border-bottom:0}
+.res-who{flex:none;width:82px;min-width:0;line-height:1.35}
+.res-who b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res-who span{font-size:10px;color:var(--muted)}
+.res-to{flex:1;min-width:0;line-height:1.45}
+.res-to b{font-family:var(--serif);font-size:12px;color:var(--brand);margin-right:2px}
+.res-to small{display:block;color:var(--muted);font-size:10.5px}
+.res-badge{flex:none}
+.res-topic{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 12px}
+.res-topic + .res-topic{margin-top:8px}
+.rt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:13px}
+.rt-head b{font-family:var(--serif);font-weight:700;line-height:1.45}
+.rt-count{flex:none;font-size:10.5px;font-weight:600;color:var(--green);background:var(--green-soft);border-radius:7px;padding:1px 7px;white-space:nowrap}
+.rt-count.short{color:var(--red);background:var(--red-soft)}
+.rt-students{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.stu-chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:3px 7px}
+.stu-chip i{font-style:normal;font-size:10px;color:var(--brand);font-weight:600}
+.stu-chip.adj i{color:var(--gold)}
+.stu-chip.miss{color:var(--red);background:var(--red-soft);border-color:#efd2cb}
+
+.pub-card{display:block}
+.pub-card.done{border-color:#cfe3d6;background:linear-gradient(160deg,#f4faf6,#e8f4ec)}
+.pub-card.done .pub-head{display:flex;align-items:center;gap:10px}
+.pub-ic{width:38px;height:38px;flex:none;border-radius:50%;background:var(--green);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.pub-txt h3{font-family:var(--serif);font-size:16.5px;font-weight:700}
+.pub-txt p{font-size:11.5px;color:var(--ink-2);line-height:1.65;margin-top:4px}
+.pub-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.pub-actions .btn{padding:9px 8px;font-size:12px}
+.pub-actions .btn:last-child{grid-column:1 / -1}
+.pub-hint{font-size:11px;color:var(--red);margin-top:8px;text-align:center}
+
+/* ============ 弹层 / 表单 ============ */
+.overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.overlay .backdrop{position:absolute;inset:0;background:rgba(10,32,28,.5);animation:fadeIn .18s ease}
+.sheet{
+  position:relative;z-index:1;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:var(--card);
+  border-radius:24px 24px 0 0;padding:8px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(8,30,26,.28);
+  animation:sheetUp .26s cubic-bezier(.22,.8,.3,1);
+}
+.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:99px;background:#ddd5c5;margin:2px auto 12px}
+.sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sheet-head h3{flex:1;font-family:var(--serif);font-size:18px;font-weight:700}
+.sheet-head .icon-btn{width:32px;height:32px;border-color:transparent;background:var(--card-2)}
+.sheet-desc{font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.sheet-desc b{color:var(--ink)}
+.sheet-actions{display:flex;gap:8px;margin-top:16px}
+.sheet-actions .btn{flex:1;padding:12px 10px}
+@media (min-width:560px){
+  .overlay{align-items:center}
+  .sheet{border-radius:24px;max-width:440px;margin:0 16px;padding-top:16px}
+  .sheet::before{display:none}
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(26px);opacity:.6}to{transform:translateY(0);opacity:1}}
+
+.form{display:flex;flex-direction:column;gap:11px;margin-top:4px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field > span{font-size:11.5px;color:var(--ink-2);font-weight:600}
+.field > span i{font-style:normal;color:var(--red)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.input{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--ink);outline:none;line-height:1.5}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(13,92,82,.12)}
+textarea.input{resize:vertical;min-height:84px}
+.form-tip{font-size:11.5px;color:var(--ink-2);line-height:1.65;background:var(--brand-softer);border:1px solid #d6e8e2;border-radius:11px;padding:9px 11px}
+.form-tip code{font-family:var(--sans);font-weight:600;color:var(--brand-ink)}
+
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);z-index:90;max-width:86vw;
+  background:rgba(20,36,32,.92);color:#f6f2e7;font-size:12.5px;font-weight:500;line-height:1.5;
+  padding:10px 16px;border-radius:12px;box-shadow:0 10px 26px rgba(8,25,22,.3);
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 策略说明页 ============ */
+.guide{background:var(--bg)}
+.guide-hero{padding:8px 20px 4px}
+.guide-hero .gk{font-size:10.5px;letter-spacing:2px;font-weight:700;color:var(--gold)}
+.guide-hero h1{font-family:var(--serif);font-size:27px;font-weight:900;line-height:1.32;margin-top:6px}
+.guide-hero p{font-size:12.5px;color:var(--ink-2);line-height:1.75;margin-top:8px}
+.guide-body{padding:14px 16px 10px}
+.g-sec{margin-top:16px}
+.g-sec h2{display:flex;align-items:baseline;gap:8px;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.2px}
+.g-sec h2 em{font-style:normal;font-family:var(--serif);font-size:12px;color:var(--gold);font-weight:700;letter-spacing:1px}
+.g-sec p{font-size:12.5px;color:var(--ink-2);line-height:1.78;margin-top:7px}
+.g-sec p b{color:var(--ink)}
+.g-list{margin:7px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.g-list li{font-size:12.5px;color:var(--ink-2);line-height:1.72;padding-left:15px;position:relative}
+.g-list li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--brand-2)}
+.g-list li b{color:var(--ink)}
+.g-steps{display:grid;gap:8px;margin-top:9px}
+.g-step{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.g-step i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-family:var(--serif);font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.g-step div{font-size:12.5px;line-height:1.68;color:var(--ink-2)}
+.g-step b{color:var(--ink)}
+.g-quads{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.g-quad{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 11px}
+.g-quad b{display:flex;align-items:center;gap:4px;font-family:var(--serif);font-size:13.5px;color:var(--brand-ink)}
+.g-quad span{display:block;font-size:11px;color:var(--ink-2);line-height:1.6;margin-top:3px}
+.g-table{width:100%;border-collapse:separate;border-spacing:0;font-size:11.5px;margin-top:9px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.g-table th,.g-table td{padding:8px 7px;text-align:left;vertical-align:top;line-height:1.55;border-bottom:1px solid var(--line)}
+.g-table tr:last-child td{border-bottom:0}
+.g-table th{font-size:10.5px;color:var(--muted);font-weight:600;background:var(--card-2)}
+.g-table th:nth-child(2){color:var(--brand-ink)}
+.g-example{background:#fbf5e8;border:1px solid #ecd9b8;border-radius:14px;padding:11px 12px;margin-top:9px;font-size:12px;color:#5c4a2d;line-height:1.78}
+.g-example b{color:#4a3a21}
+.g-example .ex-row{padding:4px 0;border-top:1px dashed #e6d3b2;margin-top:4px}
+.g-callout{background:var(--brand);color:#f2eedf;border-radius:16px;padding:13px 14px;margin-top:10px}
+.g-callout b{display:block;font-family:var(--serif);font-size:14.5px;margin-bottom:3px;color:#f6e6c2}
+.g-callout p{color:rgba(244,240,226,.86);margin-top:0;font-size:12px}
+.g-foot{padding:4px 16px 24px;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.7}
+
+/* 细微调整 */
+@media (max-width:359px){
+  .hh-title{font-size:29px}
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .res-who{width:70px}
+  .adj-act{flex-wrap:wrap;justify-content:flex-end}
+}
+/* ============ 快速开始（空数据引导） ============ */
+.onboard{margin-top:10px;border-left:4px solid var(--brand)}
+.ob-head h2{font-family:var(--serif);font-size:16px;font-weight:700}
+.ob-head p{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+.ob-step{display:flex;gap:10px;margin-top:11px}
+.ob-step + .ob-step{border-top:1px dashed var(--line);padding-top:11px}
+.ob-step > i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);font-style:normal;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.ob-step > div{flex:1;min-width:0}
+.ob-step b{display:block;font-size:13.5px}
+.ob-step span{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.6;margin-top:2px}
+.ob-step .btn-row{margin-top:8px}
+
+/* ============ 单机模式提示条 ============ */
+.mode-alert{display:flex;align-items:flex-start;gap:8px;margin:2px 14px 8px;padding:10px 12px;border-radius:13px;font-size:11.5px;line-height:1.65;background:#fdf3df;color:#7a5320;border:1px solid #ead7b5}
+.mode-alert .ic{flex:none;margin-top:2px}
+.mode-alert b{display:block;font-size:12.5px;color:#6b4415;margin-bottom:1px}
+
+.cmp-table td.best{color:var(--brand-ink);font-weight:800}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+/* =====================================================================
+ *  毕设双选 · 2027届 —— 单文件 H5 应用脚本
+ *  结构：① 工具 ② 状态与存储（空数据启动，不预置任何虚构数据） ③ 匹配算法 ④ 派生数据 ⑤ 路由渲染
+ *        ⑥ 模板 ⑦ 事件与动作 ⑧ 联机同步 ⑨ 启动
+ * ===================================================================== */
+
+/* ---------------- ① 基础工具 ---------------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad2 = (n) => String(n).padStart(2, '0');
+const CN = ['一', '二', '三', '四', '五', '六'];
+const rankLabel = (k) => '第' + (CN[k - 1] || k) + '志愿';
+const pct = (v) => (Math.round((v || 0) * 1000) / 10).toFixed(1) + '%';
+function fmtShort(ts) { if (!ts) return ''; const d = new Date(ts); if (isNaN(d.getTime())) return ''; return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function fmtDateTime(ts) { if (!ts) return ''; const d = new Date(ts); if (isNaN(d.getTime())) return ''; return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function todayStr() { const d = new Date(); return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+
+const ICONS = {
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  chevron: '<path d="M9 6l6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>',
+  userGroup: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3 3.5-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3.2 4 1.6 4.8 4"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/>',
+  clipboard: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v2.5H9z"/><path d="M8.5 11h7M8.5 15h5"/>',
+  nodes: '<circle cx="5.5" cy="12" r="2.2"/><circle cx="18.5" cy="5.5" r="2.2"/><circle cx="18.5" cy="18.5" r="2.2"/><path d="M7.6 11l8.8-4.4M7.6 13l8.8 4.4"/>',
+  award: '<circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.6L17 21l-1.5-7.5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  edit: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/>',
+  trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>',
+  download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 20h15"/>',
+  upload: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4.5 20h15"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/>'
+};
+function icon(name, size, cls) {
+  const s = size || 20;
+  return '<svg class="ic ' + (cls || '') + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+}
+
+/* ---------------- ② 状态与本地存储（不预置任何数据） ---------------- */
+const STORE_KEY = 'bs-selection-2027-v2';
+const LEGACY_KEYS = ['bs-selection-2027-v1']; // 旧版内置演示数据的存储键：启动时一并清除
+
+function defaultConfig() { return { maxChoices: 3, requireFull: false, showHot: true, priority: 'score', locked: false, published: false }; }
+function emptyState() { return { version: 1, config: defaultConfig(), topics: [], students: [], submissions: {}, drafts: {}, matching: null, publishedAt: null }; }
+
+function fingerprintOf(st) {
+  const X = st.config.maxChoices;
+  const subs = Object.keys(st.submissions).sort().map((id) => { const x = st.submissions[id]; return [id, x.list.slice(0, X), x.submittedAt]; });
+  const stu = st.students.map((s) => [s.id, Number(s.score) || 0]).sort((a, b) => a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0));
+  const top = st.topics.map((t) => [t.id, Number(t.quota) || 0]).sort((a, b) => a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0));
+  return hashStr(JSON.stringify([X, st.config.priority, top, stu, subs]));
+}
+function fingerprint() { return fingerprintOf(S); }
+
+function normalizeState(o, keepMatching) {
+  if (!o || typeof o !== 'object') return null;
+  if (!Array.isArray(o.topics) || !Array.isArray(o.students)) return null;
+  const topics = []; const seenT = new Set();
+  o.topics.forEach((t, i) => {
+    if (!t) return;
+    let id = String(t.id || ('T' + pad2(i + 1)));
+    if (seenT.has(id)) return;
+    const name = String(t.name || '').trim() || '未命名题目';
+    const quota = Math.max(1, Math.min(50, parseInt(t.quota, 10) || 1));
+    seenT.add(id);
+    topics.push({ id: id, name: name, mentor: String(t.mentor || '').trim(), quota: quota, field: String(t.field || '').trim(), intro: String(t.intro || '').trim() });
+  });
+  const students = []; const seenS = new Set();
+  o.students.forEach((s) => {
+    if (!s) return;
+    const id = String(s.id || '').trim(); const name = String(s.name || '').trim();
+    if (!id || !name || seenS.has(id)) return;
+    seenS.add(id);
+    let score = Number(s.score); if (!isFinite(score)) score = 0; score = Math.round(Math.max(0, Math.min(5, score)) * 100) / 100;
+    students.push({ id: id, name: name, cls: String(s.cls || '').trim(), score: score });
+  });
+  const submissions = {};
+  const subsIn = (o.submissions && typeof o.submissions === 'object') ? o.submissions : {};
+  Object.keys(subsIn).forEach((k) => {
+    const sid = String(k); if (!seenS.has(sid)) return;
+    const v = subsIn[k]; if (!v || !Array.isArray(v.list)) return;
+    const list = v.list.map(String).filter((x, i, arr) => seenT.has(x) && arr.indexOf(x) === i);
+    if (!list.length) return;
+    const sa = String(v.submittedAt || new Date().toISOString());
+    submissions[sid] = { list: list, submittedAt: sa, updatedAt: String(v.updatedAt || sa) };
+  });
+  const drafts = {};
+  if (o.drafts && typeof o.drafts === 'object') {
+    Object.keys(o.drafts).forEach((k) => {
+      const sid = String(k); if (!seenS.has(sid) || !Array.isArray(o.drafts[k])) return;
+      const list = o.drafts[k].map(String).filter((x, i, arr) => seenT.has(x) && arr.indexOf(x) === i);
+      if (list.length) drafts[sid] = list;
+    });
+  }
+  const c = o.config || {};
+  const config = {
+    maxChoices: Math.max(1, Math.min(6, parseInt(c.maxChoices, 10) || 3)),
+    requireFull: !!c.requireFull,
+    showHot: c.showHot !== false,
+    priority: ['score', 'id', 'random'].indexOf(c.priority) >= 0 ? c.priority : 'score',
+    locked: !!c.locked,
+    published: !!c.published
+  };
+  const ns = { version: 1, config: config, topics: topics, students: students, submissions: submissions, drafts: drafts, matching: null, publishedAt: (typeof o.publishedAt === 'number' ? o.publishedAt : null) };
+  if (keepMatching && o.matching && typeof o.matching === 'object' && o.matching.assign) {
+    const fp = fingerprintOf(ns);
+    const m = o.matching;
+    if (m.fingerprint === fp) {
+      const assign = {};
+      students.forEach((s) => { const t = m.assign[s.id]; assign[s.id] = (t && seenT.has(String(t))) ? String(t) : null; });
+      const adjusted = {};
+      if (m.adjusted && typeof m.adjusted === 'object') { Object.keys(m.adjusted).forEach((k) => { if (seenS.has(k) && m.adjusted[k]) adjusted[k] = true; }); }
+      students.forEach((s) => { if (!assign[s.id]) delete adjusted[s.id]; });
+      ns.matching = { strategy: ['da', 'rounds', 'fcfs'].indexOf(m.strategy) >= 0 ? m.strategy : 'da', at: Number(m.at) || Date.now(), assign: assign, adjusted: adjusted, fingerprint: fp };
+    }
+  }
+  if (!ns.matching) { ns.config.published = false; ns.publishedAt = null; }
+  return ns;
+}
+function stateForServer(st) { return { version: 1, config: st.config, topics: st.topics, students: st.students, submissions: st.submissions, matching: st.matching || null, publishedAt: st.publishedAt || null }; }
+
+let lastRaw = null;
+function saveLocal() { try { const raw = JSON.stringify(S); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; } catch (e) { /* 忽略：可能是隐私模式或 iframe 限制 */ } }
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    lastRaw = raw;
+    return normalizeState(JSON.parse(raw), true);
+  } catch (e) { return null; }
+}
+
+/* ---------------- ③ 匹配算法 ---------------- */
+const STRATS = {
+  da: {
+    key: 'da', name: '稳定匹配', short: '稳定匹配', sub: '学生志愿优先 · 延迟接受（Gale–Shapley）', tag: '推荐',
+    desc: '学生按志愿依次申请，每个题目暂收优先级最高的前 q 名；被退回的人继续申请下一志愿，直到没人再被退回。',
+    points: ['稳定：不存在可插队的遗漏组合', '防博弈：如实填报最有利', '学生最优：稳定结果中对学生最好']
+  },
+  rounds: {
+    key: 'rounds', name: '志愿轮次清录', short: '轮次清录', sub: '第一志愿优先 · 超额按优先规则',
+    desc: '每一轮只看当前志愿：第一志愿超额按优先规则录取，没录满的题目再录第二志愿，依次进行，直到录满或志愿轮次用尽。',
+    points: ['直观：一志愿满足率往往略高', '不稳定：可能出现高绩点被低绩点挤掉保底', '存在博弈：怕落选而不敢冲热门']
+  },
+  fcfs: {
+    key: 'fcfs', name: '先到先得', short: '先到先得', sub: '按提交志愿的时间先后',
+    desc: '按每位学生提交志愿的先后顺序，依次满足其当前可选的最靠前志愿。',
+    points: ['拼手速与网速，先提交者占优', '晚提交的高绩点学生可能落空', '不推荐作为正式规则']
+  }
+};
+const STRAT_ORDER = ['da', 'rounds', 'fcfs'];
+const PRIORITY_LABEL = { score: '绩点（高→低）', id: '学号（小→大）', random: '随机抽签（固定种子）' };
+
+function modelData() { return { topics: S.topics, students: S.students, submissions: S.submissions, maxChoices: S.config.maxChoices }; }
+function effectivePrefs(sid, data) {
+  const sub = data.submissions[sid];
+  if (!sub) return [];
+  const valid = new Set(data.topics.map((t) => t.id));
+  return sub.list.filter((t) => valid.has(t)).slice(0, data.maxChoices);
+}
+function cmpFactory(rule, smap) {
+  if (rule === 'id') return (a, b) => a < b ? -1 : (a > b ? 1 : 0);
+  if (rule === 'random') return (a, b) => { const ha = hashStr('2027:' + a), hb = hashStr('2027:' + b); return ha < hb ? -1 : (ha > hb ? 1 : (a < b ? -1 : (a > b ? 1 : 0))); };
+  return (a, b) => (((smap[b] && smap[b].score) || 0) - ((smap[a] && smap[a].score) || 0)) || (a < b ? -1 : (a > b ? 1 : 0));
+}
+
+/* 学生提出 · 延迟接受（多对一，题目有容量） */
+function runDA(data, rule) {
+  const smap = {}; data.students.forEach((s) => { smap[s.id] = s; });
+  const cmp = cmpFactory(rule, smap);
+  const quota = {}; data.topics.forEach((t) => { quota[t.id] = t.quota; });
+  const held = {}; data.topics.forEach((t) => { held[t.id] = []; });
+  const ids = Object.keys(data.submissions).filter((id) => smap[id]);
+  const prefs = {}; ids.forEach((id) => { prefs[id] = effectivePrefs(id, data); });
+  const next = {}, assign = {}; ids.forEach((id) => { next[id] = 0; });
+  const queue = ids.slice(); let qi = 0;
+  while (qi < queue.length) {
+    const id = queue[qi++];
+    if (assign[id]) continue;
+    while (next[id] < prefs[id].length) {
+      const t = prefs[id][next[id]++];
+      held[t].push(id); held[t].sort(cmp);
+      if (held[t].length > quota[t]) {
+        const rej = held[t].pop();
+        if (rej === id) continue;
+        assign[rej] = null; queue.push(rej); assign[id] = t; break;
+      } else { assign[id] = t; break; }
+    }
+  }
+  data.students.forEach((s) => { if (!assign[s.id]) assign[s.id] = null; });
+  return { strategy: 'da', assign: assign, adjusted: {} };
+}
+
+/* 志愿轮次清录（第一志愿优先，超额按优先规则） */
+function runRounds(data, rule) {
+  const smap = {}; data.students.forEach((s) => { smap[s.id] = s; });
+  const cmp = cmpFactory(rule, smap);
+  const rem = {}; data.topics.forEach((t) => { rem[t.id] = t.quota; });
+  const assign = {}; data.students.forEach((s) => { assign[s.id] = null; });
+  const prefs = {}; data.students.forEach((s) => { prefs[s.id] = effectivePrefs(s.id, data); });
+  const X = data.maxChoices;
+  for (let r = 0; r < X; r++) {
+    for (const t of data.topics) {
+      if (rem[t.id] <= 0) continue;
+      const apps = data.students.filter((s) => !assign[s.id] && prefs[s.id][r] === t.id).map((s) => s.id);
+      if (!apps.length) continue;
+      apps.sort(cmp);
+      const take = Math.min(rem[t.id], apps.length);
+      for (let i = 0; i < take; i++) assign[apps[i]] = t.id;
+      rem[t.id] -= take;
+    }
+  }
+  return { strategy: 'rounds', assign: assign, adjusted: {} };
+}
+
+/* 先到先得（按提交时间） */
+function runFCFS(data) {
+  const smap = {}; data.students.forEach((s) => { smap[s.id] = s; });
+  const rem = {}; data.topics.forEach((t) => { rem[t.id] = t.quota; });
+  const assign = {}; data.students.forEach((s) => { assign[s.id] = null; });
+  const ids = Object.keys(data.submissions).filter((id) => smap[id] && data.submissions[id] && data.submissions[id].submittedAt);
+  ids.sort((a, b) => (Date.parse(data.submissions[a].submittedAt) - Date.parse(data.submissions[b].submittedAt)) || (a < b ? -1 : 1));
+  for (const id of ids) {
+    for (const t of effectivePrefs(id, data)) {
+      if (rem[t] > 0) { assign[id] = t; rem[t]--; break; }
+    }
+  }
+  return { strategy: 'fcfs', assign: assign, adjusted: {} };
+}
+
+/* 指标：第一志愿率、平均位次、综合满意度、未匹配、可改进对（稳定性） */
+function evaluate(data, res, rule) {
+  const smap = {}; data.students.forEach((s) => { smap[s.id] = s; });
+  const tmap = {}; data.topics.forEach((t) => { tmap[t.id] = t; });
+  const cmp = cmpFactory(rule, smap);
+  const adj = res.adjusted || {};
+  const n = data.students.length;
+  const prefs = {}; data.students.forEach((s) => { prefs[s.id] = effectivePrefs(s.id, data); });
+  let submitted = 0, matched = 0, first = 0, top3 = 0, ranked = 0, adjusted = 0, rankSum = 0, scoreSum = 0, unmatchedSubmitted = 0;
+  const ranks = {};
+  for (const s of data.students) {
+    const t = res.assign[s.id]; const list = prefs[s.id];
+    if (list.length) submitted++;
+    if (!t || !tmap[t]) { ranks[s.id] = null; if (list.length) unmatchedSubmitted++; continue; }
+    matched++;
+    if (adj[s.id]) { adjusted++; ranks[s.id] = null; scoreSum += 30; continue; }
+    const r = list.indexOf(t);
+    if (r >= 0) {
+      const k = r + 1; ranked++; rankSum += k; ranks[s.id] = k;
+      if (k === 1) first++; if (k <= 3) top3++;
+      scoreSum += 100 * Math.pow(0.8, k - 1);
+    } else { adjusted++; ranks[s.id] = null; scoreSum += 30; }
+  }
+  const admitted = {}; data.topics.forEach((t) => { admitted[t.id] = []; });
+  for (const s of data.students) { const t = res.assign[s.id]; if (t && tmap[t]) admitted[t].push(s.id); }
+  data.topics.forEach((t) => { admitted[t.id].sort(cmp); });
+  let bp = 0;
+  for (const s of data.students) {
+    const list = prefs[s.id]; if (!list.length) continue;
+    const cur = res.assign[s.id]; const cr = cur ? list.indexOf(cur) : -1; const lim = cr >= 0 ? cr : list.length;
+    for (let i = 0; i < lim; i++) {
+      const t = list[i]; const adm = admitted[t];
+      if (adm.length < tmap[t].quota) bp++;
+      else if (adm.length && cmp(s.id, adm[adm.length - 1]) < 0) bp++;
+    }
+  }
+  return {
+    n: n, submitted: submitted, matched: matched, unmatched: n - matched, unmatchedSubmitted: unmatchedSubmitted,
+    first: first, firstRate: n ? first / n : 0, top3Rate: n ? top3 / n : 0, ranked: ranked, adjusted: adjusted,
+    avgRank: ranked ? rankSum / ranked : null, avgScore: n ? scoreSum / n : 0, blockingPairs: bp, ranks: ranks
+  };
+}
+
+function computeAll() {
+  if (!S.topics.length || !S.students.length) return null;
+  if (!Object.keys(S.submissions).length) return null;
+  const data = modelData(); const out = {};
+  for (const k of STRAT_ORDER) {
+    let r;
+    if (k === 'da') r = runDA(data, S.config.priority);
+    else if (k === 'rounds') r = runRounds(data, S.config.priority);
+    else r = runFCFS(data);
+    r.metrics = evaluate(data, r, S.config.priority);
+    out[k] = r;
+  }
+  return out;
+}
+let cmpCache = { key: null, val: null };
+function getComparison() {
+  const k = fingerprint();
+  if (cmpCache.key !== k) cmpCache = { key: k, val: computeAll() };
+  return cmpCache.val;
+}
+function isFresh() { return !!(S.matching && S.matching.fingerprint === fingerprint()); }
+function matchingMetrics() {
+  if (!isFresh()) return null;
+  return evaluate(modelData(), { assign: S.matching.assign, adjusted: S.matching.adjusted || {} }, S.config.priority);
+}
+
+/* ---------------- ④ 派生数据与小工具 ---------------- */
+function topicById(id) { for (const t of S.topics) if (t.id === id) return t; return null; }
+function studentById(id) { for (const s of S.students) if (s.id === id) return s; return null; }
+function quotaSum() { let q = 0; S.topics.forEach((t) => { q += Number(t.quota) || 0; }); return q; }
+function xMax() { return S.topics.length ? Math.min(6, S.topics.length) : 6; }
+function isStudentLocked() { return !!S.config.locked; }
+function submittedSet() {
+  const set = new Set();
+  for (const s of S.students) { const sub = S.submissions[s.id]; if (sub && sub.list.some((t) => !!topicById(t))) set.add(s.id); }
+  return set;
+}
+function submittedCount() { return submittedSet().size; }
+function hotStats() {
+  const first = {}, total = {};
+  for (const s of S.students) {
+    const sub = S.submissions[s.id]; if (!sub) continue;
+    const list = sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices);
+    list.forEach((t, i) => { total[t] = (total[t] || 0) + 1; if (i === 0) first[t] = (first[t] || 0) + 1; });
+  }
+  return { first: first, total: total };
+}
+function myPicks() {
+  const sid = ui.curStudent; if (!sid) return [];
+  const sub = S.submissions[sid];
+  const base = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
+  if (isStudentLocked()) return base;
+  const draft = S.drafts && S.drafts[sid];
+  return draft ? draft.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : base;
+}
+function updateMyPicks(mut) {
+  const sid = ui.curStudent; if (!sid) return;
+  const sub = S.submissions[sid];
+  const base = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
+  const cur = (S.drafts && S.drafts[sid]) ? S.drafts[sid].filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : base.slice();
+  const list = cur.slice(); mut(list);
+  if (JSON.stringify(list) === JSON.stringify(base)) delete S.drafts[sid]; else S.drafts[sid] = list;
+  saveLocal(); render();
+}
+function remainingMap() {
+  const rem = {}; S.topics.forEach((t) => { rem[t.id] = t.quota; });
+  if (S.matching && isFresh()) {
+    S.students.forEach((s) => { const t = S.matching.assign[s.id]; if (t && rem[t] !== undefined) rem[t]--; });
+  }
+  return rem;
+}
+function remainingTotal() { const rem = remainingMap(); let q = 0; for (const k in rem) q += Math.max(0, rem[k]); return q; }
+function stageInfo() {
+  const N = S.students.length, M = S.topics.length, subN = submittedCount();
+  const hasBase = N > 0 && M > 0, fresh = isFresh();
+  let key, label, hint;
+  if (S.config.published && fresh) { key = 'published'; label = '结果已发布'; hint = '最终结果已发布，学生端可查看各自录取的题目。'; }
+  else if (fresh) { key = 'matched'; label = '匹配已完成，待发布'; hint = '请核对结果并处理未匹配学生，确认后发布。'; }
+  else if (S.config.locked) { key = 'locked'; label = '填报已截止，待匹配'; hint = '请在「匹配」中运行策略，核对结果后发布。'; }
+  else if (!hasBase) { key = 'prep'; label = '准备阶段'; hint = '先设置题目与名额，并导入学生名单。'; }
+  else if (subN > 0) { key = 'collecting'; label = '学生填报中'; hint = '已提交 ' + subN + ' / ' + N + ' 人，截止后即可汇总匹配。'; }
+  else { key = 'collecting'; label = '等待学生填报'; hint = '学生端已开放，可把入口发给学生填报志愿。'; }
+  return { key: key, label: label, hint: hint, hasBase: hasBase, fresh: fresh, subN: subN, N: N };
+}
+function canPublish() {
+  if (!S.matching) return { ok: false, reason: '请先运行匹配，生成分配结果' };
+  if (!isFresh()) return { ok: false, reason: '数据已变化，当前匹配结果已过期，请重新运行匹配' };
+  if (!S.config.locked) return { ok: false, reason: '请先在「概览」截止填报并锁定志愿' };
+  if (!S.students.length) return { ok: false, reason: '暂无学生数据' };
+  return { ok: true };
+}
+function genTopicId() {
+  let max = 0;
+  S.topics.forEach((t) => { const m = /^T(\d+)$/.exec(t.id || ''); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+  return 'T' + pad2(max + 1);
+}
+
+/* ---------------- ⑤ 路由、弹层、轻提示 ---------------- */
+let ONLINE = false, serverBoot = null, pushPending = 0, pushChain = Promise.resolve(), pollTimer = null;
+const ui = {
+  route: 'home', adminTab: 'overview', studentTab: 'topics', curStudent: null,
+  search: '', fieldFilter: 'all', loginSearch: '',
+  studentFilter: 'all', adminSearch: '',
+  matchStrategy: 'da', resultView: 'student',
+  prev: null, modal: null
+};
+let confirmCb = null;
+let toastTimer = null;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2400);
+}
+function renderModal() {
+  const root = document.getElementById('modalRoot');
+  if (!root) return;
+  const m = ui.modal;
+  if (!m) { root.innerHTML = ''; return; }
+  let inner = '';
+  if (m.type === 'confirm') {
+    inner = '<div class="overlay"><div class="backdrop" data-act="closeModal"></div><div class="sheet">' +
+      '<div class="sheet-head"><h3>' + esc(m.title) + '</h3><button class="icon-btn" data-act="closeModal" aria-label="关闭">' + icon('close', 16) + '</button></div>' +
+      '<div class="sheet-desc">' + (m.html || '') + '</div>' +
+      '<div class="sheet-actions"><button class="btn ghost" data-act="closeModal">' + esc(m.cancelText || '取消') + '</button><button class="btn ' + (m.danger ? 'danger' : 'primary') + '" data-act="confirmOk">' + esc(m.okText || '确认') + '</button></div>' +
+      '</div></div>';
+  } else if (m.type === 'topic') { inner = topicModalHtml(m.topic); }
+  else if (m.type === 'student') { inner = studentModalHtml(m.student); }
+  else if (m.type === 'import') { inner = importModalHtml(m.kind); }
+  root.innerHTML = inner;
+}
+function openConfirm(opt) {
+  confirmCb = opt.onOk || null;
+  ui.modal = { type: 'confirm', title: opt.title, html: opt.html || '', okText: opt.okText || '确认', cancelText: opt.cancelText || '取消', danger: !!opt.danger };
+  renderModal();
+}
+function closeModal() {
+  ui.modal = null; confirmCb = null; renderModal(); render();
+}
+function confirmOk() {
+  const cb = confirmCb;
+  ui.modal = null; confirmCb = null; renderModal();
+  if (cb) { try { cb(); } catch (e) { console.error(e); toast('操作失败：' + (e && e.message ? e.message : e)); } }
+  else render();
+}
+function reconcile() {
+  if (ui.curStudent && !S.students.some((s) => s.id === ui.curStudent)) {
+    ui.curStudent = null;
+    if (ui.route === 'student') ui.route = 'studentLogin';
+  }
+  if (S.config.published && !isFresh()) { S.config.published = false; S.publishedAt = null; saveLocal(); }
+}
+function go(route, opts) {
+  opts = opts || {};
+  if (route === 'admin') ui.adminTab = opts.adminTab || ui.adminTab || 'overview';
+  if (route === 'student') ui.studentTab = opts.studentTab || ui.studentTab || 'topics';
+  ui.route = route;
+  let h = '#/' + route;
+  if (route === 'admin') h += '/' + ui.adminTab;
+  if (route === 'student') h += '/' + ui.studentTab;
+  if (location.hash !== h) { try { history.pushState(null, '', h); } catch (e) { try { location.hash = h; } catch (e2) { /* ignore */ } } }
+  render();
+  try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+}
+function parseHashToUi() {
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  const parts = raw.split('/'); const route = parts[0] || 'home'; const tab = parts[1];
+  if (route === 'admin') { if (['overview', 'topics', 'students', 'subs', 'match'].indexOf(tab) >= 0) ui.adminTab = tab; ui.route = 'admin'; }
+  else if (route === 'student') {
+    if (!ui.curStudent || !S.students.some((s) => s.id === ui.curStudent)) { ui.route = 'studentLogin'; }
+    else { if (['topics', 'picks', 'result'].indexOf(tab) >= 0) ui.studentTab = tab; ui.route = 'student'; }
+  }
+  else if (route === 'guide') { ui.route = 'guide'; }
+  else if (route === 'studentLogin') { ui.route = 'studentLogin'; }
+  else { ui.route = 'home'; }
+}
+function openGuide() {
+  ui.prev = { route: ui.route, adminTab: ui.adminTab, studentTab: ui.studentTab };
+  go('guide');
+}
+function guideBack() {
+  const p = ui.prev; ui.prev = null;
+  if (p && p.route && p.route !== 'guide') {
+    if (p.route === 'student' && (!ui.curStudent || !S.students.some((s) => s.id === ui.curStudent))) go('studentLogin');
+    else go(p.route, p);
+  } else go('home');
+}
+function render() {
+  reconcile();
+  const app = document.getElementById('app'); if (!app) return;
+  const y = (typeof window.scrollY === 'number') ? window.scrollY : 0;
+  let html = '';
+  if (ui.route === 'guide') html = guideHtml();
+  else if (ui.route === 'studentLogin') html = studentLoginHtml();
+  else if (ui.route === 'student') html = studentHtml();
+  else if (ui.route === 'admin') html = adminHtml();
+  else html = homeHtml();
+  app.innerHTML = html;
+  try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+}
+
+/* ---------------- ⑥ 模板 ---------------- */
+function topbarHtml(title, opts) {
+  opts = opts || {};
+  const backAct = opts.guide ? 'guideBack' : 'goHome';
+  return '<header class="topbar"><button class="icon-btn" data-act="' + backAct + '" aria-label="返回">' + icon('back') + '</button>' +
+    '<div class="t-title">' + esc(title) + (opts.sub ? '<small>' + esc(opts.sub) + '</small>' : '') + '</div>' + (opts.right || '') + '</header>';
+}
+function tabbarHtml(items, active) {
+  return '<nav class="tabbar" aria-label="底部导航">' + items.map((it) =>
+    '<button class="tab ' + (it.id === active ? 'active' : '') + '" data-act="' + it.act + '" data-tab="' + it.id + '">' + icon(it.icon, 21) + '<span>' + it.label + '</span>' +
+    (it.badge ? '<i class="tab-badge">' + it.badge + '</i>' : '') + (it.dot ? '<i class="tab-dot"></i>' : '') + '</button>'
+  ).join('') + '</nav>';
+}
+function emptyBox(title, desc) { return '<div class="empty"><b>' + title + '</b>' + (desc || '') + '</div>'; }
+
+/* ——— 首页 ——— */
+function homeHtml() {
+  const st = stageInfo(); const Q = quotaSum(); const N = S.students.length; const M = S.topics.length; const X = S.config.maxChoices;
+  const dotCls = (st.key === 'published' || st.key === 'matched') ? 'done' : ((st.key === 'collecting' || st.key === 'locked') ? 'live' : '');
+  const stageLine = st.hasBase || st.key === 'collecting'
+    ? '<span class="dot ' + dotCls + '"></span><span>当前阶段 · <b>' + st.label + '</b></span><span class="sc-right">已提交 ' + st.subN + ' / ' + st.N + ' 人</span>'
+    : '<span class="dot"></span><span>尚未导入数据 · 进入导师端开始设置</span>';
+  return '<div class="page home">' +
+    '<header class="home-hero">' +
+      '<div class="hh-top"><div class="brandline"><span class="brand-mark">选</span><span>毕设双选</span></div>' +
+      '<button class="hh-guide" data-act="goGuide">匹配策略说明 ' + icon('chevron', 13) + '</button></div>' +
+      '<div class="hh-eyebrow">2027 届 · 本科毕业设计</div>' +
+      '<h1 class="hh-title">题目双选<br><span>让每一次选择，都更接近所愿。</span></h1>' +
+      '<p class="hh-sub">学生按意愿给题目排序，系统用稳定匹配完成分配——不拼手速、不靠猜，让每个人尽可能去往心仪的题目。</p>' +
+      '<div class="hh-stats">' +
+        '<div><b>' + N + '</b><span>学生</span></div>' +
+        '<div><b>' + M + '</b><span>题目</span></div>' +
+        '<div><b>' + Q + '</b><span>总名额</span></div>' +
+        '<div><b>' + X + '</b><span>可填志愿</span></div>' +
+      '</div>' +
+    '</header>' +
+    '<section class="home-body">' +
+      '<div class="stage-chip">' + stageLine + '</div>' +
+      '<div class="role-grid">' +
+        '<button class="role-card role-student" data-act="enterStudent">' +
+          '<span class="role-ico">' + icon('user', 24) + '</span>' +
+          '<span class="role-txt"><span class="role-kicker">学生端</span><strong>填报我的志愿</strong><span class="role-desc">浏览题目 · 排序最多 ' + X + ' 个志愿 · 查看结果</span></span>' +
+          '<span class="role-go">' + icon('arrowRight', 18) + '</span>' +
+        '</button>' +
+        '<button class="role-card role-admin" data-act="enterAdmin">' +
+          '<span class="role-ico">' + icon('nodes', 24) + '</span>' +
+          '<span class="role-txt"><span class="role-kicker">导师端</span><strong>设置题目 · 汇总发布</strong><span class="role-desc">设定题目名额 · 汇总志愿 · 匹配发布</span></span>' +
+          '<span class="role-go">' + icon('arrowRight', 18) + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="home-note">' +
+        '<div class="hn-title">' + icon('spark', 15) + ' 推荐策略 · 稳定匹配</div>' +
+        '<p>学生志愿优先的延迟接受算法（Gale–Shapley）：学生只需按真实喜好排序，如实填报最有利；结果稳定、可解释，不存在"可插队"的遗漏组合。</p>' +
+        '<button class="btn link-link" data-act="goGuide">查看三策略对比与填报建议 ' + icon('chevron', 13) + '</button>' +
+      '</div>' +
+      '<p class="footnote"><span class="mode-pill ' + (ONLINE ? 'on' : '') + '">' + (ONLINE ? '联机模式 · 已连接服务器' : '单机模式 · 数据存于本机浏览器') + '</span><br>' +
+        (ONLINE ? '多台设备通过同一服务器实时同步，学生手机可直接填报。' : '可进入导师端导出备份；局域网多人填报请运行同目录的 server.py（或双击「启动服务器.bat」）。') + '</p>' +
+    '</section>' +
+  '</div>';
+}
+
+/* ——— 策略说明页 ——— */
+function guideHtml() {
+  return '<div class="page guide">' +
+    topbarHtml('匹配策略说明', { guide: true }) +
+    '<header class="guide-hero"><div class="gk">MATCHING STRATEGY · 2027</div><h1>让每一次选择<br>都有据可依。</h1>' +
+    '<p>一套好的双选规则，不是把某个人的满意度拉满，而是让尽量多的人去往更靠前的志愿，同时让结果站得住、说得清。</p></header>' +
+    '<div class="guide-body">' +
+      '<section class="g-sec"><h2><em>01</em> 问题是什么</h2>' +
+        '<p>N 名学生、M 个题目，每个题目有 q 个名额；每名学生按意愿给最多 X 个题目排序。目标是：<b>每人最多录取 1 个题目、每题不超过名额</b>，并让尽量多的人被靠前的志愿录取。</p>' +
+        '<ul class="g-list">' +
+          '<li><b>先到先得</b>：拼手速和网速，和真实意愿无关；晚提交的高绩点学生可能落空。</li>' +
+          '<li><b>只看第一志愿</b>：高绩点学生第一志愿落选后，第二志愿可能已被"把它填第一志愿的低绩点同学"占满——即使题目更愿意收高绩点学生。</li>' +
+        '</ul></section>' +
+      '<section class="g-sec"><h2><em>02</em> 推荐策略：稳定匹配</h2>' +
+        '<p>学生提出的<b>延迟接受算法</b>（Deferred Acceptance，Gale–Shapley 大学录取模型的简化版）。规则只有四步：</p>' +
+        '<div class="g-steps">' +
+          '<div class="g-step"><i>1</i><div><b>学生排序志愿。</b>每人把最多 X 个题目按真实喜好排好，交给系统。</div></div>' +
+          '<div class="g-step"><i>2</i><div><b>第一轮申请。</b>每人向第 1 志愿"申请"；每个题目按优先规则（默认绩点高→低，同分看学号）暂收前 q 名，其余退回。</div></div>' +
+          '<div class="g-step"><i>3</i><div><b>被退回者继续申请。</b>向下一志愿申请；题目把新申请者和暂收者放在一起重新排序，仍只留前 q 名，其余退回。</div></div>' +
+          '<div class="g-step"><i>4</i><div><b>直到没人再被退回。</b>各题暂收名单即最终录取；所有志愿落空的学生进入调剂池，由导师端按剩余名额调剂。</div></div>' +
+        '</div></section>' +
+      '<section class="g-sec"><h2><em>03</em> 它为什么让人放心</h2>' +
+        '<div class="g-quads">' +
+          '<div class="g-quad"><b>稳定</b><span>不存在"学生更想去 T、T 也更愿意收该生"却未匹配的组合（可改进对 = 0）。</span></div>' +
+          '<div class="g-quad"><b>学生最优</b><span>在所有稳定结果中，它对每一位学生都是最好的。</span></div>' +
+          '<div class="g-quad"><b>防博弈</b><span>如实填最有利：把最想去的放第一不会吃亏，把保底放前面也不会更稳。</span></div>' +
+          '<div class="g-quad"><b>可解释</b><span>只在同一题目的申请者之间比较优先级，过程可复算、可公示。</span></div>' +
+        '</div></section>' +
+      '<section class="g-sec"><h2><em>04</em> 三种策略怎么选</h2>' +
+        '<table class="g-table"><thead><tr><th>策略</th><th>怎么做</th><th>优点</th><th>代价</th></tr></thead><tbody>' +
+          '<tr><td><b>稳定匹配</b><br>推荐</td><td>学生按志愿依次申请，题目暂收优先级最高的前 q 名，被退回者继续下一志愿。</td><td>稳定；学生最优；如实填报最优。</td><td>一志愿率不一定最高；需要向学生解释规则。</td></tr>' +
+          '<tr><td><b>志愿轮次清录</b></td><td>第一志愿超额按绩点录；没满的题目再录第二志愿，依次进行。</td><td>直观；一志愿满足率往往略高。</td><td>不稳定；存在博弈，学生可能不敢冲热门。</td></tr>' +
+          '<tr><td><b>先到先得</b></td><td>按提交志愿的时间先后依次满足。</td><td>实现最简单。</td><td>拼手速网速；可改进对多，不推荐。</td></tr>' +
+        '</tbody></table>' +
+        '<div class="g-example"><b>小例子（绩点优先）</b>：甲 3.8、乙 3.5、丙 3.2；题目 X、Y 各 1 个名额。志愿：甲 X&gt;Y，乙 X&gt;Y，丙 Y&gt;X。' +
+          '<div class="ex-row"><b>轮次清录</b>：第一轮 X 收甲，Y 收把 Y 放第一志愿的丙；乙的一志愿 X 被拒，第二轮只剩 Y 但已满 → 甲-X，丙-Y，<b>乙落选</b>。可改进对（乙，Y）：乙更想去 Y，Y 按绩点也更愿意收 3.5 的乙。</div>' +
+          '<div class="ex-row"><b>稳定匹配</b>：乙被 X 退回后申请 Y，Y 在「丙 3.2」和「乙 3.5」之间暂收乙、退回丙；丙再申请 X 被拒 → 甲-X，<b>乙-Y</b>，丙落选。同样一个未匹配，但 Y 收到了更合适的乙，结果稳定。</div>' +
+        '</div></section>' +
+      '<section class="g-sec"><h2><em>05</em> 一个容易忽略的事实</h2>' +
+        '<p>当所有题目共用同一把尺子（比如绩点）时，"按绩点从高到低依次选"和稳定匹配的结果<b>完全一致</b>。也就是说，稳定匹配是"绩点优先依次选"的严格升级版：规则一样好懂，但当不同题目希望按自己的标准（方向匹配度、导师评审）挑人时，它依然成立。</p></section>' +
+      '<section class="g-sec"><h2><em>06</em> 给组织者和学生的建议</h2>' +
+        '<p><b>导师端（组织者）</b></p>' +
+        '<ul class="g-list">' +
+          '<li>总名额留 <b>10%–20% 余量</b>；X 设为 <b>3–5</b> 个，鼓励学生填满、留一个保底。</li>' +
+          '<li>先公布规则（优先规则、X、调剂办法），再开放填报——规则透明比"技术"更重要。</li>' +
+          '<li>填报期间可关闭"实时热度"，避免学生跟风或恐慌性改志愿（概览 → 向学生展示实时热度）。</li>' +
+          '<li>截止锁定后：运行匹配 → 查看三策略对比 → 处理未匹配学生 → 发布结果。</li>' +
+        '</ul>' +
+        '<p style="margin-top:10px"><b>学生</b></p>' +
+        '<ul class="g-list">' +
+          '<li>第一志愿放<b>真正最想去</b>的题目，不用担心"高攀"：稳定匹配下，把它放第一不会降低录取机会。</li>' +
+          '<li>其余志愿按真实喜好排，最后留保底；有保底，才有学上。</li>' +
+          '<li>不用打探别人、不用卡时间——没有"抢"这回事。</li>' +
+        '</ul></section>' +
+      '<section class="g-sec"><h2><em>07</em> 指标口径</h2>' +
+        '<ul class="g-list">' +
+          '<li><b>第一志愿率</b> = 第一志愿录取人数 ÷ 学生总数。</li>' +
+          '<li><b>平均志愿位次</b> = 被非调剂录取学生的志愿序号平均值，越小越好。</li>' +
+          '<li><b>综合满意度</b> = 每人按结果计分后取全员平均：第 1 志愿 100 分，每往后一档 ×0.8（80、64、51.2…），调剂 30 分，未匹配 0 分。</li>' +
+          '<li><b>未匹配</b> = 学生总数 − 已录取人数（包含未提交志愿的学生）。</li>' +
+          '<li><b>可改进对</b> = 满足"学生更想去该题，且该题有空位或更愿意收该生"的组合数；0 表示稳定。手工调剂后可能大于 0。</li>' +
+        '</ul></section>' +
+    '</div>' +
+    '<p class="g-foot">指标仅用于比较策略与核对结果，不作为对学生的评价。</p>' +
+  '</div>';
+}
+
+/* ——— 学生登录 ——— */
+function studentLoginListHtml() {
+  const q = (ui.loginSearch || '').trim().toLowerCase();
+  const subSet = submittedSet();
+  const freshPub = S.config.published && isFresh();
+  const list = S.students.filter((s) => !q || (s.name + s.id + (s.cls || '')).toLowerCase().indexOf(q) >= 0).sort((a, b) => a.id < b.id ? -1 : 1);
+  if (!S.students.length) return emptyBox('暂无学生名单', '请先在导师端「学生」中添加或批量导入学生');
+  if (!list.length) return '<div class="empty small">没有找到匹配的同学，换个关键词试试</div>';
+  return list.map((s) => {
+    const submitted = subSet.has(s.id);
+    return '<button class="login-row" data-act="stuLogin" data-id="' + esc(s.id) + '">' +
+      '<span class="avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
+      '<span class="lr-main"><b>' + esc(s.name) + '</b><small>' + esc(s.id) + (s.cls ? ' · ' + esc(s.cls) : '') + '</small></span>' +
+      '<span class="lr-right">' + (submitted ? '<span class="chip green">已提交</span>' : '<span class="chip gray">未提交</span>') + icon('chevron', 15) + '</span></button>';
+  }).join('');
+}
+function studentLoginHtml() {
+  return '<div class="page">' +
+    topbarHtml('学生端', { back: 'home' }) +
+    '<div class="login-lead"><h2>选择你的身份</h2>' +
+    '<p>共 ' + S.students.length + ' 名学生 · 已提交 ' + submittedCount() + ' 人。' + (ONLINE ? '联机模式：名单与志愿数据来自服务器。' : '单机模式：名单为本机数据。') + '点击自己的姓名即可进入。</p></div>' +
+    '<div class="tab-body">' +
+      '<div class="searchbar">' + icon('search', 18) + '<input id="stuLoginSearch" type="search" placeholder="搜索姓名或学号" value="' + esc(ui.loginSearch || '') + '" autocomplete="off"></div>' +
+      '<div id="stuLoginList" class="login-list">' + studentLoginListHtml() + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ——— 学生端 ——— */
+function studentHtml() {
+  const me = studentById(ui.curStudent);
+  if (!me) { ui.route = 'studentLogin'; return studentLoginHtml(); }
+  const picks = myPicks(); const X = S.config.maxChoices;
+  const freshPub = S.config.published && isFresh();
+  const tabs = [
+    { id: 'topics', act: 'stuTab', label: '选题大厅', icon: 'book' },
+    { id: 'picks', act: 'stuTab', label: '我的志愿', icon: 'edit', badge: picks.length ? picks.length : '' },
+    { id: 'result', act: 'stuTab', label: '我的结果', icon: 'award', dot: freshPub }
+  ];
+  let inner;
+  if (ui.studentTab === 'picks') inner = studentPicksHtml(me, picks, X, freshPub);
+  else if (ui.studentTab === 'result') inner = studentResultHtml(me, freshPub);
+  else inner = studentTopicsHtml(me, picks, X, freshPub);
+  return '<div class="page has-tabbar">' +
+    topbarHtml('学生端', { back: 'home', right: '<button class="tb-user" data-act="stuSwitch">' + esc(me.name) + ' · 切换</button>' }) +
+    singleModeNotice('student') + inner + tabbarHtml(tabs, ui.studentTab) + '</div>';
+}
+function studentTopicsHtml(me, picks, X, freshPub) {
+  const locked = isStudentLocked();
+  let banner = '';
+  if (freshPub) banner = '<button class="banner brand" data-act="stuTab" data-tab="result">' + icon('award', 16) + '<span>最终结果已发布，点击查看你的题目</span><span class="sp">查看 ' + icon('chevron', 13) + '</span></button>';
+  else if (locked) banner = '<div class="banner amber">' + icon('check', 15) + '<span>填报已截止，志愿已锁定，等待导师端汇总发布。</span></div>';
+  else if (S.drafts && S.drafts[me.id]) banner = '<div class="banner amber">' + icon('edit', 15) + '<span>你有修改尚未提交，记得点「保存修改」。</span></div>';
+  const fields = []; S.topics.forEach((t) => { if (t.field && fields.indexOf(t.field) < 0) fields.push(t.field); });
+  const chips = '<button class="fchip ' + (ui.fieldFilter === 'all' ? 'on' : '') + '" data-act="stuField" data-field="all">全部</button>' +
+    fields.map((f) => '<button class="fchip ' + (ui.fieldFilter === f ? 'on' : '') + '" data-act="stuField" data-field="' + esc(f) + '">' + esc(f) + '</button>').join('');
+  return banner +
+    '<div class="tab-body">' +
+      '<div class="stu-prog"><div class="sp-num"><b>' + picks.length + '</b> / ' + X + ' 个志愿</div>' +
+        '<div class="sp-dots">' + Array.from({ length: X }).map((_, i) => '<i class="' + (i < picks.length ? 'on' : '') + '"></i>').join('') + '</div>' +
+        '<button class="btn tiny soft sp-btn" data-act="stuTab" data-tab="picks">查看志愿表</button></div>' +
+      '<div class="searchbar">' + icon('search', 18) + '<input id="stuSearch" type="search" placeholder="搜索题目、导师或方向" value="' + esc(ui.search || '') + '" autocomplete="off"></div>' +
+      '<div class="field-chips">' + chips + '</div>' +
+      '<div id="stTopicList" class="topic-list">' + studentTopicCardsHtml() + '</div>' +
+    '</div>';
+}
+function studentTopicCardsHtml() {
+  const picks = myPicks(); const X = S.config.maxChoices; const locked = isStudentLocked();
+  const q = (ui.search || '').trim().toLowerCase();
+  const hot = hotStats();
+  const list = S.topics.filter((t) => {
+    if (ui.fieldFilter !== 'all' && t.field !== ui.fieldFilter) return false;
+    if (q && (t.name + t.mentor + (t.field || '') + (t.intro || '')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  if (!S.topics.length) return emptyBox('还没有题目', '请先在导师端添加题目与名额');
+  if (!list.length) return '<div class="empty">没有找到符合条件的题目，换个关键词或方向看看</div>';
+  return list.map((t) => {
+    const idx = picks.indexOf(t.id); const sel = idx >= 0;
+    const first = hot.first[t.id] || 0, total = hot.total[t.id] || 0;
+    const full = picks.length >= X && !sel;
+    let action;
+    if (sel) {
+      action = '<div class="pick-state"><span class="rank-pill">' + rankLabel(idx + 1) + '</span><button class="btn tiny ghost" data-act="removePick" data-id="' + esc(t.id) + '" ' + (locked ? 'disabled' : '') + '>移除</button></div>';
+    } else {
+      const dis = full || locked;
+      action = '<button class="btn small ' + (dis ? 'ghost' : 'primary') + '" data-act="addPick" data-id="' + esc(t.id) + '" ' + (dis ? 'disabled' : '') + '>' + (locked ? '已锁定' : (full ? '志愿已满' : '＋ 加入志愿')) + '</button>';
+    }
+    let hotHtml;
+    if (S.config.showHot) {
+      hotHtml = '第一志愿 <b>' + first + '</b> 人' + (first > t.quota ? ' · <span class="over-txt">超额 ' + (first - t.quota) + '</span>' : '') + '<br><span>共 ' + total + ' 人意向 · 名额 ' + t.quota + '</span>';
+    } else {
+      hotHtml = '<span>名额 ' + t.quota + ' 人 · 按志愿与优先规则录取</span>';
+    }
+    return '<article class="topic-card ' + (sel ? 'selected' : '') + '">' +
+      '<div class="tc-top"><span class="tcode">' + esc(t.id) + '</span><span class="tag">' + esc(t.field || '未分类') + '</span><span class="tc-quota">名额 ' + t.quota + '</span></div>' +
+      '<h3 class="tc-name">' + esc(t.name) + '</h3>' +
+      '<div class="tc-mentor">' + icon('user', 14) + ' ' + esc(t.mentor || '—') + ' 老师</div>' +
+      (t.intro ? '<p class="tc-intro">' + esc(t.intro) + '</p>' : '') +
+      '<div class="tc-foot"><div class="tc-hot">' + hotHtml + '</div><div class="tc-action">' + action + '</div></div>' +
+    '</article>';
+  }).join('');
+}
+function refreshStudentTopics() { const el = document.getElementById('stTopicList'); if (el) el.innerHTML = studentTopicCardsHtml(); }
+
+function studentPicksHtml(me, picks, X, freshPub) {
+  const locked = isStudentLocked(); const sub = S.submissions[me.id];
+  const dirty = !!(S.drafts && S.drafts[me.id]);
+  const rows = picks.map((tid, i) => {
+    const t = topicById(tid); if (!t) return '';
+    return '<div class="pick-item">' +
+      '<div class="pick-rank"><span>' + pad2(i + 1) + '</span><small>' + rankLabel(i + 1) + '</small></div>' +
+      '<div class="pick-main"><h4>' + esc(t.name) + '</h4><div class="pick-meta">' + esc(t.id) + ' · ' + esc(t.mentor) + ' 老师 · 名额 ' + t.quota + '</div></div>' +
+      '<div class="pick-ctrl">' +
+        '<button class="mini-icon" data-act="movePick" data-id="' + esc(tid) + '" data-dir="-1" aria-label="上移" ' + (i === 0 || locked ? 'disabled' : '') + '>' + icon('up', 15) + '</button>' +
+        '<button class="mini-icon" data-act="movePick" data-id="' + esc(tid) + '" data-dir="1" aria-label="下移" ' + (i === picks.length - 1 || locked ? 'disabled' : '') + '>' + icon('down', 15) + '</button>' +
+        '<button class="mini-icon danger" data-act="removePick" data-id="' + esc(tid) + '" aria-label="移除" ' + (locked ? 'disabled' : '') + '>' + icon('close', 15) + '</button>' +
+      '</div></div>';
+  }).join('');
+  let body;
+  if (!picks.length) {
+    body = emptyBox('还没有选择题目', '去选题大厅挑几个感兴趣的题目，按想去程度排个序') +
+      '<div style="margin-top:10px;text-align:center"><button class="btn primary" data-act="stuTab" data-tab="topics">去选题大厅</button></div>';
+  } else {
+    body = '<div class="pick-list">' + rows + '</div>';
+  }
+  let submitHtml;
+  if (locked) {
+    submitHtml = '<div class="submit-box"><div class="submit-meta"><span>' + (sub ? '已提交（' + fmtShort(sub.updatedAt) + '）' : '未提交志愿') + ' · 填报已截止，志愿不可修改</span></div>' +
+      '<button class="btn primary big" disabled>' + (freshPub ? '结果已发布 · 去看结果' : '已截止，等待汇总') + '</button>' +
+      (freshPub ? '<div style="margin-top:8px"><button class="btn ghost block" data-act="stuTab" data-tab="result">查看我的结果</button></div>' : '') + '</div>';
+  } else {
+    const dis = picks.length === 0 || (!!sub && !dirty);
+    const label = sub ? (dirty ? '保存修改' : '已提交') : '提交志愿';
+    submitHtml = '<div class="submit-box">' +
+      '<div class="submit-meta"><span>' + (sub ? '已提交 · ' + fmtShort(sub.updatedAt) + (dirty ? ' <b>· 有未保存的修改</b>' : '') : '填好后记得提交，截止前可随时修改') + '</span>' + (dirty && sub ? '<button class="undo" data-act="discardDraft">撤销修改</button>' : '') + '</div>' +
+      '<button class="btn primary big" data-act="submitPicks" ' + (dis ? 'disabled' : '') + '>' + label + '</button></div>';
+  }
+  return '<div class="tab-body">' +
+    (freshPub ? '<button class="banner brand" data-act="stuTab" data-tab="result">' + icon('award', 16) + '<span>最终结果已发布，点击查看你的题目</span><span class="sp">查看 ' + icon('chevron', 13) + '</span></button>' : '') +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>我的志愿表</h2><p>按顺序优先考虑 · 最多 ' + X + ' 个</p></div></div>' + body +
+    '<div class="rules-mini">' + icon('spark', 16) + '<div>匹配按志愿顺序依次进行：把最想去的放最前，留一个保底。如实排序对你是最优的，不用猜别人怎么填。<button class="btn link-link" data-act="goGuide">了解匹配规则 ' + icon('chevron', 12) + '</button></div></div>' +
+    submitHtml +
+  '</div>';
+}
+
+function studentResultHtml(me, freshPub) {
+  const sub = S.submissions[me.id];
+  const subList = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
+  if (!freshPub) {
+    const locked = S.config.locked; const fresh = isFresh();
+    const s1 = (sub || locked) ? 'done' : 'active';
+    const s2 = fresh ? 'done' : ((locked && sub) ? 'active' : 'todo');
+    const s3 = fresh ? 'active' : 'todo';
+    const tl = [['填报志愿', s1], ['汇总匹配', s2], ['发布结果', s3]].map((x) => '<div class="tl-step ' + x[1] + '"><i>' + (x[1] === 'done' ? '✓' : '') + '</i><span>' + x[0] + '</span></div>').join('');
+    const myList = subList.length
+      ? '<div class="wait-list">' + subList.map((tid, i) => { const t = topicById(tid); return '<div><span>' + rankLabel(i + 1) + '</span><span>' + esc(t.name) + '</span></div>'; }).join('') + '</div>'
+      : '<div class="wait-list"><div><span>还没有提交志愿</span><span>截止前都可以去选题</span></div></div>';
+    return '<div class="tab-body">' +
+      '<div class="card wait-card"><span class="wc-ic">' + icon('award', 26) + '</span><h3>' + (sub ? '志愿已提交，等待结果发布' : '还没有提交志愿') + '</h3>' +
+      '<p>' + (locked ? '填报已截止，导师端正在汇总匹配；结果发布后会在这里显示。' : '结果发布后会在这里显示你被录取的题目。现在可以先去完善志愿。') + '</p>' +
+      '<div class="timeline">' + tl + '</div>' + myList +
+      (sub ? '' : '<div style="margin-top:12px"><button class="btn primary" data-act="stuTab" data-tab="topics">去选题</button></div>') +
+      '</div>' +
+      (sub && !subList.length ? '' : '') +
+    '</div>';
+  }
+  const mm = matchingMetrics(); const res = S.matching;
+  const tid = res.assign[me.id]; const t = tid ? topicById(tid) : null;
+  const adj = !!(res.adjusted && res.adjusted[me.id]);
+  const k = mm.ranks[me.id];
+  let hero, rows = '';
+  if (t) {
+    const kicker = adj ? '调剂录取' : (k ? (rankLabel(k) + ' 录取') : '拟录取');
+    hero = '<section class="result-hero">' +
+      '<div class="rh-kicker">' + icon('award', 13) + ' ' + kicker + '</div>' +
+      '<h2 class="rh-title">' + esc(t.name) + '</h2>' +
+      '<div class="rh-meta"><span>' + esc(t.id) + '</span><span>' + esc(t.mentor || '—') + ' 老师</span>' + (t.field ? '<span>' + esc(t.field) + '</span>' : '') + '<span>名额 ' + t.quota + '</span></div>' +
+      '<p class="rh-note">' + (adj ? '你填报的志愿均已满额，导师端按剩余名额为你调剂到该题目。' : '恭喜！你被自己的' + rankLabel(k) + '录取。') + '</p></section>';
+  } else {
+    hero = '<section class="result-hero miss"><div class="rh-kicker">暂未匹配</div><h2 class="rh-title">很遗憾，暂未匹配到题目</h2>' +
+      '<p class="rh-note">' + (subList.length ? '你填报的志愿均已满额。' : '你没有提交志愿。') + '请等待导师端调剂或学院统筹安排。</p></section>';
+  }
+  if (subList.length || t) {
+    rows = subList.map((x, i) => {
+      const tx = topicById(x); if (!tx) return '';
+      const won = !adj && x === tid;
+      return '<div class="my-pref-row ' + (won ? 'won' : '') + '"><span class="mp-rank">' + rankLabel(i + 1) + '</span>' +
+        '<span class="mp-name">' + esc(tx.name) + '<small>' + esc(tx.mentor) + ' 老师</small></span>' +
+        '<span>' + (won ? '<span class="chip green">已录取</span>' : '<span class="chip gray">未录取</span>') + '</span></div>';
+    }).join('');
+    if (t && adj) rows += '<div class="my-pref-row won"><span class="mp-rank">调剂</span><span class="mp-name">' + esc(t.name) + '<small>' + esc(t.mentor) + ' 老师</small></span><span><span class="chip amber">录取</span></span></div>';
+  }
+  return '<div class="tab-body">' + hero +
+    '<div class="sec-head" style="margin-top:16px"><div><h2>我的志愿表</h2><p>提交于 ' + (sub ? fmtShort(sub.updatedAt) : '—') + '</p></div></div>' +
+    (rows ? '<div class="card my-prefs" style="padding:4px 14px">' + rows + '</div>' : emptyBox('没有提交志愿', '本次未参加志愿填报')) +
+    '<div class="card" style="margin-top:12px"><div class="tiny-note" style="margin-top:0">结果由导师端于 ' + fmtDateTime(S.publishedAt) + ' 发布，采用「' + STRATS[res.strategy].name + '」。如有疑问请联系指导教师或教务老师。</div></div>' +
+  '</div>';
+}
+
+function singleModeNotice(role) {
+  if (ONLINE) return '';
+  const txt = role === 'admin'
+    ? '<b>单机模式：数据只保存在这台设备的浏览器里</b>学生用自己手机 / 其他电脑提交的内容不会出现在这里（不同设备、不同浏览器互不相通）。要收集学生填报，请在本机双击「启动服务器.bat」（或运行 python server.py），导师端打开 http://127.0.0.1:8787/ ，学生手机打开终端打印的「局域网访问」地址。'
+    : '<b>单机模式：当前页面没有连接到老师的服务器</b>你的选择只会保存在这台设备的浏览器里，老师端看不到。正式填报请用老师给的联机地址（http://电脑IP:8787/，首页底部应显示「联机模式 · 已连接服务器」）。';
+  return '<div class="mode-alert" role="alert">' + icon('info', 15) + '<span>' + txt + '</span></div>';
+}
+
+/* ——— 管理端 ——— */
+function adminHtml() {
+  const st = stageInfo();
+  let chipCls = 'amber', chipTxt = '填报中';
+  if (S.config.published && st.fresh) { chipCls = 'green'; chipTxt = '已发布'; }
+  else if (S.config.locked) { chipCls = 'brand'; chipTxt = '已截止'; }
+  else if (!st.hasBase) { chipCls = 'gray'; chipTxt = '准备中'; }
+  let inner;
+  if (ui.adminTab === 'topics') inner = topicsHtml();
+  else if (ui.adminTab === 'students') inner = studentsHtml();
+  else if (ui.adminTab === 'subs') inner = subsHtml();
+  else if (ui.adminTab === 'match') inner = matchHtml();
+  else inner = overviewHtml();
+  const tabs = [
+    { id: 'overview', act: 'adminTab', label: '概览', icon: 'grid' },
+    { id: 'topics', act: 'adminTab', label: '题目', icon: 'book' },
+    { id: 'students', act: 'adminTab', label: '学生', icon: 'userGroup' },
+    { id: 'subs', act: 'adminTab', label: '填报', icon: 'clipboard' },
+    { id: 'match', act: 'adminTab', label: '匹配', icon: 'nodes' }
+  ];
+  return '<div class="page has-tabbar">' +
+    topbarHtml('导师端', { back: 'home', right: '<span class="chip ' + chipCls + '">' + chipTxt + '</span>' }) +
+    singleModeNotice('admin') + inner + tabbarHtml(tabs, ui.adminTab) + '</div>';
+}
+
+function overviewHtml() {
+  const st = stageInfo(); const Q = quotaSum(); const N = S.students.length; const M = S.topics.length; const X = S.config.maxChoices;
+  const mm = st.fresh ? matchingMetrics() : null;
+  const qDiff = Q - N;
+  const steps = [
+    { t: '设置题目名额', s: st.hasBase ? 'done' : 'active' },
+    { t: '学生填报', s: (st.fresh || S.config.locked) ? 'done' : (st.hasBase ? 'active' : 'todo') },
+    { t: '智能匹配', s: st.fresh ? 'done' : ((S.config.locked && st.hasBase) ? 'active' : 'todo') },
+    { t: '发布结果', s: S.config.published ? 'done' : (st.fresh ? 'active' : 'todo') }
+  ];
+  const stepsHtml = steps.map((x, i) => '<div class="step ' + x.s + '"><i>' + (x.s === 'done' ? icon('check', 12) : (i + 1)) + '</i><span>' + x.t + '</span></div>').join('');
+  const kpis =
+    '<div class="kpi"><b>' + N + '</b><span>学生人数</span></div>' +
+    '<div class="kpi"><b>' + M + '</b><span>题目数量</span></div>' +
+    '<div class="kpi"><b>' + Q + '</b><span>总名额</span></div>' +
+    '<div class="kpi ' + (qDiff < 0 && N > 0 ? 'warn' : 'ok') + '"><b>' + (N ? (qDiff >= 0 ? '+' + qDiff : qDiff) : '—') + '</b><span>' + (N ? (qDiff >= 0 ? '名额富余' : '名额缺口') : '名额差额') + '</span></div>' +
+    '<div class="kpi"><b>' + X + '</b><span>每生可填志愿</span></div>' +
+    '<div class="kpi"><b>' + st.subN + '<em>/' + N + '</em></b><span>已提交志愿</span></div>' +
+    '<div class="kpi"><b>' + (mm ? pct(mm.firstRate) : '—') + '</b><span>第一志愿率</span></div>' +
+    '<div class="kpi"><b>' + (mm ? mm.avgScore.toFixed(1) : '—') + '</b><span>综合满意度</span></div>' +
+    '<div class="kpi ' + (mm ? (mm.unmatched ? 'warn' : 'ok') : '') + '"><b>' + (mm ? mm.unmatched : '—') + '</b><span>未匹配人数</span></div>';
+  const priorityOpts = ['score', 'id', 'random'].map((k) => '<option value="' + k + '" ' + (S.config.priority === k ? 'selected' : '') + '>' + { score: '绩点 高→低', id: '学号 小→大', random: '随机抽签（固定种子）' }[k] + '</option>').join('');
+  const can = canPublish();
+  const onboard = (!N || !M)
+    ? '<section class="card onboard"><div class="ob-head"><h2>快速开始 · 用你的真实数据</h2><p>系统不预置任何学生与题目，所有数据都来自你的导入。按下面三步完成准备：</p></div>' +
+        '<div class="ob-step"><i>1</i><div><b>导入学生名单</b><span>每行一位：学号, 姓名, 班级, 绩点（0–5.00，可直接从 Excel 复制粘贴，表头行会自动跳过）</span>' +
+          '<div class="btn-row"><button class="btn primary tiny" data-act="importStudents">' + icon('upload', 13) + ' 批量导入学生</button><button class="btn ghost tiny" data-act="addStudent">' + icon('plus', 13) + ' 新增一位</button></div></div></div>' +
+        '<div class="ob-step"><i>2</i><div><b>录入题目与名额</b><span>每行一题：题目名称, 指导教师, 名额, 方向, 简介（题目多时可直接粘贴 Excel 表格）</span>' +
+          '<div class="btn-row"><button class="btn primary tiny" data-act="importTopics">' + icon('upload', 13) + ' 批量导入题目</button><button class="btn ghost tiny" data-act="addTopic">' + icon('plus', 13) + ' 新增一题</button></div></div></div>' +
+        '<div class="ob-step"><i>3</i><div><b>设好 X → 开放填报 → 截止 → 匹配 → 发布</b><span>学生用手机打开同一局域网地址即可填报（需运行 server.py 联机版）；结果发布后学生可查看本人最终题目。</span></div></div>' +
+      '</section>'
+    : '';
+  return '<div class="tab-body">' +
+    '<section class="stage-card"><div class="stage-kicker">当前阶段</div><h2>' + st.label + '</h2><p>' + st.hint + '</p>' +
+      '<div class="stage-steps">' + stepsHtml + '</div></section>' +
+    onboard +
+    '<div class="kpi-grid" style="margin-top:10px;grid-template-columns:repeat(3,1fr)">' + kpis + '</div>' +
+
+    '<div class="sec"><div class="sec-head"><div><h2>基本设置</h2><p>决定学生怎么填、同分怎么排</p></div></div>' +
+      '<div class="card set-card">' +
+        '<div class="set-row"><div class="set-txt"><div class="set-title">每生可填志愿数 X</div><div class="set-desc">学生最多可按顺序填报 ' + X + ' 个志愿（范围 1–' + xMax() + '）</div></div>' +
+          '<div class="stepper"><button class="step-btn" data-act="xMinus" aria-label="减少" ' + (X <= 1 ? 'disabled' : '') + '>' + icon('minus', 15) + '</button><b>' + X + '</b><button class="step-btn" data-act="xPlus" aria-label="增加" ' + (X >= xMax() ? 'disabled' : '') + '>' + icon('plus', 15) + '</button></div></div>' +
+        '<label class="set-row"><div class="set-txt"><div class="set-title">必须填满全部志愿</div><div class="set-desc">开启后，学生必须选满 X 个才能提交；关闭则允许少填（提交时会二次确认）</div></div>' +
+          '<span class="switch"><input type="checkbox" data-change="toggleRequireFull" ' + (S.config.requireFull ? 'checked' : '') + '><span></span></span></label>' +
+        '<label class="set-row"><div class="set-txt"><div class="set-title">向学生展示实时热度</div><div class="set-desc">显示每题「第一志愿人数 / 总意向人数」，可关闭以减少跟风</div></div>' +
+          '<span class="switch"><input type="checkbox" data-change="toggleShowHot" ' + (S.config.showHot ? 'checked' : '') + '><span></span></span></label>' +
+        '<label class="set-row"><div class="set-txt"><div class="set-title">同分与优先规则</div><div class="set-desc">某题申请超额时，用它决定谁被暂收；三种策略共用同一规则</div></div>' +
+          '<select class="mini-select" data-change="setPriority">' + priorityOpts + '</select></label>' +
+      '</div></div>' +
+
+    '<div class="sec"><div class="sec-head"><div><h2>流程控制</h2><p>填报开放 → 截止锁定 → 匹配 → 发布</p></div></div>' +
+      '<div class="card set-card">' +
+        '<label class="set-row"><div class="set-txt"><div class="set-title">开放填报</div><div class="set-desc">' + (S.config.locked ? '当前已截止：学生端锁定，不能修改志愿' : '当前开放中：学生可填报、修改志愿') + '</div></div>' +
+          '<span class="switch"><input type="checkbox" data-change="toggleLock" ' + (!S.config.locked ? 'checked' : '') + '><span></span></span></label>' +
+        '<label class="set-row"><div class="set-txt"><div class="set-title">发布结果</div><div class="set-desc">' + (S.config.published ? '已发布：学生端可查看各自结果' : (can.ok ? '条件已满足，可以发布最终结果' : '尚未满足发布条件：' + can.reason)) + '</div></div>' +
+          '<span class="switch"><input type="checkbox" data-change="togglePublish" ' + (S.config.published ? 'checked' : '') + '><span></span></span></label>' +
+      '</div></div>' +
+
+    '<div class="sec"><div class="sec-head"><div><h2>数据管理</h2><p>' + (ONLINE ? '联机模式：数据同时保存在服务器' : '单机模式：数据保存在当前浏览器') + '</p></div></div>' +
+      '<div class="card"><div class="data-grid">' +
+        '<button class="btn ghost" data-act="exportJson">' + icon('download', 15) + ' 导出备份</button>' +
+        '<button class="btn ghost" data-act="importJson">' + icon('upload', 15) + ' 导入备份</button>' +
+        '<button class="btn danger-ghost" data-act="clearAll">' + icon('trash', 15) + ' 清空全部数据</button>' +
+      '</div><p class="tiny-note">' + (ONLINE ? '联机模式：所有操作会同步到服务器 data.json，学生手机刷新即可看到。' : '单机模式：数据只保存在当前浏览器，换设备或正式使用前请先「导出备份」；多人填报请运行同目录的 server.py 或双击「启动服务器.bat」。') + ' 系统不预置任何虚构数据，「清空全部数据」可随时重新开始。</p></div></div>' +
+  '</div>';
+}
+
+/* ——— 题目管理 ——— */
+function topicAdminCard(t, hot) {
+  const first = hot.first[t.id] || 0, total = hot.total[t.id] || 0;
+  const ratio = t.quota ? (total / t.quota).toFixed(1) : '0';
+  return '<article class="a-topic">' +
+    '<div class="at-head"><span class="tcode" style="margin-top:3px">' + esc(t.id) + '</span><h3>' + esc(t.name) + '</h3><span class="at-quota">' + t.quota + ' 人</span></div>' +
+    '<div class="at-meta"><b>' + esc(t.mentor || '未填导师') + '</b>' + (t.field ? ' · ' + esc(t.field) : '') + '</div>' +
+    (t.intro ? '<p class="at-intro">' + esc(t.intro) + '</p>' : '') +
+    '<div class="at-foot"><div class="at-stats">第一志愿 <b>' + first + '</b> 人' + (first > t.quota ? ' · <span class="over-txt">超额 ' + (first - t.quota) + '</span>' : '') + ' · 意向 <b>' + total + '</b> 人 · 报录比 <b>' + ratio + '</b> : 1</div>' +
+    '<div class="at-actions"><button class="btn ghost" data-act="editTopic" data-id="' + esc(t.id) + '">编辑</button><button class="btn danger-ghost" data-act="delTopic" data-id="' + esc(t.id) + '">删除</button></div></div>' +
+  '</article>';
+}
+function topicsHtml() {
+  const Q = quotaSum(), N = S.students.length, M = S.topics.length; const hot = hotStats();
+  return '<div class="tab-body">' +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>题目与名额</h2><p>共 ' + M + ' 个题目 · 总名额 ' + Q + ' 个' + (N ? ' · 学生 ' + N + ' 人' : '') + '</p></div></div>' +
+    '<div class="btn-row" style="margin-bottom:10px">' +
+      '<button class="btn primary small" data-act="addTopic">' + icon('plus', 15) + ' 新增题目</button>' +
+      '<button class="btn ghost small" data-act="importTopics">' + icon('upload', 15) + ' 批量导入</button>' +
+    '</div>' +
+    (Q < N && N > 0 ? '<div class="warn-card card" style="margin-bottom:10px"><div class="warn-title">' + icon('close', 15) + ' 名额不足</div><p>总名额 ' + Q + ' 个，少于学生 ' + N + ' 人，差额 ' + (N - Q) + ' 个。可能出现学生无法匹配，请增加题目名额。</p></div>' : '') +
+    (!S.topics.length ? emptyBox('还没有题目', '点击「新增题目」或「批量导入」开始设置题目与名额') : S.topics.map((t) => topicAdminCard(t, hot)).join('')) +
+  '</div>';
+}
+
+/* ——— 学生管理 ——— */
+function adminStudentListHtml() {
+  const q = (ui.adminSearch || '').trim().toLowerCase();
+  const subSet = submittedSet();
+  const list = S.students.filter((s) => {
+    if (ui.studentFilter === 'sub' && !subSet.has(s.id)) return false;
+    if (ui.studentFilter === 'unsub' && subSet.has(s.id)) return false;
+    if (q && (s.name + s.id + (s.cls || '')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }).sort((a, b) => a.id < b.id ? -1 : 1);
+  if (!S.students.length) return '<div style="padding:18px 0">' + emptyBox('还没有学生', '点击「新增学生」或「批量导入」添加名单') + '</div>';
+  if (!list.length) return '<div class="empty small">没有符合条件的学生</div>';
+  return list.map((s) => {
+    const submitted = subSet.has(s.id);
+    return '<div class="stu-row">' +
+      '<span class="avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
+      '<div class="sr-main"><div class="sr-name">' + esc(s.name) + (submitted ? '<span class="chip green">已提交</span>' : '<span class="chip gray">未提交</span>') + '</div>' +
+      '<div class="sr-meta">' + esc(s.id) + (s.cls ? ' · ' + esc(s.cls) : '') + '</div></div>' +
+      '<div class="sr-score"><b>' + Number(s.score).toFixed(2) + '</b><small>绩点</small></div>' +
+      '<div class="sr-acts"><button class="mini-icon" data-act="editStudent" data-id="' + esc(s.id) + '" aria-label="编辑">' + icon('edit', 15) + '</button>' +
+      '<button class="mini-icon danger" data-act="delStudent" data-id="' + esc(s.id) + '" aria-label="删除">' + icon('trash', 15) + '</button></div>' +
+    '</div>';
+  }).join('');
+}
+function refreshAdminStudentList() { const el = document.getElementById('adminStuList'); if (el) el.innerHTML = adminStudentListHtml(); }
+function studentsHtml() {
+  const total = S.students.length, sub = submittedSet().size;
+  return '<div class="tab-body">' +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>学生名单</h2><p>共 ' + total + ' 人 · 已提交 ' + sub + ' 人 · 绩点用于同题目超额时的排序</p></div></div>' +
+    '<div class="btn-row" style="margin-bottom:10px">' +
+      '<button class="btn primary small" data-act="addStudent">' + icon('plus', 15) + ' 新增学生</button>' +
+      '<button class="btn ghost small" data-act="importStudents">' + icon('upload', 15) + ' 批量导入</button>' +
+    '</div>' +
+    '<div class="stu-tools"><div class="searchbar">' + icon('search', 17) + '<input id="adminStuSearch" type="search" placeholder="搜索姓名 / 学号 / 班级" value="' + esc(ui.adminSearch || '') + '" autocomplete="off"></div></div>' +
+    '<div class="field-chips" style="padding-top:0">' +
+      '<button class="fchip ' + (ui.studentFilter === 'all' ? 'on' : '') + '" data-act="stuFilter" data-f="all">全部 ' + total + '</button>' +
+      '<button class="fchip ' + (ui.studentFilter === 'sub' ? 'on' : '') + '" data-act="stuFilter" data-f="sub">已提交 ' + sub + '</button>' +
+      '<button class="fchip ' + (ui.studentFilter === 'unsub' ? 'on' : '') + '" data-act="stuFilter" data-f="unsub">未提交 ' + (total - sub) + '</button>' +
+    '</div>' +
+    '<div class="card" style="padding:2px 13px;margin-top:10px"><div id="adminStuList">' + adminStudentListHtml() + '</div></div>' +
+  '</div>';
+}
+
+/* ——— 填报汇总 ——— */
+function subDetailListHtml() {
+  const subSet = submittedSet();
+  const list = S.students.filter((s) => subSet.has(s.id)).sort((a, b) => a.id < b.id ? -1 : 1);
+  const X = S.config.maxChoices;
+  return list.map((s) => {
+    const sub = S.submissions[s.id];
+    const picks = sub.list.filter((t) => !!topicById(t)).slice(0, X).map((tid, i) => {
+      const t = topicById(tid); if (!t) return '';
+      const short = t.name.length > 12 ? t.name.slice(0, 12) + '…' : t.name;
+      return '<span class="sub-pick"><i>' + (i + 1) + '</i><span>' + esc(short) + '</span></span>';
+    }).join('');
+    return '<div class="sub-row"><div class="sub-who">' + esc(s.name) + '<span>' + esc(s.id) + '</span><em>' + fmtShort(sub.updatedAt) + ' 提交</em></div><div class="sub-picks">' + picks + '</div></div>';
+  }).join('');
+}
+function subsHtml() {
+  const N = S.students.length, subSet = submittedSet(), subN = subSet.size;
+  if (!S.students.length) return '<div class="tab-body">' + emptyBox('还没有学生名单', '请先到「学生」中添加学生') + '</div>';
+  if (!subN) return '<div class="tab-body"><div class="empty" style="margin-top:8px"><b>还没有学生提交志愿</b>把学生端入口发给学生，提交后会在这里实时汇总</div></div>';
+  const unsub = S.students.filter((s) => !subSet.has(s.id));
+  const hot = hotStats();
+  const topicsSorted = S.topics.slice().sort((a, b) => ((hot.first[b.id] || 0) - (hot.first[a.id] || 0)) || ((hot.total[b.id] || 0) - (hot.total[a.id] || 0)));
+  const heatHtml = topicsSorted.map((t) => {
+    const first = hot.first[t.id] || 0, total = hot.total[t.id] || 0;
+    const max = Math.max(t.quota, first, 1);
+    const width = first ? Math.max(4, Math.round(first / max * 100)) : 0;
+    return '<div class="heat-row">' +
+      '<div class="heat-top"><span class="heat-name"><span class="tcode">' + esc(t.id) + '</span>' + esc(t.name) + '</span><span class="heat-q">名额 ' + t.quota + '</span></div>' +
+      '<div class="bar ' + (first > t.quota ? 'warn' : '') + '"><i style="width:' + width + '%"></i></div>' +
+      '<div class="heat-meta"><span>第一志愿 <b>' + first + '</b> 人' + (first > t.quota ? ' <span class="hot-over">· 超额 ' + (first - t.quota) + '</span>' : '') + '</span><span>总意向 <b>' + total + '</b> 人</span><span>报录比 <b>' + (t.quota ? (total / t.quota).toFixed(1) : '—') + '</b> : 1</span></div>' +
+    '</div>';
+  }).join('');
+  return '<div class="tab-body">' +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>志愿填报汇总</h2><p>实时统计 · 可导出给导师组查看</p></div>' +
+      '<button class="btn ghost tiny" data-act="exportSubsCsv">' + icon('download', 14) + ' 导出 CSV</button></div>' +
+    '<div class="prog-card"><div class="prog-top"><b>' + subN + '</b><span>/ ' + N + ' 人已提交</span><span class="pct">' + Math.round(subN / N * 100) + '%</span></div>' +
+      '<div class="bar"><i style="width:' + Math.round(subN / N * 100) + '%"></i></div>' +
+      (unsub.length ? '<div class="unsub-line">未提交 <b>' + unsub.length + '</b> 人：' + unsub.map((s) => esc(s.name)).join('、') + '</div>' : '<div class="unsub-line">全部学生均已提交志愿。</div>') +
+    '</div>' +
+    '<div class="sec"><div class="sec-head"><div><h2>每题热度</h2><p>按第一志愿人数排序 · 条形长度 = 第一志愿人数 / max(名额, 第一志愿)</p></div></div>' +
+      '<div class="card" style="padding:6px 14px">' + (heatHtml || '<div class="empty small">暂无题目</div>') + '</div></div>' +
+    '<div class="sec"><div class="sec-head"><div><h2>学生志愿明细</h2><p>共 ' + subN + ' 人 · 按学号排序</p></div></div>' +
+      '<div class="card" style="padding:4px 14px">' + subDetailListHtml() + '</div></div>' +
+  '</div>';
+}
+
+/* ——— 匹配 ——— */
+function stratPickerHtml() {
+  return '<div class="strat-list">' + STRAT_ORDER.map((k) => {
+    const s = STRATS[k]; const on = ui.matchStrategy === k;
+    return '<button class="strat-card ' + (on ? 'on' : '') + '" data-act="pickStrategy" data-id="' + k + '">' +
+      '<span class="strat-radio">' + (on ? icon('check', 13) : '') + '</span>' +
+      '<span class="strat-body"><span class="strat-head"><b>' + s.name + '</b>' + (k === 'da' ? '<em class="badge-rec">推荐</em>' : '') + '<small>' + s.sub + '</small></span>' +
+      '<span class="strat-desc">' + s.desc + '</span>' +
+      '<span class="strat-points">' + s.points.map((p) => '<i>· ' + p + '</i>').join('') + '</span></span></button>';
+  }).join('') + '</div>';
+}
+function cmpTableHtml(cmp) {
+  if (!cmp) return '<div class="empty small">暂无志愿数据，学生提交后这里会自动推演三种策略的结果。</div>';
+  const ms = STRAT_ORDER.map((k) => cmp[k].metrics);
+  const bestScore = Math.max.apply(null, ms.map((m) => m.avgScore));
+  const bestFirst = Math.max.apply(null, ms.map((m) => m.firstRate));
+  const rankVals = ms.map((m) => m.avgRank).filter((v) => v != null);
+  const bestRank = rankVals.length ? Math.min.apply(null, rankVals) : null;
+  const bestUn = Math.min.apply(null, ms.map((m) => m.unmatched));
+  const bestBp = Math.min.apply(null, ms.map((m) => m.blockingPairs));
+  const eq = (a, b) => b != null && Math.abs(a - b) < 1e-9;
+  const rows = STRAT_ORDER.map((k, i) => {
+    const m = ms[i]; const cur = S.matching && isFresh() && S.matching.strategy === k;
+    return '<tr class="' + (k === 'da' ? 'rec' : '') + '">' +
+      '<td class="cmp-name">' + STRATS[k].short + (k === 'da' ? '<i class="rec-dot">荐</i>' : '') + (cur ? ' <span style="color:var(--green);font-size:10px">●</span>' : '') + '</td>' +
+      '<td><b class="' + (eq(m.avgScore, bestScore) ? 'best' : '') + '">' + m.avgScore.toFixed(1) + '</b></td>' +
+      '<td class="' + (eq(m.firstRate, bestFirst) ? 'best' : '') + '">' + pct(m.firstRate) + '</td>' +
+      '<td class="' + (eq(m.avgRank, bestRank) ? 'best' : '') + '">' + (m.avgRank == null ? '—' : m.avgRank.toFixed(2)) + '</td>' +
+      '<td class="' + (m.unmatched === bestUn ? 'best' : '') + '">' + m.unmatched + '</td>' +
+      '<td class="' + (m.blockingPairs === bestBp ? 'best' : '') + '">' + m.blockingPairs + '</td>' +
+    '</tr>';
+  }).join('');
+  return '<div class="cmp-wrap"><table class="cmp-table"><thead><tr><th>策略</th><th>综合满意度</th><th>第一志愿率</th><th>平均位次</th><th>未匹配</th><th>可改进对</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="tbl-note">综合满意度：第一志愿 100 分、每往后一档 ×0.8，调剂 30 分，未匹配 0 分，取全员平均；可改进对 = 0 表示稳定（不存在"学生更想去、题目也愿意收"的遗漏组合）。加粗为该列最优。</p>';
+}
+function adjustPanelHtml(m) {
+  const unmatched = S.students.filter((s) => !S.matching.assign[s.id]);
+  if (!unmatched.length) return '<div class="adjust-panel" style="background:#f1f8f4;border-color:#cfe3d6"><div class="ap-head"><b style="color:var(--green)">全部学生已匹配</b><span>没有需要调剂的学生</span></div></div>';
+  const rem = remainingMap();
+  let remTotal = 0; for (const k in rem) remTotal += Math.max(0, rem[k]);
+  const rows = unmatched.slice().sort((a, b) => a.id < b.id ? -1 : 1).map((s) => {
+    const why = S.submissions[s.id] ? '所填志愿均落选' : '未提交志愿';
+    const opts = remTotal ? S.topics.filter((t) => rem[t.id] > 0).map((t) => '<option value="' + esc(t.id) + '">' + esc(t.id) + ' ' + esc(t.name.length > 9 ? t.name.slice(0, 9) + '…' : t.name) + '（余 ' + rem[t.id] + '）</option>').join('') : '';
+    return '<div class="adjust-row"><div class="adj-who"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + ' · 绩点 ' + Number(s.score).toFixed(2) + '</span><em>' + why + '</em></div>' +
+      '<div class="adj-act">' + (remTotal
+        ? '<select data-adjust="' + esc(s.id) + '"><option value="">调剂到…</option>' + opts + '</select><button class="btn tiny primary" data-act="adjustStudent" data-sid="' + esc(s.id) + '">调剂</button>'
+        : '<span class="muted" style="font-size:11px">暂无剩余名额</span>') + '</div></div>';
+  }).join('');
+  return '<div class="adjust-panel"><div class="ap-head"><b>未匹配 ' + unmatched.length + ' 人</b><span>· 剩余名额 ' + remTotal + ' 个</span>' + (remTotal ? '<button class="btn tiny soft" data-act="autoAdjust">一键调剂</button>' : '') + '</div>' + rows +
+    '<div class="ap-none">' + (remTotal ? '「一键调剂」按当前优先规则排序，把未匹配学生依次安排到剩余名额最多的题目；也可逐个选择题目调剂。' : '没有剩余名额，可先增加题目名额后重新匹配。') + '</div></div>';
+}
+function resultByStudentHtml(m) {
+  const adj = S.matching.adjusted || {};
+  return '<div class="res-list">' + S.students.slice().sort((a, b) => a.id < b.id ? -1 : 1).map((s) => {
+    const tid = S.matching.assign[s.id]; const t = tid ? topicById(tid) : null; const k = m.ranks[s.id];
+    let badge, to;
+    if (!t) { badge = '<span class="chip gray">未匹配</span>'; to = '<span class="muted">待调剂</span>'; }
+    else {
+      badge = adj[s.id] ? '<span class="chip amber">调剂</span>' : '<span class="chip green">' + rankLabel(k) + '</span>';
+      to = '<b>' + esc(t.id) + '</b>' + esc(t.name) + '<small>' + esc(t.mentor) + ' 老师</small>';
+    }
+    return '<div class="res-row"><div class="res-who"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + '</span></div><div class="res-to">' + to + '</div><div class="res-badge">' + badge + '</div></div>';
+  }).join('') + '</div>';
+}
+function resultByTopicHtml(m) {
+  const adj = S.matching.adjusted || {};
+  return '<div class="res-list">' + S.topics.map((t) => {
+    const adm = S.students.filter((s) => S.matching.assign[s.id] === t.id).map((s) => ({ s: s, k: adj[s.id] ? null : m.ranks[s.id] }))
+      .sort((a, b) => ((a.k || 99) - (b.k || 99)) || (a.s.id < b.s.id ? -1 : 1));
+    const chips = adm.length
+      ? adm.map((x) => '<span class="stu-chip ' + (x.k ? '' : 'adj') + '">' + esc(x.s.name) + '<i>' + (x.k ? rankLabel(x.k) : '调剂') + '</i></span>').join('')
+      : '<span class="muted" style="font-size:11.5px">暂无录取</span>';
+    return '<div class="res-topic"><div class="rt-head"><div><span class="tcode">' + esc(t.id) + '</span> <b>' + esc(t.name) + '</b></div>' +
+      '<span class="rt-count ' + (adm.length < t.quota ? 'short' : '') + '">已录 ' + adm.length + '/' + t.quota + '</span></div>' +
+      '<div class="rt-students">' + chips + '</div></div>';
+  }).join('') + '</div>';
+}
+function matchResultHtml() {
+  if (!isFresh()) {
+    return '<section class="card warn-card sec"><div class="warn-title">' + icon('close', 16) + ' 结果已过期</div><p>题目、名额、学生或志愿数据发生了变化，上一次匹配结果已失效，不能发布。请重新运行匹配。</p></section>';
+  }
+  const m = matchingMetrics(); const res = S.matching;
+  return '<section class="card sec">' +
+    '<div class="res-head"><div><div class="sec-title">当前匹配结果</div><div class="res-ver">采用 <b>' + STRATS[res.strategy].name + '</b> · ' + fmtShort(res.at) + ' 生成 · 可继续手动调剂</div></div>' +
+      '<button class="btn ghost tiny" data-act="exportResultCsv">' + icon('download', 14) + ' 导出 CSV</button></div>' +
+    '<div class="match-kpi">' +
+      '<div class="kpi"><b>' + m.matched + '<em>/' + m.n + '</em></b><span>已匹配</span></div>' +
+      '<div class="kpi"><b>' + pct(m.firstRate) + '</b><span>第一志愿率</span></div>' +
+      '<div class="kpi"><b>' + (m.avgRank == null ? '—' : m.avgRank.toFixed(2)) + '</b><span>平均志愿位次</span></div>' +
+      '<div class="kpi"><b>' + m.avgScore.toFixed(1) + '</b><span>综合满意度</span></div>' +
+      '<div class="kpi ' + (m.unmatched ? 'warn' : 'ok') + '"><b>' + m.unmatched + '</b><span>未匹配</span></div>' +
+      '<div class="kpi ' + (m.blockingPairs ? 'warn' : 'ok') + '"><b>' + m.blockingPairs + '</b><span>可改进对</span></div>' +
+    '</div>' +
+    adjustPanelHtml(m) +
+    '<div class="res-head" style="margin-top:14px">' +
+      '<div class="seg"><button class="' + (ui.resultView === 'student' ? 'on' : '') + '" data-act="resultView" data-view="student">按学生看</button><button class="' + (ui.resultView === 'topic' ? 'on' : '') + '" data-act="resultView" data-view="topic">按题目看</button></div>' +
+      '<span class="res-ver">未匹配 ' + m.unmatched + ' 人 · 调剂 ' + m.adjusted + ' 人</span>' +
+    '</div>' +
+    (ui.resultView === 'topic' ? resultByTopicHtml(m) : resultByStudentHtml(m)) +
+  '</section>';
+}
+function publishCardHtml() {
+  if (S.config.published && isFresh()) {
+    return '<section class="card pub-card done"><div class="pub-head"><div class="pub-ic">' + icon('check', 20) + '</div><div class="pub-txt"><h3>结果已发布</h3><p>' + fmtDateTime(S.publishedAt || S.matching.at) + ' 发布 · 学生端「我的结果」已可查看各自的最终题目。</p></div></div>' +
+      '<div class="pub-actions">' +
+        '<button class="btn primary" data-act="copyPublishText">' + icon('copy', 15) + ' 复制发布文案</button>' +
+        '<button class="btn ghost" data-act="exportResultCsv">' + icon('download', 15) + ' 导出结果 CSV</button>' +
+        '<button class="btn ghost" data-act="unpublish">撤回发布</button>' +
+      '</div></section>';
+  }
+  const c = canPublish();
+  return '<section class="card pub-card"><div class="pub-txt"><h3>发布最终结果</h3><p>发布后，学生端「我的结果」立即可见各自的最终题目；发布之后若再修改题目、名额、学生或志愿等数据，结果会自动撤回，需要重新匹配并发布。</p></div>' +
+    '<div style="margin-top:11px"><button class="btn primary big" data-act="publish" ' + (c.ok ? '' : 'disabled') + '>发布最终结果</button></div>' +
+    (c.ok ? '' : '<p class="pub-hint">' + c.reason + '</p>') + '</section>';
+}
+function matchHtml() {
+  const cmp = getComparison(); const fresh = isFresh();
+  const hasData = !!(S.topics.length && S.students.length && Object.keys(S.submissions).length);
+  let html = '<div class="tab-body">' +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>智能匹配</h2><p>对比策略 → 运行匹配 → 处理未匹配 → 发布结果</p></div>' +
+    '<button class="btn ghost tiny" data-act="goGuide">' + icon('book', 14) + ' 规则说明</button></div>' +
+    '<div class="sec-title" style="font-size:14.5px;margin:2px 2px 8px">① 选择策略</div>' + stratPickerHtml() +
+    '<div style="margin-top:10px"><button class="btn primary big" data-act="runMatch" ' + (hasData ? '' : 'disabled') + '>' + icon('spark', 17) + ' ' + (S.matching && fresh ? '重新运行' : '运行') + '「' + STRATS[ui.matchStrategy].name + '」</button></div>';
+  if (!hasData) html += '<p class="tiny-note" style="text-align:center">' + (!S.topics.length ? '请先到「题目」添加题目' : (!S.students.length ? '请先到「学生」添加名单' : '还没有学生提交志愿，暂时无法匹配')) + '</p>';
+  else if (!S.config.locked) html += '<p class="tiny-note" style="text-align:center">提示：正式汇总前建议先在「概览」截止填报并锁定志愿，避免匹配后志愿再变动。</p>';
+  if (S.matching && fresh) html += '<p class="tiny-note" style="text-align:center">当前结果采用：<b>' + STRATS[S.matching.strategy].name + '</b> · 于 ' + fmtShort(S.matching.at) + ' 生成' + (S.config.published ? ' · 已发布' : '') + '</p>';
+  html += '<section class="card sec"><div class="sec-title">三策略同台对比</div><div class="sec-sub">按当前志愿数据实时推演，改数据会自动更新</div>' + cmpTableHtml(cmp) + '</section>';
+  if (S.matching) html += matchResultHtml();
+  html += '<div class="sec">' + publishCardHtml() + '</div></div>';
+  return html;
+}
+
+/* ---------------- ⑦ 弹层表单 ---------------- */
+function topicModalHtml(t) {
+  return '<div class="overlay"><div class="backdrop" data-act="closeModal"></div><div class="sheet">' +
+    '<div class="sheet-head"><h3>' + (t ? '编辑题目' : '新增题目') + '</h3><button class="icon-btn" data-act="closeModal" aria-label="关闭">' + icon('close', 16) + '</button></div>' +
+    '<form class="form" data-form="topic">' +
+      '<input type="hidden" name="tid" value="' + (t ? esc(t.id) : '') + '">' +
+      '<label class="field"><span>题目名称 <i>*</i></span><input class="input" name="name" required maxlength="50" value="' + (t ? esc(t.name) : '') + '" placeholder="例：基于深度学习的中文手语识别系统"></label>' +
+      '<div class="field-row">' +
+        '<label class="field"><span>指导教师 <i>*</i></span><input class="input" name="mentor" required maxlength="20" value="' + (t ? esc(t.mentor) : '') + '" placeholder="姓名"></label>' +
+        '<label class="field"><span>名额（人）<i>*</i></span><input class="input" name="quota" type="number" required min="1" max="30" step="1" value="' + (t ? t.quota : 2) + '" inputmode="numeric"></label>' +
+      '</div>' +
+      '<label class="field"><span>方向 / 标签</span><input class="input" name="field" maxlength="16" value="' + (t ? esc(t.field || '') : '') + '" placeholder="例：计算机视觉"></label>' +
+      '<label class="field"><span>题目简介</span><textarea class="input" name="intro" rows="3" maxlength="160" placeholder="一两句话说明题目内容与要求（选填）">' + (t ? esc(t.intro || '') : '') + '</textarea></label>' +
+      '<div class="sheet-actions"><button type="button" class="btn ghost" data-act="closeModal">取消</button><button type="submit" class="btn primary">' + (t ? '保存修改' : '添加题目') + '</button></div>' +
+    '</form></div></div>';
+}
+function studentModalHtml(s) {
+  return '<div class="overlay"><div class="backdrop" data-act="closeModal"></div><div class="sheet">' +
+    '<div class="sheet-head"><h3>' + (s ? '编辑学生' : '新增学生') + '</h3><button class="icon-btn" data-act="closeModal" aria-label="关闭">' + icon('close', 16) + '</button></div>' +
+    '<form class="form" data-form="student">' +
+      '<input type="hidden" name="editId" value="' + (s ? esc(s.id) : '') + '">' +
+      '<div class="field-row">' +
+        '<label class="field"><span>学号 <i>*</i></span><input class="input" name="id" required maxlength="20" value="' + (s ? esc(s.id) : '') + '" placeholder="例：20230101" ' + (s ? 'readonly' : '') + ' autocomplete="off"></label>' +
+        '<label class="field"><span>姓名 <i>*</i></span><input class="input" name="name" required maxlength="20" value="' + (s ? esc(s.name) : '') + '" placeholder="姓名" autocomplete="off"></label>' +
+      '</div>' +
+      '<div class="field-row">' +
+        '<label class="field"><span>班级</span><input class="input" name="cls" maxlength="20" value="' + (s ? esc(s.cls || '') : '') + '" placeholder="例：计科2301"></label>' +
+        '<label class="field"><span>绩点 <i>*</i></span><input class="input" name="score" type="number" required min="0" max="5" step="0.01" value="' + (s ? Number(s.score).toFixed(2) : '') + '" placeholder="0–5.00，如 3.65" inputmode="decimal"></label>' +
+      '</div>' +
+      '<p class="form-tip">绩点按 0–5.00 录入（4.0 制、5.0 制均可，同届统一即可），保留两位小数；仅在「某个题目申请人数超过名额」时用于排序（同分看学号）；若规则改为学号或随机，则以规则为准。</p>' +
+      '<div class="sheet-actions"><button type="button" class="btn ghost" data-act="closeModal">取消</button><button type="submit" class="btn primary">' + (s ? '保存修改' : '添加学生') + '</button></div>' +
+    '</form></div></div>';
+}
+function importModalHtml(kind) {
+  const isStu = kind === 'students';
+  const tip = isStu
+    ? '每行一名学生，用逗号或制表符分隔：<code>学号, 姓名, 班级, 绩点</code>。可直接从 Excel 复制粘贴（含表头也行，表头会自动跳过）；学号相同的会更新已有学生；绩点按 0–5.00 填写（4.0 制、5.0 制均可），省略按 0 计，班级省略为空。'
+    : '每行一个题目，用逗号或制表符分隔：<code>题目名称, 指导教师, 名额, 方向, 简介</code>。可直接从 Excel 复制粘贴（表头自动跳过）；名额省略按 2 人；简介内请不要含英文逗号。';
+  const ph = isStu ? '学号,姓名,班级,绩点\n（每行一名学生，粘贴你的真实名单）' : '题目名称,指导教师,名额,方向,简介\n（每行一个题目，粘贴你的真实题目表）';
+  return '<div class="overlay"><div class="backdrop" data-act="closeModal"></div><div class="sheet">' +
+    '<div class="sheet-head"><h3>' + (isStu ? '批量导入学生' : '批量导入题目') + '</h3><button class="icon-btn" data-act="closeModal" aria-label="关闭">' + icon('close', 16) + '</button></div>' +
+    '<form class="form" data-form="import" data-kind="' + kind + '">' +
+      '<p class="form-tip">' + tip + ' <button type="button" class="btn link-link" data-act="downloadImportTpl" data-kind="' + kind + '">下载空白 CSV 模板</button></p>' +
+      '<label class="field"><span>粘贴数据（可直接从 Excel 复制）</span><textarea class="input" name="text" rows="8" required placeholder="' + esc(ph) + '"></textarea></label>' +
+      '<div class="sheet-actions"><button type="button" class="btn ghost" data-act="closeModal">取消</button><button type="submit" class="btn primary">开始导入</button></div>' +
+    '</form></div></div>';
+}
+
+/* ---------------- ⑧ 联机同步（可选，运行 server.py 时自动启用） ---------------- */
+async function detectOnline() {
+  if (!/^https?:$/.test(location.protocol)) return false;
+  try {
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { /* ignore */ } }, 1500) : null;
+    const r = await fetch('api/state', { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+    if (timer) clearTimeout(timer);
+    if (!r.ok) return false;
+    const j = await r.json();
+    if (j && typeof j.rev === 'number' && ('state' in j)) { serverBoot = j; return true; }
+  } catch (e) { /* 不是联机服务器（例如静态托管），保持单机模式 */ }
+  return false;
+}
+function adoptServer(j) {
+  const ns = normalizeState(j.state, true);
+  if (!ns) return false;
+  if (S && S.drafts) ns.drafts = JSON.parse(JSON.stringify(S.drafts));
+  ns._rev = j.rev;
+  S = ns; cmpCache = { key: null, val: null };
+  saveLocal();
+  return true;
+}
+function queuePush() {
+  if (!ONLINE) return;
+  pushPending++;
+  pushChain = pushChain.then(async () => {
+    try {
+      const r = await fetch('api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rev: S._rev || 0, state: stateForServer(S) }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409) {
+        if (j && j.state) { adoptServer(j); render(); toast('检测到其他端更新，已刷新为最新数据，请重试刚才的操作'); }
+      } else if (j && j.ok) {
+        S._rev = j.rev; saveLocal();
+      } else {
+        toast((j && j.error) || '服务器保存失败，请重试');
+      }
+    } catch (e) {
+      toast('网络异常：修改暂存在本机，请检查服务器连接后重试');
+    } finally { pushPending = Math.max(0, pushPending - 1); }
+  });
+}
+function startPolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(async () => {
+    if (document.hidden || pushPending > 0 || ui.modal) return;
+    if (!ONLINE) {
+      // 单机模式：兜底轮询本机 localStorage —— 同一浏览器的多个标签页 / 窗口，即使 storage 事件没触发也能自动同步
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw && raw !== lastRaw) {
+          const ns = normalizeState(JSON.parse(raw), true);
+          if (ns) { lastRaw = raw; S = ns; cmpCache = { key: null, val: null }; reconcile(); render(); }
+        }
+      } catch (e) { /* ignore */ }
+      return;
+    }
+    try {
+      const r = await fetch('api/state', { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j && typeof j.rev === 'number' && j.rev !== (S._rev || 0) && j.state) {
+        if (adoptServer(j)) { reconcile(); render(); }
+      }
+    } catch (e) { /* 忽略轮询错误 */ }
+  }, 2500);
+}
+async function tryEnableOnline() {
+  const ok = await detectOnline();
+  if (!ok) return;
+  ONLINE = true;
+  if (serverBoot && serverBoot.state) { adoptServer(serverBoot); }
+  else { queuePush(); }
+  startPolling(); reconcile(); render();
+  if (ui.route === 'home' || ui.route === 'admin') toast('已连接联机服务器，多设备数据实时同步');
+}
+async function submitOnline(picks) {
+  try {
+    const r = await fetch('api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: ui.curStudent, list: picks }) });
+    const j = await r.json().catch(() => ({}));
+    if (j && j.ok && j.state) {
+      const drafts = S.drafts ? JSON.parse(JSON.stringify(S.drafts)) : {};
+      const ns = normalizeState(j.state, true);
+      if (ns) {
+        delete drafts[ui.curStudent];
+        ns.drafts = drafts; ns._rev = j.rev; S = ns; cmpCache = { key: null, val: null };
+        saveLocal(); reconcile(); render();
+        toast('志愿已提交，截止前可随时修改');
+      }
+    } else { toast((j && j.error) || '提交失败，请稍后重试'); }
+  } catch (e) { toast('网络异常，提交失败，请检查网络后重试'); }
+}
+
+/* ---------------- ⑨ 动作与事件 ---------------- */
+function commit() {
+  saveLocal();
+  let unpub = false;
+  if (S.config.published && !isFresh()) { S.config.published = false; S.publishedAt = null; saveLocal(); unpub = true; }
+  if (ONLINE && ui.route === 'admin') queuePush();
+  return unpub;
+}
+function download(filename, content, mime) {
+  try {
+    const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 800);
+  } catch (e) { toast('导出失败：当前环境不支持文件下载'); }
+}
+function csvCell(v) { const s = String(v == null ? '' : v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function toCsv(rows) { return '\ufeff' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n'); }
+function copyText(text, okMsg) {
+  const done = () => toast(okMsg || '已复制');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      return;
+    }
+  } catch (e) { /* fallthrough */ }
+  fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const ok = document.execCommand('copy'); document.body.removeChild(ta);
+    if (ok) done(); else toast('复制失败，请手动长按选择');
+  } catch (e) { toast('复制失败，请手动长按选择'); }
+}
+
+/* —— 管理动作 —— */
+function setMaxChoices(n) {
+  const max = xMax(); n = Math.max(1, Math.min(max, n));
+  if (n === S.config.maxChoices) return;
+  const apply = () => { S.config.maxChoices = n; truncateAllLists(n); const u = commit(); render(); toast(u ? '已修改，数据变更导致已发布结果被撤回' : '已设置每生可填 ' + n + ' 个志愿'); };
+  const longer = Object.keys(S.submissions).some((k) => S.submissions[k].list.length > n) || Object.keys(S.drafts || {}).some((k) => (S.drafts[k] || []).length > n);
+  if (n < S.config.maxChoices && longer) openConfirm({ title: '减少可填志愿数到 ' + n + ' 个？', html: '超出部分的志愿会被截断（保留每人靠前的 ' + n + ' 个），已提交的志愿也会同步调整。', okText: '确认调整', danger: true, onOk: apply });
+  else apply();
+}
+function truncateAllLists(n) {
+  Object.keys(S.submissions).forEach((k) => {
+    const x = S.submissions[k]; const l = x.list.filter((t) => !!topicById(t)).slice(0, n);
+    if (l.length) x.list = l; else delete S.submissions[k];
+  });
+  Object.keys(S.drafts || {}).forEach((k) => {
+    const l = (S.drafts[k] || []).filter((t) => !!topicById(t)).slice(0, n);
+    if (l.length) S.drafts[k] = l; else delete S.drafts[k];
+  });
+}
+function onToggleLock(el) {
+  const wantOpen = !!el.checked;
+  if (wantOpen) {
+    if (!S.config.locked) return;
+    const hadPub = S.config.published;
+    openConfirm({
+      title: hadPub ? '重新开放填报并撤回结果？' : '重新开放填报？',
+      html: hadPub ? '重新开放后学生可以修改或补交志愿，已发布的结果会立即撤回，需要重新匹配并发布。' : '学生可以继续修改或补交志愿；若之后志愿发生变化，已生成的匹配结果会失效，需要重新匹配。',
+      okText: '重新开放', onOk: function () {
+        S.config.locked = false;
+        if (S.config.published) { S.config.published = false; S.publishedAt = null; }
+        commit(); render(); toast('已重新开放填报');
+      }
+    });
+  } else {
+    if (S.config.locked) return;
+    const unsub = S.students.length - submittedCount();
+    openConfirm({
+      title: '截止填报并锁定志愿？',
+      html: unsub > 0 ? '还有 <b>' + unsub + '</b> 名学生未提交志愿，截止后他们不能再填报或修改。确认截止？' : '全部学生均已提交志愿。截止后学生端将锁定，不能再修改。',
+      okText: '截止填报', onOk: function () { S.config.locked = true; commit(); render(); toast('已截止填报，志愿已锁定'); }
+    });
+  }
+}
+function onTogglePublish(el) { if (el.checked) requestPublish(); else requestUnpublish(); }
+function requestPublish() {
+  const c = canPublish();
+  if (!c.ok) { render(); return toast(c.reason); }
+  const m = matchingMetrics();
+  const warn = m.unmatched > 0 ? '<br>仍有 <b>' + m.unmatched + '</b> 名学生未匹配，可先调剂再发布。' : '';
+  openConfirm({
+    title: '发布最终结果？',
+    html: '采用「' + STRATS[S.matching.strategy].name + '」，已匹配 <b>' + m.matched + '/' + m.n + '</b> 人，第一志愿率 <b>' + pct(m.firstRate) + '</b>。' + warn + '<br>发布后学生端立即可见各自结果。',
+    okText: '确认发布', onOk: function () {
+      S.config.published = true; S.publishedAt = Date.now(); commit(); render(); toast('结果已发布，学生端已可查看');
+    }
+  });
+}
+function requestUnpublish() {
+  if (!S.config.published) { render(); return; }
+  openConfirm({
+    title: '撤回已发布的结果？', html: '撤回后学生端将看不到结果，直到你重新发布。', okText: '撤回发布', danger: true,
+    onOk: function () { S.config.published = false; S.publishedAt = null; commit(); render(); toast('已撤回发布'); }
+  });
+}
+function runMatch() {
+  if (!S.topics.length) return toast('请先添加题目');
+  if (!S.students.length) return toast('请先添加学生');
+  if (!Object.keys(S.submissions).length) return toast('还没有学生提交志愿');
+  const all = getComparison(); if (!all) return toast('暂无可匹配的志愿数据');
+  const k = ui.matchStrategy; const r = all[k];
+  const wasPub = S.config.published;
+  S.matching = { strategy: k, at: Date.now(), assign: Object.assign({}, r.assign), adjusted: {}, fingerprint: fingerprint() };
+  if (wasPub) { S.config.published = false; S.publishedAt = null; }
+  commit(); render();
+  toast(wasPub ? '已重新匹配，原发布结果已撤回，请重新发布' : '匹配完成：' + STRATS[k].name + '，已录取 ' + r.metrics.matched + ' 人');
+}
+function adjustStudent(sid, sel) {
+  if (!isFresh()) return toast('请先运行匹配');
+  const tid = sel ? sel.value : '';
+  if (!tid) return toast('请先选择要调剂的题目');
+  if (S.matching.assign[sid]) return toast('该学生已有录取结果');
+  const rem = remainingMap(); if ((rem[tid] || 0) <= 0) return toast('该题目已无剩余名额');
+  S.matching.assign[sid] = tid; S.matching.adjusted[sid] = true;
+  let unpub = false;
+  if (S.config.published) { S.config.published = false; S.publishedAt = null; unpub = true; }
+  commit(); render();
+  const s = studentById(sid);
+  toast(unpub ? '已调剂，结果已变化并撤回发布，请重新发布' : '已调剂：' + (s ? s.name : sid) + ' → ' + tid);
+}
+function autoAdjust() {
+  if (!isFresh()) return toast('请先运行匹配');
+  const assign = S.matching.assign; const adj = S.matching.adjusted;
+  const unmatched = S.students.filter((s) => !assign[s.id]);
+  if (!unmatched.length) return toast('没有未匹配的学生');
+  if (!remainingTotal()) return toast('没有剩余名额，无法调剂');
+  const smap = {}; S.students.forEach((s) => { smap[s.id] = s; });
+  const cmp = cmpFactory(S.config.priority, smap);
+  unmatched.sort(cmp);
+  let count = 0;
+  for (const s of unmatched) {
+    const rem = remainingMap();
+    let bestT = null;
+    for (const t of S.topics) { if (!bestT || (rem[t.id] || 0) > (rem[bestT.id] || 0)) bestT = t; }
+    if (!bestT || (rem[bestT.id] || 0) <= 0) break;
+    assign[s.id] = bestT.id; adj[s.id] = true; count++;
+  }
+  let unpub = false;
+  if (S.config.published) { S.config.published = false; S.publishedAt = null; unpub = true; }
+  commit(); render();
+  toast(unpub ? '已调剂 ' + count + ' 人，结果已变化并撤回发布' : '已按优先规则调剂 ' + count + ' 名学生');
+}
+function genMatrix() { return null; }
+function collectAdjustedStats() { return null; }
+
+function exportSubsCsv() {
+  const X = S.config.maxChoices;
+  const header = ['学号', '姓名', '班级', '绩点', '是否提交', '提交时间'];
+  for (let i = 0; i < X; i++) header.push(rankLabel(i + 1));
+  const rows = S.students.slice().sort((a, b) => a.id < b.id ? -1 : 1).map((s) => {
+    const sub = S.submissions[s.id];
+    const cells = [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), sub ? '是' : '否', sub ? fmtDateTime(sub.submittedAt) : ''];
+    for (let i = 0; i < X; i++) {
+      const tid = sub ? sub.list[i] : null; const t = tid ? topicById(tid) : null;
+      cells.push(t ? t.id + ' ' + t.name + '（' + t.mentor + '）' : '');
+    }
+    return cells;
+  });
+  download('毕设双选_志愿汇总_' + todayStr() + '.csv', toCsv([header].concat(rows)), 'text/csv;charset=utf-8');
+  toast('志愿汇总 CSV 已导出');
+}
+function exportResultCsv() {
+  if (!isFresh()) return toast('当前没有有效匹配结果，请先运行匹配');
+  const m = matchingMetrics(); const adj = S.matching.adjusted || {};
+  const header = ['学号', '姓名', '班级', '绩点', '最终题目', '指导教师', '题目方向', '志愿位次', '是否调剂', '匹配策略'];
+  const rows = S.students.slice().sort((a, b) => a.id < b.id ? -1 : 1).map((s) => {
+    const tid = S.matching.assign[s.id]; const t = tid ? topicById(tid) : null; const k = m.ranks[s.id];
+    return [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), t ? (t.id + ' ' + t.name) : '未匹配', t ? t.mentor : '', t ? (t.field || '') : '',
+      (t && !adj[s.id] && k) ? rankLabel(k) : '', t ? (adj[s.id] ? '是' : '否') : '', STRATS[S.matching.strategy].name];
+  });
+  download('毕设双选_最终结果_' + todayStr() + '.csv', toCsv([header].concat(rows)), 'text/csv;charset=utf-8');
+  toast('匹配结果 CSV 已导出');
+}
+function buildPublishText() {
+  const m = matchingMetrics(); const adj = S.matching.adjusted || {};
+  const lines = [];
+  lines.push('【2027届毕业设计题目双选结果】');
+  lines.push('共 ' + m.n + ' 名学生，' + m.submitted + ' 人提交志愿；采用「' + STRATS[S.matching.strategy].name + '」，已匹配 ' + m.matched + ' 人，第一志愿 ' + m.first + ' 人（' + pct(m.firstRate) + '），综合满意度 ' + m.avgScore.toFixed(1) + ' 分。');
+  lines.push('————————————');
+  S.students.slice().sort((a, b) => a.id < b.id ? -1 : 1).forEach((s) => {
+    const tid = S.matching.assign[s.id]; const t = tid ? topicById(tid) : null; const k = m.ranks[s.id];
+    if (!t) { lines.push(s.id + ' ' + s.name + '：未匹配（待调剂）'); return; }
+    const tag = adj[s.id] ? '调剂' : (k ? rankLabel(k) : '拟录取');
+    lines.push(s.id + ' ' + s.name + '：' + t.id + ' ' + t.name + '（' + t.mentor + '）· ' + tag);
+  });
+  return lines.join('\n');
+}
+function exportJson() {
+  const data = stateForServer(S);
+  data.exportedAt = new Date().toISOString();
+  data.drafts = S.drafts || {};
+  download('毕设双选_数据备份_' + todayStr() + '.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+  toast('备份文件已导出');
+}
+function importJson() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json'; input.style.display = 'none';
+  document.body.appendChild(input);
+  input.onchange = function () {
+    const f = input.files && input.files[0];
+    try { document.body.removeChild(input); } catch (e) { /* ignore */ }
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = function () {
+      let ns = null;
+      try { ns = normalizeState(JSON.parse(String(rd.result)), false); } catch (e) { ns = null; }
+      if (!ns) return toast('导入失败：文件格式不正确，请选择本系统导出的备份 JSON');
+      openConfirm({
+        title: '导入备份并覆盖当前数据？', html: '备份包含 <b>' + ns.students.length + '</b> 名学生、<b>' + ns.topics.length + '</b> 个题目、<b>' + Object.keys(ns.submissions).length + '</b> 份已提交志愿。导入后当前数据将被覆盖，匹配结果需要重新运行。', okText: '覆盖导入', danger: true,
+        onOk: function () {
+          S = ns; ui.curStudent = null; cmpCache = { key: null, val: null };
+          if (ONLINE) { S._rev = S._rev || 0; }
+          commit(); go('admin', { adminTab: 'overview' }); toast('备份已导入');
+        }
+      });
+    };
+    rd.readAsText(f);
+  };
+  input.click();
+}
+
+/* —— 主动作分发 —— */
+function handleAction(act, d, el) {
+  switch (act) {
+    case 'goHome': go('home'); break;
+    case 'goGuide': openGuide(); break;
+    case 'guideBack': guideBack(); break;
+    case 'enterAdmin': go('admin', { adminTab: ui.adminTab || 'overview' }); break;
+    case 'enterStudent':
+      if (ui.curStudent && S.students.some((s) => s.id === ui.curStudent)) go('student', { studentTab: (S.config.published && isFresh()) ? 'result' : 'topics' });
+      else go('studentLogin');
+      break;
+    case 'stuLogin':
+      if (!studentById(d.id)) return toast('该学生已不在名单中');
+      ui.curStudent = d.id; ui.search = ''; ui.fieldFilter = 'all';
+      go('student', { studentTab: (S.config.published && isFresh()) ? 'result' : 'topics' });
+      break;
+    case 'stuSwitch': ui.curStudent = null; ui.loginSearch = ''; go('studentLogin'); break;
+    case 'stuTab': go('student', { studentTab: d.tab }); break;
+    case 'stuField': ui.fieldFilter = d.field || 'all'; render(); break;
+    case 'addPick': {
+      if (isStudentLocked()) return toast('填报已截止，不能再修改志愿');
+      const tid = d.id; if (!topicById(tid)) return;
+      const picks = myPicks();
+      if (picks.indexOf(tid) >= 0) return;
+      if (picks.length >= S.config.maxChoices) return toast('最多填报 ' + S.config.maxChoices + ' 个志愿，请先移除或调整');
+      updateMyPicks((list) => { list.push(tid); });
+      toast('已加入' + rankLabel(picks.length + 1));
+      break;
+    }
+    case 'removePick': {
+      if (isStudentLocked()) return toast('填报已截止，不能再修改志愿');
+      updateMyPicks((list) => { const i = list.indexOf(d.id); if (i >= 0) list.splice(i, 1); });
+      toast('已移除该志愿');
+      break;
+    }
+    case 'movePick': {
+      if (isStudentLocked()) return toast('填报已截止，不能再修改志愿');
+      const dir = Number(d.dir) || 0;
+      updateMyPicks((list) => { const i = list.indexOf(d.id); const j = i + dir; if (i >= 0 && j >= 0 && j < list.length) { const tmp = list[i]; list[i] = list[j]; list[j] = tmp; } });
+      break;
+    }
+    case 'discardDraft': delete S.drafts[ui.curStudent]; saveLocal(); render(); toast('已撤销未保存的修改'); break;
+    case 'submitPicks': {
+      if (isStudentLocked()) return toast('填报已截止，志愿不可修改');
+      const picks = myPicks(); const X = S.config.maxChoices;
+      if (!picks.length) return toast('请至少选择 1 个志愿');
+      if (S.config.requireFull && picks.length < X) return toast('已开启「必须填满全部志愿」，请选满 ' + X + ' 个');
+      const doSubmit = () => {
+        if (ONLINE) { submitOnline(picks); return; }
+        const sid = ui.curStudent; const prev = S.submissions[sid]; const now = new Date().toISOString();
+        S.submissions[sid] = { list: picks.slice(), submittedAt: prev ? prev.submittedAt : now, updatedAt: now };
+        delete S.drafts[sid]; saveLocal(); reconcile(); render();
+        toast(prev ? '志愿修改已保存' : '志愿提交成功');
+      };
+      if (!S.config.requireFull && picks.length < X) {
+        openConfirm({ title: '只提交 ' + picks.length + ' 个志愿？', html: '你还可以再填 <b>' + (X - picks.length) + '</b> 个志愿。多填一个保底志愿，可以降低落选风险。', okText: '仍然提交', onOk: doSubmit });
+      } else doSubmit();
+      break;
+    }
+    case 'adminTab': go('admin', { adminTab: d.tab }); break;
+    case 'xMinus': setMaxChoices(S.config.maxChoices - 1); break;
+    case 'xPlus': setMaxChoices(S.config.maxChoices + 1); break;
+    case 'stuFilter': ui.studentFilter = d.f || 'all'; render(); break;
+    case 'addTopic': ui.modal = { type: 'topic', topic: null }; renderModal(); break;
+    case 'editTopic': { const t = topicById(d.id); if (!t) return; ui.modal = { type: 'topic', topic: t }; renderModal(); break; }
+    case 'delTopic': {
+      const t = topicById(d.id); if (!t) return;
+      let users = 0;
+      S.students.forEach((s) => { const sub = S.submissions[s.id]; if (sub && sub.list.indexOf(t.id) >= 0) users++; });
+      openConfirm({
+        title: '删除题目「' + (t.name.length > 14 ? t.name.slice(0, 14) + '…' : t.name) + '」？',
+        html: (users ? '有 <b>' + users + '</b> 名学生填报了该题，删除后这些志愿会被一并移除。' : '该题目前没有学生填报。') + '删除后已生成的匹配结果会失效。', okText: '删除题目', danger: true,
+        onOk: function () {
+          S.topics = S.topics.filter((x) => x.id !== t.id);
+          S.students.forEach((s) => {
+            const sub = S.submissions[s.id];
+            if (sub) { sub.list = sub.list.filter((x) => x !== t.id); if (!sub.list.length) delete S.submissions[s.id]; }
+            if (S.drafts && S.drafts[s.id]) { S.drafts[s.id] = S.drafts[s.id].filter((x) => x !== t.id); if (!S.drafts[s.id].length) delete S.drafts[s.id]; }
+          });
+          if (S.config.maxChoices > xMax()) { S.config.maxChoices = xMax(); truncateAllLists(S.config.maxChoices); }
+          const u = commit(); cmpCache = { key: null, val: null }; render(); toast(u ? '已删除题目，已发布的结果被撤回' : '已删除题目');
+        }
+      });
+      break;
+    }
+    case 'importTopics': ui.modal = { type: 'import', kind: 'topics' }; renderModal(); break;
+    case 'addStudent': ui.modal = { type: 'student', student: null }; renderModal(); break;
+    case 'editStudent': { const s = studentById(d.id); if (!s) return; ui.modal = { type: 'student', student: s }; renderModal(); break; }
+    case 'delStudent': {
+      const s = studentById(d.id); if (!s) return;
+      const sub = S.submissions[s.id];
+      openConfirm({
+        title: '删除学生「' + s.name + '」？', html: (sub ? '该学生已提交志愿，删除后志愿记录会一并移除。' : '该学生尚未提交志愿。') + '删除后已生成的匹配结果会失效。', okText: '删除学生', danger: true,
+        onOk: function () {
+          S.students = S.students.filter((x) => x.id !== s.id);
+          delete S.submissions[s.id]; if (S.drafts) delete S.drafts[s.id];
+          if (ui.curStudent === s.id) ui.curStudent = null;
+          const u = commit(); cmpCache = { key: null, val: null }; render(); toast(u ? '已删除学生，已发布的结果被撤回' : '已删除学生');
+        }
+      });
+      break;
+    }
+    case 'importStudents': ui.modal = { type: 'import', kind: 'students' }; renderModal(); break;
+    case 'exportSubsCsv': exportSubsCsv(); break;
+    case 'pickStrategy': ui.matchStrategy = d.id; render(); break;
+    case 'runMatch': runMatch(); break;
+    case 'resultView': ui.resultView = d.view || 'student'; render(); break;
+    case 'adjustStudent': adjustStudent(d.sid, document.querySelector('[data-adjust="' + d.sid + '"]')); break;
+    case 'autoAdjust': autoAdjust(); break;
+    case 'exportResultCsv': exportResultCsv(); break;
+    case 'copyPublishText': if (!isFresh()) return toast('当前没有有效结果'); copyText(buildPublishText(), '发布文案已复制，可直接粘贴到群里'); break;
+    case 'publish': requestPublish(); break;
+    case 'unpublish': requestUnpublish(); break;
+    case 'closeModal': closeModal(); break;
+    case 'confirmOk': confirmOk(); break;
+    case 'exportJson': exportJson(); break;
+    case 'importJson': importJson(); break;
+    case 'downloadImportTpl':
+      if (d.kind === 'topics') download('题目导入模板.csv', toCsv([['题目名称', '指导教师', '名额', '方向', '简介']]), 'text/csv;charset=utf-8');
+      else download('学生导入模板.csv', toCsv([['学号', '姓名', '班级', '绩点']]), 'text/csv;charset=utf-8');
+      toast('空白模板已下载，可用 Excel 填写后再粘贴/导入');
+      break;
+    case 'clearAll':
+      openConfirm({
+        title: '清空全部数据？', html: '将清空全部学生、题目、志愿和匹配结果，且不可恢复。建议先「导出备份」。', okText: '确认清空', danger: true,
+        onOk: function () {
+          S = emptyState(); ui.curStudent = null; ui.studentTab = 'topics'; ui.adminTab = 'overview'; cmpCache = { key: null, val: null };
+          commit(); go('admin', { adminTab: 'overview' }); toast('已清空全部数据');
+        }
+      });
+      break;
+    default: break;
+  }
+}
+
+function handleChange(el) {
+  const ch = el.dataset.change;
+  if (ch === 'toggleRequireFull') { S.config.requireFull = !!el.checked; commit(); render(); toast(el.checked ? '已开启：学生必须填满全部志愿' : '已关闭：允许少填志愿'); }
+  else if (ch === 'toggleShowHot') { S.config.showHot = !!el.checked; commit(); render(); toast(el.checked ? '学生端将显示实时热度' : '学生端已隐藏实时热度'); }
+  else if (ch === 'setPriority') { S.config.priority = el.value; const u = commit(); render(); toast(u ? '优先规则已更新；数据变更导致已发布结果被撤回' : '优先规则已更新为：' + PRIORITY_LABEL[S.config.priority]); }
+  else if (ch === 'toggleLock') onToggleLock(el);
+  else if (ch === 'togglePublish') onTogglePublish(el);
+}
+
+function isImportHeader(p) {
+  const H = ['序号', '学号', '姓名', '学生姓名', '题目', '题目名称', '课题名称', '指导教师', '导师', '班级', '综合成绩', '绩点', '平均绩点', '学分绩点', 'GPA', '名额'];
+  if (H.indexOf(p[0]) >= 0) return true;
+  if (['姓名', '学生姓名', '题目名称', '课题名称', '指导教师', '导师'].indexOf(p[1]) >= 0) return true;
+  if (p[2] === '指导教师' || p[2] === '名额' || p[2] === '绩点' || p[2] === 'GPA') return true;
+  return false;
+}
+
+function handleFormSubmit(form) {
+  const kind = form.dataset.form;
+  const fd = new FormData(form);
+  const str = (k) => String(fd.get(k) == null ? '' : fd.get(k)).trim();
+  if (kind === 'topic') {
+    const tid = str('tid'); const name = str('name'); const mentor = str('mentor');
+    const quota = parseInt(fd.get('quota'), 10); const field = str('field'); const intro = str('intro');
+    if (!name) return toast('请填写题目名称');
+    if (!mentor) return toast('请填写指导教师');
+    if (!(quota >= 1 && quota <= 30)) return toast('名额需为 1–30 的整数');
+    let msg;
+    if (tid) { const t = topicById(tid); if (!t) return toast('题目不存在'); Object.assign(t, { name: name, mentor: mentor, quota: quota, field: field, intro: intro }); msg = '题目已更新'; }
+    else { S.topics.push({ id: genTopicId(), name: name, mentor: mentor, quota: quota, field: field, intro: intro }); msg = '题目已添加'; }
+    ui.modal = null; renderModal();
+    const u = commit(); render(); toast(u ? msg + '；数据变更导致已发布结果被撤回' : msg);
+  } else if (kind === 'student') {
+    const editId = str('editId'); const id = str('id'); const name = str('name'); const cls = str('cls');
+    const score = Number(fd.get('score'));
+    if (!id || !/^[A-Za-z0-9_-]{2,20}$/.test(id)) return toast('学号需为 2–20 位字母、数字或 - _');
+    if (!name) return toast('请填写姓名');
+    if (!isFinite(score) || score < 0 || score > 5) return toast('绩点需在 0–5.00 之间');
+    let msg;
+    if (editId) { const s = studentById(editId); if (!s) return toast('学生不存在'); Object.assign(s, { name: name, cls: cls, score: Math.round(score * 100) / 100 }); msg = '学生信息已更新'; }
+    else {
+      if (studentById(id)) return toast('学号已存在，请直接编辑该学生');
+      S.students.push({ id: id, name: name, cls: cls, score: Math.round(score * 100) / 100 }); msg = '学生已添加';
+    }
+    ui.modal = null; renderModal();
+    const u = commit(); render(); toast(u ? msg + '；数据变更导致已发布结果被撤回' : msg);
+  } else if (kind === 'import') {
+    const impKind = form.dataset.kind;
+    const lines = String(fd.get('text') || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+    if (!lines.length) return toast('请粘贴要导入的内容');
+    let ok = 0, skip = 0;
+    if (impKind === 'students') {
+      lines.forEach((line) => {
+        const p = line.split(/\t|,|，|;|；/).map((x) => x.trim());
+        if (isImportHeader(p)) return; // 表头行：静默跳过
+        const id = p[0], name = p[1], cls = p[2] || '', scRaw = p[3];
+        if (!id || !name) { skip++; return; }
+        const sc = (scRaw === undefined || scRaw === '') ? 0 : Number(scRaw);
+        if (!isFinite(sc) || sc < 0 || sc > 5) { skip++; return; }
+        const ex = studentById(id);
+        if (ex) Object.assign(ex, { name: name, cls: cls || ex.cls || '', score: Math.round(sc * 100) / 100 });
+        else S.students.push({ id: String(id), name: name, cls: cls, score: Math.round(sc * 100) / 100 });
+        ok++;
+      });
+    } else {
+      lines.forEach((line) => {
+        const p = line.split(/\t|,|，|\|/).map((x) => x.trim());
+        if (isImportHeader(p)) return; // 表头行：静默跳过
+        const name = p[0], mentor = p[1], qRaw = p[2], field = p[3] || '', intro = p[4] || '';
+        if (!name || !mentor) { skip++; return; }
+        const q = parseInt(qRaw, 10); const quota = (q >= 1 && q <= 30) ? q : 2;
+        S.topics.push({ id: genTopicId(), name: name, mentor: mentor, quota: quota, field: field, intro: intro });
+        ok++;
+      });
+    }
+    if (!ok) return toast('没有识别到有效数据，请检查格式');
+    ui.modal = null; renderModal();
+    const u = commit(); render(); toast(u ? '已导入 ' + ok + ' 条（数据变更导致已发布结果被撤回）' : '已导入 ' + ok + ' 条' + (skip ? '，跳过 ' + skip + ' 行' : ''));
+  }
+}
+
+document.addEventListener('click', function (e) {
+  const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  const act = el.dataset.act;
+  if (!act) return;
+  try { handleAction(act, el.dataset, el); } catch (err) { console.error(err); toast('操作失败：' + (err && err.message ? err.message : err)); }
+});
+document.addEventListener('change', function (e) {
+  const el = e.target && e.target.closest ? e.target.closest('[data-change]') : null;
+  if (el) { try { handleChange(el); } catch (err) { console.error(err); toast('操作失败：' + (err && err.message ? err.message : err)); } }
+});
+document.addEventListener('submit', function (e) {
+  const form = e.target;
+  if (!form || !form.dataset || !form.dataset.form) return;
+  e.preventDefault();
+  try { handleFormSubmit(form); } catch (err) { console.error(err); toast('提交失败：' + (err && err.message ? err.message : err)); }
+});
+document.addEventListener('input', function (e) {
+  const t = e.target; if (!t || !t.id) return;
+  if (t.id === 'stuSearch') { ui.search = t.value; refreshStudentTopics(); }
+  else if (t.id === 'stuLoginSearch') { ui.loginSearch = t.value; const el = document.getElementById('stuLoginList'); if (el) el.innerHTML = studentLoginListHtml(); }
+  else if (t.id === 'adminStuSearch') { ui.adminSearch = t.value; refreshAdminStudentList(); }
+});
+window.addEventListener('popstate', function () { parseHashToUi(); render(); });
+window.addEventListener('hashchange', function () { parseHashToUi(); render(); });
+window.addEventListener('storage', function (e) {
+  if (e.key !== STORE_KEY) return;
+  if (ONLINE) return;
+  const ns = loadLocal(); if (ns) { S = ns; cmpCache = { key: null, val: null }; render(); }
+});
+
+/* ---------------- ⑩ 启动 ---------------- */
+let S = loadLocal() || emptyState();
+// 清除旧版内置演示数据的本地缓存（v1 键），避免历史虚构数据被重新读回
+try { if (window.localStorage) LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
+saveLocal();
+parseHashToUi();
+render();
+startPolling();
+tryEnableOnline();
+</script>
+</body>
+</html>
