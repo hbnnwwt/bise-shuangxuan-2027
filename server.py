@@ -183,17 +183,31 @@ def clean_state(raw):
     raw_subs = raw.get("submissions") if isinstance(raw.get("submissions"), dict) else {}
     for k, v in raw_subs.items():
         sid = str(k)
-        if sid not in seen_s or sid in assignments or not isinstance(v, dict) or not isinstance(v.get("list"), list):
+        if sid not in seen_s or sid in assignments or not isinstance(v, dict):
             continue
         lst = []
-        for x in v["list"]:
+        raw_list = v.get("list") if isinstance(v.get("list"), list) else []
+        for x in raw_list:
             x = str(x)
             if x in seen_t and x not in lst:
                 lst.append(x)
-        if not lst:
+        # 学生自拟题目：{title, intro, approved?}；title 与 intro 都非空才有效；approved 只能由导师端保存
+        self_obj = None
+        raw_self = v.get("self")
+        if isinstance(raw_self, dict):
+            stitle = str(raw_self.get("title") or "").strip()[:80]
+            sintro = str(raw_self.get("intro") or "").strip()[:600]
+            if stitle and sintro:
+                self_obj = {"title": stitle, "intro": sintro}
+                if raw_self.get("approved") is True:
+                    self_obj["approved"] = True
+        if not lst and not self_obj:
             continue
         sa = str(v.get("submittedAt") or now_iso())
-        subs[sid] = {"list": lst, "submittedAt": sa, "updatedAt": str(v.get("updatedAt") or sa)}
+        entry = {"list": lst, "submittedAt": sa, "updatedAt": str(v.get("updatedAt") or sa)}
+        if self_obj:
+            entry["self"] = self_obj
+        subs[sid] = entry
 
     cfg_in = raw.get("config") if isinstance(raw.get("config"), dict) else {}
     cfg = {
@@ -841,7 +855,12 @@ def handle_submit(body, sid):
         return 401, {"ok": False, "error": "学生账号不存在，请联系导师"}
     if sid in (st.get("assignments") or {}):
         return 409, {"ok": False, "error": "你已被导师指定题目，无需填报志愿"}
+    prev_raw = st["submissions"].get(sid)
+    if isinstance(prev_raw, dict) and isinstance(prev_raw.get("self"), dict) and prev_raw["self"].get("approved"):
+        return 409, {"ok": False, "error": "你的自拟题目已通过导师审核，不能再修改填报"}
     raw_list = body.get("list")
+    if raw_list is None:
+        raw_list = []
     if not isinstance(raw_list, list):
         return 400, {"ok": False, "error": "志愿格式不正确"}
     tids = [t["id"] for t in st["topics"]]
@@ -851,16 +870,38 @@ def handle_submit(body, sid):
         if x in tids and x not in lst:
             lst.append(x)
     maxc = int(cfg.get("maxChoices") or 3)
-    if not lst:
-        return 400, {"ok": False, "error": "请至少选择 1 个志愿"}
     if len(lst) > maxc:
         return 400, {"ok": False, "error": "最多填报 %d 个志愿" % maxc}
-    if cfg.get("requireFull") and len(lst) < maxc:
+    # 自拟题目：可选；填写后 title 与 intro 均必填
+    self_obj = None
+    raw_self = body.get("self")
+    if raw_self is not None:
+        if not isinstance(raw_self, dict):
+            return 400, {"ok": False, "error": "自拟题目格式不正确"}
+        stitle = str(raw_self.get("title") or "").strip()
+        sintro = str(raw_self.get("intro") or "").strip()
+        if stitle or sintro:
+            if not stitle:
+                return 400, {"ok": False, "error": "请填写自拟题目名称"}
+            if not sintro:
+                return 400, {"ok": False, "error": "请填写自拟题目介绍"}
+            if len(stitle) > 80:
+                return 400, {"ok": False, "error": "自拟题目名称最多 80 字"}
+            if len(sintro) > 600:
+                return 400, {"ok": False, "error": "自拟题目介绍最多 600 字"}
+            self_obj = {"title": stitle, "intro": sintro}
+    if not lst and not self_obj:
+        return 400, {"ok": False, "error": "请至少选择 1 个志愿，或填写自拟题目"}
+    # 已申请自拟题目时，普通志愿可少填（作为备选），不强求填满；仅填普通志愿时沿用原有规则
+    if not self_obj and cfg.get("requireFull") and len(lst) < maxc:
         return 400, {"ok": False, "error": "必须填满 %d 个志愿" % maxc}
     new_state = json.loads(json.dumps(st))  # 副本上修改，保存失败可回滚
     prev_sub = new_state["submissions"].get(sid)
     ts = now_iso()
-    new_state["submissions"][sid] = {"list": lst, "submittedAt": (prev_sub or {}).get("submittedAt") or ts, "updatedAt": ts}
+    entry = {"list": lst, "submittedAt": (prev_sub or {}).get("submittedAt") or ts, "updatedAt": ts}
+    if self_obj:
+        entry["self"] = self_obj
+    new_state["submissions"][sid] = entry
     prev = DB
     DB = {"rev": prev["rev"] + 1, "state": new_state, "auth": prev["auth"]}
     try:
