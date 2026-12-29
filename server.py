@@ -99,7 +99,7 @@ def empty_state():
     return {
         "version": 1,
         "config": {"maxChoices": 3, "requireFull": False, "showHot": True, "priority": "score", "locked": False, "published": False},
-        "topics": [], "students": [], "submissions": {}, "matching": None, "publishedAt": None,
+        "topics": [], "students": [], "submissions": {}, "assignments": {}, "matching": None, "publishedAt": None,
     }
 
 
@@ -162,11 +162,28 @@ def clean_state(raw):
             score = 0.0
         students.append({"id": sid, "name": name, "cls": str(s.get("cls") or "").strip(), "score": round(_clamp(score, 0.0, 5.0), 2)})  # score = 绩点（0–5.00）
 
+    # 导师直接指定题目：assignments = { 学号: {title, mentor} }，只保留名单内的学生
+    assignments = {}
+    raw_as = raw.get("assignments") if isinstance(raw.get("assignments"), dict) else {}
+    for k, v in raw_as.items():
+        sid = str(k)
+        if sid not in seen_s:
+            continue
+        if isinstance(v, dict):
+            title, mentor = str(v.get("title") or "").strip(), str(v.get("mentor") or "").strip()
+        elif isinstance(v, str):
+            title, mentor = v.strip(), ""
+        else:
+            continue
+        if not title:
+            continue
+        assignments[sid] = {"title": title[:120], "mentor": mentor[:40]}
+
     subs = {}
     raw_subs = raw.get("submissions") if isinstance(raw.get("submissions"), dict) else {}
     for k, v in raw_subs.items():
         sid = str(k)
-        if sid not in seen_s or not isinstance(v, dict) or not isinstance(v.get("list"), list):
+        if sid not in seen_s or sid in assignments or not isinstance(v, dict) or not isinstance(v.get("list"), list):
             continue
         lst = []
         for x in v["list"]:
@@ -204,6 +221,7 @@ def clean_state(raw):
         } if fp else None
     out = {
         "version": 1, "config": cfg, "topics": topics, "students": students, "submissions": subs,
+        "assignments": assignments,
         "matching": matching,
         "publishedAt": raw.get("publishedAt") if isinstance(raw.get("publishedAt"), (int, float)) else None,
     }
@@ -545,8 +563,9 @@ def student_state(st, sid):
     if me is None:
         return None
     cfg = dict(st["config"])
+    asg = st.get("assignments") or {}
     out = {"version": 1, "config": cfg, "topics": st["topics"], "students": [me],
-           "submissions": {}, "matching": None, "publishedAt": None}
+           "submissions": {}, "assignments": ({sid: asg[sid]} if sid in asg else {}), "matching": None, "publishedAt": None}
     sub = st["submissions"].get(sid)
     if sub:
         out["submissions"][sid] = sub
@@ -556,6 +575,8 @@ def student_state(st, sid):
         maxc = int(st["config"].get("maxChoices") or 3)
         tids = {t["id"] for t in st["topics"]}
         for s in st["students"]:
+            if s["id"] in asg:
+                continue
             sb = st["submissions"].get(s["id"])
             if not sb:
                 continue
@@ -818,6 +839,8 @@ def handle_submit(body, sid):
         return 409, {"ok": False, "error": "填报已截止，不能再修改志愿"}
     if sid not in [s["id"] for s in st["students"]]:
         return 401, {"ok": False, "error": "学生账号不存在，请联系导师"}
+    if sid in (st.get("assignments") or {}):
+        return 409, {"ok": False, "error": "你已被导师指定题目，无需填报志愿"}
     raw_list = body.get("list")
     if not isinstance(raw_list, list):
         return 400, {"ok": False, "error": "志愿格式不正确"}
