@@ -3,14 +3,21 @@
 """
 毕设双选系统 · 轻量服务器（零依赖，仅 Python 标准库）
 
+账号体系（导师 / 学生均使用账号 + 密码登录）：
+  - 导师账号：登录后进入「导师端」，可管理题目、学生、志愿汇总、匹配与发布，并可新增其他导师账号。
+      首次使用（系统里还没有任何导师账号时）打开网页会进入「创建导师账号」页面；
+      也可以在启动前设置环境变量 BISE_ADMIN_USER / BISE_ADMIN_PASSWORD 自动创建第一个导师账号。
+  - 学生账号：每位学生自动开通，账号 = 学号，初始密码 = 学号后 6 位（学号不足 6 位时为完整学号）。
+      学生登录后可自行修改密码；忘记密码由导师在「学生」页重置为初始密码。
+  - 所有接口按角色鉴权：学生只能看到题目、自己的志愿和本人已发布的结果，拿不到其他学生的信息；
+    导师端接口与全部志愿数据只有导师账号可访问。密码使用 PBKDF2-HMAC-SHA256 加盐哈希保存。
+
 三种用法：
 1. 局域网使用（默认）：
     python server.py                 # 默认端口 8787
     python server.py --open          # 启动后自动打开本机浏览器（Windows 可双击「启动服务器.bat」）
     set PORT=9000 && python server.py   (Windows cmd)
     $env:PORT=9000; python server.py    (Windows PowerShell)
-   启动后，同一 Wi-Fi / 局域网内的手机、平板、电脑用浏览器访问终端打印的
-    http://<本机局域网 IP>:8787/  即可使用同一份数据。
 
 2. 免费云平台部署（Render / 任意支持 Python 的 PaaS / Docker）：
     平台会注入 PORT 环境变量，启动命令直接写 `python server.py` 即可（详见《云端部署指南.md》）。
@@ -18,21 +25,35 @@
       UPSTASH_REDIS_REST_URL    Upstash 控制台里 Redis 数据库的 REST URL
       UPSTASH_REDIS_REST_TOKEN  对应的 REST TOKEN
       UPSTASH_REDIS_KEY         可选，存储键名，默认 bise-shuangxuan:db
-    配置后每次保存都会同时写入云端，服务器重启时自动从云端恢复。
 
 3. 临时公网访问（本机运行 + Cloudflare 免费隧道）：见《云端部署指南.md》。
 
 说明：
   - 系统不预置任何学生、题目或志愿。首次启动（没有 data.json / 云端数据时）以空数据启动，
     由导师端「批量导入学生 / 批量导入题目」录入真实数据；之后数据保存在本目录 data.json（及 Upstash）。
-  - 只开放以下入口：GET /（index.html）、GET /api/state、POST /api/admin、POST /api/submit，
+  - 只开放以下入口：
+      GET  /                         页面
+      GET  /api/auth/status          是否已初始化（是否已有导师账号）
+      POST /api/auth/setup           创建第一个导师账号（仅当还没有导师账号时可用）
+      POST /api/auth/login           账号密码登录
+      POST /api/auth/logout          退出登录（客户端丢弃令牌）
+      POST /api/auth/change-password 修改自己的密码
+      GET  /api/state                按角色返回数据（导师=全部；学生=题目+本人志愿/本人结果）
+      POST /api/admin                导师保存（需要导师令牌）
+      POST /api/submit               学生提交志愿（需要学生令牌，只能改自己的）
+      GET  /api/accounts             导师查看账号列表（需要导师令牌）
+      POST /api/accounts             导师管理账号：新增/重置/删除导师，重置学生密码
     不会暴露目录里的其它文件（data.json、server.py 等）。
-  - 「导师端」没有密码，请只在可信的范围内使用，不要把地址公开传播。
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
 import os
+import re
+import secrets
 import socket
 import sys
 import threading
@@ -48,6 +69,15 @@ DATA_FILE = os.path.join(BASE_DIR, "data.json")
 PORT = int(os.environ.get("PORT", "8787") or "8787")
 MAX_BODY = 8 * 1024 * 1024
 
+# —— 账号 / 会话参数 ——
+PBKDF2_ITER = 120000
+TOKEN_TTL = 30 * 24 * 3600  # 登录令牌有效期：30 天
+MIN_PW_LEN = 6
+MAX_PW_LEN = 72
+ADMIN_USER_RE = re.compile(r"^[a-z][a-z0-9_]{2,19}$")  # 导师账号：字母开头，3–20 位小写字母/数字/下划线
+LOGIN_MAX_FAILS = 8
+LOGIN_LOCK_SECONDS = 300
+
 # —— 可选：Upstash Redis 免费云端存储（Render 等免费平台的本地磁盘重启/休眠即清空，需外置存储）——
 UPSTASH_URL = (os.environ.get("UPSTASH_REDIS_REST_URL") or os.environ.get("KV_REST_API_URL") or "").strip().rstrip("/")
 UPSTASH_TOKEN = (os.environ.get("UPSTASH_REDIS_REST_TOKEN") or os.environ.get("KV_REST_API_TOKEN") or "").strip()
@@ -55,7 +85,10 @@ UPSTASH_KEY = (os.environ.get("UPSTASH_REDIS_KEY") or "bise-shuangxuan:db").stri
 USE_UPSTASH = bool(UPSTASH_URL and UPSTASH_TOKEN)
 
 LOCK = threading.RLock()
-DB = {"rev": 0, "state": None}  # 内存中的权威数据；每次写入都同步落盘（及云端）
+# 内存中的权威数据；每次写入都同步落盘（及云端）。
+# DB = {"rev": int, "state": {...}, "auth": {"secret": str, "admins": {...}, "students": {...}}}
+DB = {"rev": 0, "state": None, "auth": None}
+LOGIN_FAILS = {}  # 登录失败限流：key -> {"n": 失败次数, "t": 首次时间, "lock": 解锁时间戳}
 
 
 def log(*a):
@@ -81,6 +114,13 @@ def _clamp(v, lo, hi):
     return lo if v < lo else (hi if v > hi else v)
 
 
+def now_iso():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+# =====================================================================
+#  数据清洗（state）
+# =====================================================================
 def clean_state(raw):
     """白名单式归一化：只接受系统需要的字段，防止坏数据写坏 data.json。"""
     if not isinstance(raw, dict):
@@ -135,7 +175,7 @@ def clean_state(raw):
                 lst.append(x)
         if not lst:
             continue
-        sa = str(v.get("submittedAt") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        sa = str(v.get("submittedAt") or now_iso())
         subs[sid] = {"list": lst, "submittedAt": sa, "updatedAt": str(v.get("updatedAt") or sa)}
 
     cfg_in = raw.get("config") if isinstance(raw.get("config"), dict) else {}
@@ -173,6 +213,171 @@ def clean_state(raw):
     return out
 
 
+# =====================================================================
+#  账号与令牌
+# =====================================================================
+def new_auth():
+    return {"secret": secrets.token_hex(32), "admins": {}, "students": {}}
+
+
+def _clean_pwd(r):
+    if not isinstance(r, dict) or r.get("algo") != "pbkdf2_sha256":
+        return None
+    it = _as_int(r.get("iter"), 0)
+    salt, h = str(r.get("salt") or ""), str(r.get("hash") or "")
+    if it < 10000 or it > 2000000 or len(salt) != 32 or len(h) != 64:
+        return None
+    try:
+        bytes.fromhex(salt)
+        bytes.fromhex(h)
+    except ValueError:
+        return None
+    return {"algo": "pbkdf2_sha256", "iter": it, "salt": salt, "hash": h}
+
+
+def clean_auth(raw):
+    """校验并归一化账号数据；不是合法结构时返回 None。"""
+    if not isinstance(raw, dict):
+        return None
+    secret = raw.get("secret")
+    if not isinstance(secret, str) or len(secret) < 32:
+        return None
+    admins = {}
+    ra = raw.get("admins") if isinstance(raw.get("admins"), dict) else {}
+    for k, v in ra.items():
+        if not isinstance(v, dict):
+            continue
+        pwd = _clean_pwd(v.get("pwd"))
+        u = str(k).strip().lower()
+        if not u or pwd is None:
+            continue
+        admins[u] = {"name": str(v.get("name") or u).strip()[:20] or u, "pwd": pwd, "createdAt": str(v.get("createdAt") or "")}
+    students = {}
+    rs = raw.get("students") if isinstance(raw.get("students"), dict) else {}
+    for k, v in rs.items():
+        if not isinstance(v, dict):
+            continue
+        pwd = _clean_pwd(v.get("pwd")) if v.get("pwd") else None
+        students[str(k)] = {"pwd": pwd, "ver": max(0, _as_int(v.get("ver"), 0)), "updatedAt": str(v.get("updatedAt") or "")}
+    return {"secret": secret, "admins": admins, "students": students}
+
+
+def pw_record(password):
+    salt = os.urandom(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PBKDF2_ITER)
+    return {"algo": "pbkdf2_sha256", "iter": PBKDF2_ITER, "salt": salt.hex(), "hash": dk.hex()}
+
+
+def pw_check(password, rec):
+    if not isinstance(rec, dict):
+        return False
+    try:
+        salt = bytes.fromhex(str(rec.get("salt") or ""))
+        want = bytes.fromhex(str(rec.get("hash") or ""))
+        it = int(rec.get("iter") or PBKDF2_ITER)
+    except (ValueError, TypeError):
+        return False
+    if len(want) != 32:
+        return False
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, it)
+    return hmac.compare_digest(dk, want)
+
+
+def _pwd_fp(rec):
+    return hashlib.sha256((rec["salt"] + ":" + rec["hash"]).encode()).hexdigest()[:16]
+
+
+def initial_student_password(sid):
+    """学生初始密码：学号后 6 位（学号不足 6 位时为完整学号）。"""
+    s = str(sid)
+    return s[-6:] if len(s) > 6 else s
+
+
+def pv_admin(auth, username):
+    a = auth["admins"].get(username)
+    return ("a:" + _pwd_fp(a["pwd"])) if a else None
+
+
+def pv_student(auth, sid):
+    rec = auth["students"].get(sid)
+    if not rec:
+        return "s:0:default"
+    p = _pwd_fp(rec["pwd"]) if rec.get("pwd") else "default"
+    return "s:%d:%s" % (int(rec.get("ver") or 0), p)
+
+
+def _sign(secret, s):
+    return base64.urlsafe_b64encode(hmac.new(secret.encode("utf-8"), s.encode("utf-8"), hashlib.sha256).digest()).decode().rstrip("=")
+
+
+def make_token(auth, role, sub, pv):
+    data = {"r": role, "s": sub, "v": pv, "e": int(time.time()) + TOKEN_TTL}
+    body = base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode("utf-8")).decode().rstrip("=")
+    return body + "." + _sign(auth["secret"], body)
+
+
+def parse_token(auth, token):
+    """校验登录令牌（签名、有效期、密码版本）；有效返回 (role, sub)，否则 None。"""
+    if not isinstance(auth, dict) or not token or "." not in token:
+        return None
+    body, sig = token.rsplit(".", 1)
+    if not hmac.compare_digest(sig, _sign(auth["secret"], body)):
+        return None
+    try:
+        d = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)).decode("utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(d, dict) or _as_int(d.get("e"), 0) < time.time():
+        return None
+    role, sub = d.get("r"), str(d.get("s") or "")
+    if role == "admin":
+        if sub not in auth["admins"] or pv_admin(auth, sub) != d.get("v"):
+            return None
+        return ("admin", sub)
+    if role == "student":
+        if pv_student(auth, sub) != d.get("v"):
+            return None
+        return ("student", sub)
+    return None
+
+
+def normalize_admin_username(v):
+    return str(v or "").strip().lower()
+
+
+def check_admin_username(u):
+    if not ADMIN_USER_RE.match(u or ""):
+        return "导师账号需为 3–20 位字母、数字或下划线，且以字母开头"
+    return None
+
+
+def check_password(p):
+    if not isinstance(p, str) or len(p) < MIN_PW_LEN:
+        return "密码至少 %d 位" % MIN_PW_LEN
+    if len(p) > MAX_PW_LEN:
+        return "密码最长 %d 位" % MAX_PW_LEN
+    return None
+
+
+# =====================================================================
+#  数据库结构 / 持久化
+# =====================================================================
+def normalize_db(raw):
+    """把磁盘/云端读到的 JSON 归一化为 {rev, state, auth}；返回 (db, had_auth)。"""
+    if not isinstance(raw, dict):
+        return None, False
+    st = clean_state(raw.get("state"))
+    if not isinstance(raw.get("rev"), int) or st is None:
+        return None, False
+    auth = clean_auth(raw.get("auth"))
+    had_auth = auth is not None
+    if auth is None:
+        auth = new_auth()  # 旧版数据库没有账号体系：自动升级，生成会话密钥（尚无导师账号）
+    sids = {s["id"] for s in st["students"]}
+    auth["students"] = {k: v for k, v in auth["students"].items() if k in sids}
+    return {"rev": raw["rev"], "state": st, "auth": auth}, had_auth
+
+
 def _write_local():
     tmp = DATA_FILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -204,12 +409,10 @@ def remote_load():
         return None
     if isinstance(val, str):
         val = json.loads(val)
-    if not isinstance(val, dict):
-        raise ValueError("云端数据格式不正确")
-    st = clean_state(val.get("state"))
-    if not isinstance(val.get("rev"), int) or st is None:
+    db, had_auth = normalize_db(val)
+    if db is None:
         raise ValueError("云端数据结构不符合预期")
-    return {"rev": val["rev"], "state": st}
+    return db, had_auth
 
 
 def remote_save(db):
@@ -231,18 +434,27 @@ def save_db():
         remote_save(DB)
 
 
+def _auth_brief():
+    a = DB["auth"] or {}
+    return "%d 个导师账号" % len(a.get("admins") or {})
+
+
 def load_db():
     global DB
     if os.path.exists(DATA_FILE):
         try:
             with open(DATA_FILE, "r", encoding="utf-8") as f:
                 saved = json.load(f)
-            st = clean_state(saved.get("state")) if isinstance(saved, dict) else None
-            if isinstance(saved.get("rev"), int) and st is not None:
-                DB = {"rev": saved["rev"], "state": st}
-                log("已加载 data.json（版本 %d：%d 学生 / %d 题目 / %d 份志愿）" % (DB["rev"], len(st["students"]), len(st["topics"]), len(st["submissions"])))
-                return
-            raise ValueError("data.json 结构不符合预期")
+            db, had_auth = normalize_db(saved)
+            if db is None:
+                raise ValueError("data.json 结构不符合预期")
+            DB = db
+            st = DB["state"]
+            log("已加载 data.json（版本 %d：%d 学生 / %d 题目 / %d 份志愿 / %s）" % (DB["rev"], len(st["students"]), len(st["topics"]), len(st["submissions"]), _auth_brief()))
+            if not had_auth:
+                save_db()
+                log("旧版 data.json 已升级为账号登录版（尚未创建导师账号）")
+            return
         except Exception as e:  # noqa: BLE001
             bad = DATA_FILE + ".broken-%s" % time.strftime("%Y%m%d%H%M%S")
             try:
@@ -259,22 +471,311 @@ def load_db():
             log("为避免用空数据覆盖云端已有数据，服务器不启动。请检查 UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN 及网络后重启。")
             raise SystemExit(1)
         if remote is not None:
-            DB = remote
+            DB, had_auth = remote
             st = DB["state"]
             try:
                 _write_local()
             except OSError:
                 pass
-            log("已从 Upstash 云端存储恢复（版本 %d：%d 学生 / %d 题目 / %d 份志愿）" % (DB["rev"], len(st["students"]), len(st["topics"]), len(st["submissions"])))
+            log("已从 Upstash 云端存储恢复（版本 %d：%d 学生 / %d 题目 / %d 份志愿 / %s）" % (DB["rev"], len(st["students"]), len(st["topics"]), len(st["submissions"]), _auth_brief()))
+            if not had_auth:
+                try:
+                    save_db()  # 把新生成的会话密钥写回云端
+                    log("云端旧版数据已升级为账号登录版（尚未创建导师账号）")
+                except Exception as e:  # noqa: BLE001
+                    log("升级写入云端失败（%s），将在下次保存时写入" % e)
             return
     # 不预置任何虚构数据：没有 data.json（及云端数据）时以空数据启动，由导师端导入真实名单与题目
-    DB = {"rev": 0, "state": empty_state()}
-    save_db()
-    log("未找到%s：已以空数据启动（0 学生 / 0 题目），请到导师端「批量导入学生」「批量导入题目」" % (" data.json / Upstash 云端数据" if USE_UPSTASH else " data.json"))
+    DB = {"rev": 0, "state": empty_state(), "auth": new_auth()}
+    try:
+        save_db()
+    except Exception as e:  # noqa: BLE001
+        log("初始数据写入失败：%s" % e)
+    log("未找到%s：已以空数据启动（0 学生 / 0 题目），请打开网页创建导师账号后导入学生与题目" % (" data.json / Upstash 云端数据" if USE_UPSTASH else " data.json"))
 
 
-def now_iso():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+def commit_auth(admins=None, students=None):
+    """替换账号数据并持久化；保存失败时回滚内存。"""
+    global DB
+    prev = DB
+    auth = {"secret": prev["auth"]["secret"], "admins": prev["auth"]["admins"], "students": prev["auth"]["students"]}
+    if admins is not None:
+        auth["admins"] = admins
+    if students is not None:
+        auth["students"] = students
+    DB = {"rev": prev["rev"], "state": prev["state"], "auth": auth}
+    try:
+        save_db()
+    except Exception:
+        DB = prev
+        raise
+
+
+def ensure_env_admin():
+    """启动时按环境变量创建第一个导师账号（已存在同名账号则不改动，不会覆盖用户后来修改的密码）。"""
+    u = normalize_admin_username(os.environ.get("BISE_ADMIN_USER"))
+    p = os.environ.get("BISE_ADMIN_PASSWORD") or ""
+    if not u or not p:
+        return
+    if check_admin_username(u) or check_password(p):
+        log("环境变量 BISE_ADMIN_USER / BISE_ADMIN_PASSWORD 不符合规则，已忽略（账号 3–20 位字母开头，密码至少 6 位）")
+        return
+    with LOCK:
+        if u in DB["auth"]["admins"]:
+            return
+        try:
+            admins = dict(DB["auth"]["admins"])
+            admins[u] = {"name": (os.environ.get("BISE_ADMIN_NAME") or u).strip()[:20] or u, "pwd": pw_record(p), "createdAt": now_iso()}
+            commit_auth(admins=admins)
+            log("已按环境变量创建导师账号：%s" % u)
+        except Exception as e:  # noqa: BLE001
+            log("按环境变量创建导师账号失败：%s" % e)
+
+
+# =====================================================================
+#  业务处理
+# =====================================================================
+def student_state(st, sid):
+    """学生视角的数据：只含题目、本人信息、本人志愿、热度（可选）与本人已发布的结果。"""
+    me = None
+    for s in st["students"]:
+        if s["id"] == sid:
+            me = s
+            break
+    if me is None:
+        return None
+    cfg = dict(st["config"])
+    out = {"version": 1, "config": cfg, "topics": st["topics"], "students": [me],
+           "submissions": {}, "matching": None, "publishedAt": None}
+    sub = st["submissions"].get(sid)
+    if sub:
+        out["submissions"][sid] = sub
+    # 实时热度：仅统计数量，不含任何其他学生信息；导师关闭「向学生展示实时热度」时不下发
+    if cfg.get("showHot"):
+        first, total = {}, {}
+        maxc = int(st["config"].get("maxChoices") or 3)
+        tids = {t["id"] for t in st["topics"]}
+        for s in st["students"]:
+            sb = st["submissions"].get(s["id"])
+            if not sb:
+                continue
+            lst = [t for t in sb["list"] if t in tids][:maxc]
+            for i, t in enumerate(lst):
+                total[t] = total.get(t, 0) + 1
+                if i == 0:
+                    first[t] = first.get(t, 0) + 1
+        out["hot"] = {"first": first, "total": total}
+    # 已发布结果：只返回本人被录取的题目（含是否调剂），其余学生一律不下发
+    m = st.get("matching")
+    if cfg.get("published") and isinstance(m, dict) and isinstance(m.get("assign"), dict):
+        adj = bool((m.get("adjusted") or {}).get(sid))
+        out["matching"] = {
+            "strategy": m.get("strategy") if m.get("strategy") in ("da", "rounds", "fcfs") else "da",
+            "at": _as_int(m.get("at"), 0),
+            "assign": {sid: m["assign"].get(sid)},
+            "adjusted": ({sid: True} if adj else {}),
+            "fresh": True,
+        }
+        out["publishedAt"] = st.get("publishedAt")
+    else:
+        out["config"]["published"] = False
+        out["publishedAt"] = None
+    return out
+
+
+def accounts_payload():
+    auth = DB["auth"]
+    admins = [{"username": u, "name": a.get("name") or u, "createdAt": a.get("createdAt") or ""} for u, a in sorted(auth["admins"].items())]
+    return {"ok": True, "admins": admins, "modified": sorted(k for k, v in auth["students"].items() if v.get("pwd"))}
+
+
+def _login_fail(key, now, msg):
+    rec = LOGIN_FAILS.get(key)
+    if not rec or now - rec.get("t", now) > 600:
+        rec = {"n": 0, "t": now, "lock": 0}
+    rec["n"] = int(rec.get("n") or 0) + 1
+    if rec["n"] >= LOGIN_MAX_FAILS:
+        rec["lock"] = now + LOGIN_LOCK_SECONDS
+        rec["n"] = 0
+        rec["t"] = now
+        LOGIN_FAILS[key] = rec
+        return 429, {"ok": False, "error": "密码错误次数过多，请 5 分钟后再试"}
+    LOGIN_FAILS[key] = rec
+    if len(LOGIN_FAILS) > 2000:
+        for k in [k for k, v in LOGIN_FAILS.items() if v.get("lock", 0) < now - 600][:1000]:
+            LOGIN_FAILS.pop(k, None)
+    return 401, {"ok": False, "error": msg}
+
+
+def handle_auth_status():
+    return 200, {"ok": True, "bootstrapped": bool(DB["auth"]["admins"]), "server": "bise-auth/1"}
+
+
+def handle_setup(body):
+    """创建第一个导师账号：仅当系统里还没有任何导师账号时允许。"""
+    if DB["auth"]["admins"]:
+        return 403, {"ok": False, "error": "系统已初始化，请直接登录"}
+    if not isinstance(body, dict):
+        return 400, {"ok": False, "error": "请求格式不正确"}
+    username = normalize_admin_username(body.get("username"))
+    name = str(body.get("name") or "").strip()[:20] or username
+    password = str(body.get("password") or "")
+    err = check_admin_username(username) or check_password(password)
+    if err:
+        return 400, {"ok": False, "error": err}
+    admins = {username: {"name": name, "pwd": pw_record(password), "createdAt": now_iso()}}
+    commit_auth(admins=admins)
+    log("已创建首个导师账号：%s" % username)
+    tok = make_token(DB["auth"], "admin", username, pv_admin(DB["auth"], username))
+    return 200, {"ok": True, "token": tok, "role": "admin", "user": {"username": username, "name": name}}
+
+
+def handle_login(body, ip):
+    if not isinstance(body, dict):
+        return 400, {"ok": False, "error": "请求格式不正确"}
+    raw_u = str(body.get("username") or "").strip()
+    pw = str(body.get("password") or "")
+    if not raw_u or not pw:
+        return 400, {"ok": False, "error": "请输入账号和密码"}
+    if len(raw_u) > 40 or len(pw) > 128:
+        return 400, {"ok": False, "error": "账号或密码错误"}
+    key = (ip or "?") + "|" + raw_u.lower()
+    now = time.time()
+    rec = LOGIN_FAILS.get(key)
+    if rec and rec.get("lock") and rec["lock"] > now:
+        return 429, {"ok": False, "error": "尝试次数过多，请 %d 秒后再试" % (int(rec["lock"] - now) + 1)}
+    auth = DB["auth"]
+    # 1) 导师账号
+    u_admin = raw_u.lower()
+    a = auth["admins"].get(u_admin)
+    if a is not None:
+        if pw_check(pw, a.get("pwd")):
+            LOGIN_FAILS.pop(key, None)
+            tok = make_token(auth, "admin", u_admin, pv_admin(auth, u_admin))
+            return 200, {"ok": True, "token": tok, "role": "admin", "user": {"username": u_admin, "name": a.get("name") or u_admin}}
+        return _login_fail(key, now, "账号或密码错误")
+    # 2) 学生账号（账号 = 学号）
+    me = None
+    for s in DB["state"]["students"]:
+        if s["id"] == raw_u:
+            me = s
+            break
+    if me is not None:
+        rec_s = auth["students"].get(raw_u)
+        if rec_s and rec_s.get("pwd"):
+            okpw = pw_check(pw, rec_s["pwd"])
+        else:
+            okpw = hmac.compare_digest(pw, initial_student_password(raw_u))
+        if okpw:
+            LOGIN_FAILS.pop(key, None)
+            tok = make_token(auth, "student", raw_u, pv_student(auth, raw_u))
+            return 200, {"ok": True, "token": tok, "role": "student", "user": {"id": me["id"], "name": me["name"], "cls": me.get("cls") or ""}}
+    return _login_fail(key, now, "账号或密码错误")
+
+
+def handle_change_password(role, sub, body):
+    if not isinstance(body, dict):
+        return 400, {"ok": False, "error": "请求格式不正确"}
+    old = str(body.get("old") or "")
+    new = str(body.get("new") or "")
+    if not old:
+        return 400, {"ok": False, "error": "请输入当前密码"}
+    err = check_password(new)
+    if err:
+        return 400, {"ok": False, "error": err}
+    if new == old:
+        return 400, {"ok": False, "error": "新密码不能与当前密码相同"}
+    auth = DB["auth"]
+    if role == "admin":
+        a = auth["admins"].get(sub)
+        if not a:
+            return 401, {"ok": False, "error": "账号不存在，请重新登录"}
+        if not pw_check(old, a.get("pwd")):
+            return 400, {"ok": False, "error": "当前密码不正确"}
+        admins = dict(auth["admins"])
+        na = dict(a)
+        na["pwd"] = pw_record(new)
+        admins[sub] = na
+        commit_auth(admins=admins)
+        tok = make_token(DB["auth"], "admin", sub, pv_admin(DB["auth"], sub))
+        return 200, {"ok": True, "token": tok}
+    # 学生
+    if sub not in {s["id"] for s in DB["state"]["students"]}:
+        return 401, {"ok": False, "error": "账号已失效，请重新登录"}
+    rec = auth["students"].get(sub) or {}
+    if rec.get("pwd"):
+        okold = pw_check(old, rec["pwd"])
+    else:
+        okold = hmac.compare_digest(old, initial_student_password(sub))
+    if not okold:
+        return 400, {"ok": False, "error": "当前密码不正确"}
+    students = dict(auth["students"])
+    students[sub] = {"pwd": pw_record(new), "ver": int(rec.get("ver") or 0) + 1, "updatedAt": now_iso()}
+    commit_auth(students=students)
+    tok = make_token(DB["auth"], "student", sub, pv_student(DB["auth"], sub))
+    return 200, {"ok": True, "token": tok}
+
+
+def handle_accounts_post(body, actor):
+    """导师管理账号：新增 / 重置 / 删除导师账号，重置学生密码。"""
+    if not isinstance(body, dict):
+        return 400, {"ok": False, "error": "请求格式不正确"}
+    act = str(body.get("action") or "")
+    admins = DB["auth"]["admins"]
+    if act == "addAdmin":
+        username = normalize_admin_username(body.get("username"))
+        name = str(body.get("name") or "").strip()[:20] or username
+        password = str(body.get("password") or "")
+        err = check_admin_username(username) or check_password(password)
+        if err:
+            return 400, {"ok": False, "error": err}
+        if username in admins:
+            return 409, {"ok": False, "error": "该导师账号已存在"}
+        na = dict(admins)
+        na[username] = {"name": name, "pwd": pw_record(password), "createdAt": now_iso()}
+        commit_auth(admins=na)
+        log("导师 %s 新增了导师账号：%s" % (actor, username))
+        return 200, {"ok": True}
+    if act == "resetAdmin":
+        username = normalize_admin_username(body.get("username"))
+        password = str(body.get("password") or "")
+        if username not in admins:
+            return 404, {"ok": False, "error": "导师账号不存在"}
+        err = check_password(password)
+        if err:
+            return 400, {"ok": False, "error": err}
+        na = dict(admins)
+        a = dict(na[username])
+        a["pwd"] = pw_record(password)
+        na[username] = a
+        commit_auth(admins=na)
+        log("导师 %s 重置了导师账号 %s 的密码" % (actor, username))
+        out = {"ok": True}
+        if username == actor:
+            out["token"] = make_token(DB["auth"], "admin", username, pv_admin(DB["auth"], username))
+        return 200, out
+    if act == "delAdmin":
+        username = normalize_admin_username(body.get("username"))
+        if username == actor:
+            return 400, {"ok": False, "error": "不能删除当前登录的账号"}
+        if username not in admins:
+            return 404, {"ok": False, "error": "导师账号不存在"}
+        if len(admins) <= 1:
+            return 400, {"ok": False, "error": "至少保留一个导师账号"}
+        na = {k: v for k, v in admins.items() if k != username}
+        commit_auth(admins=na)
+        log("导师 %s 删除了导师账号：%s" % (actor, username))
+        return 200, {"ok": True}
+    if act == "resetStudent":
+        sid = str(body.get("sid") or "")
+        if sid not in {s["id"] for s in DB["state"]["students"]}:
+            return 404, {"ok": False, "error": "学生不存在"}
+        students = dict(DB["auth"]["students"])
+        old = students.get(sid) or {}
+        students[sid] = {"pwd": None, "ver": int(old.get("ver") or 0) + 1, "updatedAt": now_iso()}
+        commit_auth(students=students)
+        return 200, {"ok": True}
+    return 400, {"ok": False, "error": "未知操作"}
 
 
 def handle_admin(body):
@@ -289,7 +790,12 @@ def handle_admin(body):
     if rev != DB["rev"]:
         return 409, {"ok": False, "error": "数据已被其他端修改", "rev": DB["rev"], "state": DB["state"]}
     prev = DB
-    DB = {"rev": prev["rev"] + 1, "state": st}
+    sids = {s["id"] for s in st["students"]}
+    auth = prev["auth"]
+    kept = {k: v for k, v in auth["students"].items() if k in sids}
+    if len(kept) != len(auth["students"]):
+        auth = {"secret": auth["secret"], "admins": auth["admins"], "students": kept}
+    DB = {"rev": prev["rev"] + 1, "state": st, "auth": auth}
     try:
         save_db()
     except Exception:
@@ -298,8 +804,8 @@ def handle_admin(body):
     return 200, {"ok": True, "rev": DB["rev"]}
 
 
-def handle_submit(body):
-    """学生提交 / 修改志愿：只改 submissions 中对应条目，服务端校验。"""
+def handle_submit(body, sid):
+    """学生提交 / 修改志愿：sid 来自登录令牌，只改 submissions 中本人条目，服务端校验。"""
     global DB
     if not isinstance(body, dict):
         return 400, {"ok": False, "error": "请求格式不正确"}
@@ -307,11 +813,11 @@ def handle_submit(body):
         return 400, {"ok": False, "error": "系统尚未初始化，请联系老师"}
     st = DB["state"]
     cfg = st["config"]
-    sid = str(body.get("sid") or "")
+    sid = str(sid or "")
     if cfg.get("locked"):
         return 409, {"ok": False, "error": "填报已截止，不能再修改志愿"}
     if sid not in [s["id"] for s in st["students"]]:
-        return 404, {"ok": False, "error": "学生不存在，请刷新页面后重试"}
+        return 401, {"ok": False, "error": "学生账号不存在，请联系导师"}
     raw_list = body.get("list")
     if not isinstance(raw_list, list):
         return 400, {"ok": False, "error": "志愿格式不正确"}
@@ -333,23 +839,23 @@ def handle_submit(body):
     ts = now_iso()
     new_state["submissions"][sid] = {"list": lst, "submittedAt": (prev_sub or {}).get("submittedAt") or ts, "updatedAt": ts}
     prev = DB
-    DB = {"rev": prev["rev"] + 1, "state": new_state}
+    DB = {"rev": prev["rev"] + 1, "state": new_state, "auth": prev["auth"]}
     try:
         save_db()
     except Exception:
         DB = prev
         raise
-    return 200, {"ok": True, "rev": DB["rev"], "state": DB["state"]}
+    return 200, {"ok": True, "rev": DB["rev"], "state": student_state(DB["state"], sid)}
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "BiSheShuangXuan/1.0"
+    server_version = "BiSheShuangXuan/2.0"
     protocol_version = "HTTP/1.1"
     timeout = 30
 
     def log_message(self, fmt, *args):
         msg = fmt % args
-        if "/api/state" in msg:
+        if "/api/state" in msg and " 200 " in msg:
             return  # 轮询日志太吵，忽略
         log("%s %s" % (self.address_string(), msg))
 
@@ -364,12 +870,30 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store, max-age=0")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        if status == 401:
+            self.send_header("WWW-Authenticate", 'Bearer realm="bise"')
         self.end_headers()
         if self.command != "HEAD":
             try:
                 self.wfile.write(body)
             except (BrokenPipeError, ConnectionResetError):
                 pass
+
+    def _bearer(self):
+        h = self.headers.get("Authorization") or ""
+        if h[:7].lower() == "bearer ":
+            return h[7:].strip()
+        return ""
+
+    def _auth(self):
+        tok = self._bearer()
+        if not tok:
+            return None
+        return parse_token(DB["auth"], tok)
+
+    def _client_ip(self):
+        xff = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+        return xff or (self.client_address[0] if self.client_address else "")
 
     def do_HEAD(self):
         self.do_GET()
@@ -383,35 +907,90 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 return self._send(500, "index.html 缺失：请确认它与 server.py 在同一目录", "text/plain; charset=utf-8")
             return self._send(200, data, "text/html; charset=utf-8")
+        if path == "/api/auth/status":
+            with LOCK:
+                status, payload = handle_auth_status()
+            return self._send(status, payload)
         if path == "/api/state":
             with LOCK:
-                return self._send(200, {"rev": DB["rev"], "state": DB["state"]})
+                auth = self._auth()
+                if not auth:
+                    return self._send(401, {"ok": False, "error": "请先登录"})
+                role, sub = auth
+                if role == "admin":
+                    a = DB["auth"]["admins"].get(sub) or {}
+                    return self._send(200, {"rev": DB["rev"], "state": DB["state"], "role": "admin", "user": {"username": sub, "name": a.get("name") or sub}})
+                st = student_state(DB["state"], sub)
+                if st is None:
+                    return self._send(401, {"ok": False, "error": "该学生账号已不在名单中，请联系导师"})
+                me = st["students"][0]
+                return self._send(200, {"rev": DB["rev"], "state": st, "role": "student", "user": {"id": me["id"], "name": me["name"], "cls": me.get("cls") or ""}})
+        if path == "/api/accounts":
+            with LOCK:
+                auth = self._auth()
+                if not auth:
+                    return self._send(401, {"ok": False, "error": "请先登录"})
+                if auth[0] != "admin":
+                    return self._send(403, {"ok": False, "error": "只有导师账号可以查看账号列表"})
+                return self._send(200, accounts_payload())
         return self._send(404, {"ok": False, "error": "not found"})
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/api/admin", "/api/submit"):
+        if path not in ("/api/auth/login", "/api/auth/setup", "/api/auth/logout", "/api/auth/change-password", "/api/admin", "/api/submit", "/api/accounts"):
             return self._send(404, {"ok": False, "error": "not found"})
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             length = 0
-        if length <= 0 or length > MAX_BODY:
-            return self._send(413 if length > MAX_BODY else 400, {"ok": False, "error": "请求体过大或为空"})
-        try:
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
-        except Exception:  # noqa: BLE001
-            return self._send(400, {"ok": False, "error": "JSON 解析失败"})
+        if length > MAX_BODY:
+            return self._send(413, {"ok": False, "error": "请求体过大"})
+        if length <= 0:
+            body = {}
+        else:
+            try:
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+            except Exception:  # noqa: BLE001
+                return self._send(400, {"ok": False, "error": "JSON 解析失败"})
         with LOCK:
             try:
-                if path == "/api/admin":
-                    status, payload = handle_admin(body)
-                else:
-                    status, payload = handle_submit(body)
+                status, payload = self._route_post(path, body)
             except Exception as e:  # noqa: BLE001
-                log("保存失败：%s" % e)
+                log("保存失败（%s）：%s" % (path, e))
                 status, payload = 500, {"ok": False, "error": "服务器保存失败，请稍后重试（数据未改动）"}
         return self._send(status, payload)
+
+    def _route_post(self, path, body):
+        if path == "/api/auth/login":
+            return handle_login(body, self._client_ip())
+        if path == "/api/auth/setup":
+            return handle_setup(body)
+        if path == "/api/auth/logout":
+            return 200, {"ok": True}
+        auth = self._auth()
+        if path == "/api/auth/change-password":
+            if not auth:
+                return 401, {"ok": False, "error": "请先登录"}
+            return handle_change_password(auth[0], auth[1], body)
+        if path == "/api/admin":
+            if not auth:
+                return 401, {"ok": False, "error": "请先登录"}
+            if auth[0] != "admin":
+                return 403, {"ok": False, "error": "只有导师账号可以执行此操作"}
+            return handle_admin(body)
+        if path == "/api/submit":
+            if not auth:
+                return 401, {"ok": False, "error": "请先登录"}
+            if auth[0] != "student":
+                return 403, {"ok": False, "error": "请使用学生账号登录后提交志愿"}
+            return handle_submit(body, auth[1])
+        if path == "/api/accounts":
+            if not auth:
+                return 401, {"ok": False, "error": "请先登录"}
+            if auth[0] != "admin":
+                return 403, {"ok": False, "error": "只有导师账号可以管理账号"}
+            return handle_accounts_post(body, auth[1])
+        return 404, {"ok": False, "error": "not found"}
 
 
 def lan_ips():
@@ -449,6 +1028,7 @@ def main():
     except Exception:  # noqa: BLE001
         pass
     load_db()
+    ensure_env_admin()
     try:
         httpd = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     except OSError as e:
@@ -456,18 +1036,20 @@ def main():
         log("可换一个端口再启动，例如  set PORT=9000 && python server.py")
         sys.exit(1)
     httpd.daemon_threads = True
+    n_admins = len(DB["auth"]["admins"])
     print("=" * 64)
-    print("  毕设双选 · 轻量服务器已启动")
+    print("  毕设双选 · 轻量服务器已启动（账号密码登录版）")
     if USE_UPSTASH:
         print("  数据存储   : Upstash Redis 云端持久化（+ 本地 data.json 镜像，重启自动从云端恢复）")
     else:
         print("  数据存储   : 本地文件 %s" % DATA_FILE)
+    print("  导师账号   : %s" % ("已创建 %d 个" % n_admins if n_admins else "尚未创建 —— 首次打开网页会进入「创建导师账号」页面"))
     print("  本机访问   : http://127.0.0.1:%d/" % PORT)
     for ip in lan_ips():
-        print("  局域网访问 : http://%s:%d/   ← 手机 / 其他电脑用这个" % (ip, PORT))
-    print("  使用提示   : 1) 首次使用：进入导师端「批量导入学生」「批量导入题目」录入真实名单与题目；")
-    print("               2) 局域网使用：让学生手机与这台电脑连接同一个 Wi-Fi / 局域网；")
-    print("               3) 首次访问若弹出 Windows 防火墙提示，请勾选「专用网络」并允许；")
+        print("  局域网访问 : http://%s:%d/   ← 学生手机 / 其他电脑用这个" % (ip, PORT))
+    print("  使用提示   : 1) 首次使用：打开网页创建导师账号，再导入学生名单与题目；")
+    print("               2) 学生账号 = 学号，初始密码 = 学号后 6 位（登录后可自行修改）；")
+    print("               3) 导师可在「账号」页新增其他导师账号，在「学生」页重置学生密码；")
     print("               4) 按 Ctrl+C 停止服务，数据已保存在 %s 不会丢失。" % ("云端存储" if USE_UPSTASH else "data.json"))
     print("=" * 64)
     if "--open" in sys.argv[1:]:
