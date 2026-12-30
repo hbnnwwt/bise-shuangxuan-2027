@@ -893,6 +893,22 @@ textarea.input{resize:vertical;min-height:84px}
 .fig-tip{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
 @media (min-width:720px){.fig-panel{height:auto;max-height:calc(100vh - 56px);margin:28px auto;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.fig-scroll img{border-radius:12px}}
 @media (max-width:719px){.fig-scroll img{width:960px;max-width:none;margin:0}.fig-note{padding-bottom:14px}}
+
+/* 导师上传技术路线图 */
+.fig-upload{border:1px dashed #cfd9cf;border-radius:12px;padding:9px;background:#fbfdf9}
+.fup-prev{display:flex;align-items:center;gap:10px;min-height:56px}
+.fup-prev img{width:138px;height:54px;object-fit:cover;border-radius:8px;border:1px solid #e0e7dc;background:#fff;flex:none}
+.fup-info{min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.45;color:var(--sub)}
+.fup-info b{font-size:12.5px;color:var(--ink)}
+.fup-info span{overflow-wrap:anywhere}
+.fup-info small{font-size:11px;color:var(--muted)}
+.fup-empty{display:flex;align-items:center;gap:10px;padding:6px 2px;color:var(--muted);font-size:12px}
+.fup-empty .ic{color:#a9b8ad;flex:none}
+.fup-empty span{display:flex;flex-direction:column;gap:2px}
+.fup-empty b{font-size:12.5px;color:var(--sub);font-weight:600}
+.fup-empty small{font-size:11px;color:var(--muted)}
+.fup-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fup-tip{font-size:11px;color:var(--muted);line-height:1.45}
 </style>
 </head>
 <body>
@@ -1000,6 +1016,12 @@ function normalizeState(o, keepMatching) {
     const quota = Math.max(1, Math.min(50, parseInt(t.quota, 10) || 1));
     seenT.add(id);
     const cleanTopic = { id: id, name: name, mentor: String(t.mentor || '').trim(), quota: quota, field: String(t.field || '').trim(), intro: String(t.intro || '').trim() };
+    const figIn = (t.fig && typeof t.fig === 'object') ? t.fig : null;
+    if (figIn) {
+      const fv = Math.max(0, parseInt(figIn.ver, 10) || 0);
+      const ft = String(figIn.take || '').trim().slice(0, 120);
+      if (fv > 0 || ft) cleanTopic.fig = { ver: fv, take: ft };
+    }
     topics.push(cleanTopic); topicMap[id] = cleanTopic; topicQuota[id] = quota;
   });
   const students = []; const seenS = new Set();
@@ -1502,6 +1524,7 @@ const ui = {
   prev: null, modal: null
 };
 let confirmCb = null;
+let figDraft = null;
 let toastTimer = null;
 
 function toast(msg) {
@@ -1534,7 +1557,7 @@ function renderModal() {
   else if (m.type === 'fig') {
     const fd = topicFigData(m.id);
     if (fd) {
-      const src = 'assets/topics/' + encodeURIComponent(fd.id) + '.webp';
+      const src = fd.src;
       inner = '<div class="fig-overlay" role="dialog" aria-modal="true" aria-label="技术路线图">' +
         '<div class="fig-backdrop" data-act="closeModal"></div>' +
         '<div class="fig-panel">' +
@@ -1552,7 +1575,7 @@ function openConfirm(opt) {
   renderModal();
 }
 function closeModal() {
-  ui.modal = null; confirmCb = null; renderModal(); render();
+  ui.modal = null; confirmCb = null; figDraft = null; renderModal(); render();
 }
 function confirmOk() {
   const cb = confirmCb;
@@ -1854,19 +1877,84 @@ const TOPIC_FIG_TAKES = {
   T11: '把交通状态从评测分组升级为模型构件，用分专家与门控融合完成消融。',
   T12: '把历史残差做成可插拔校正模块，同时讲清“何时校正反而变差”。'
 };
+function topicFigInfo(t) {
+  if (!t) return null;
+  const builtinTake = TOPIC_FIG_TAKES[t.id] || '';
+  const f = (t.fig && typeof t.fig === 'object') ? t.fig : null;
+  const ver = f ? Math.max(0, parseInt(f.ver, 10) || 0) : 0;
+  const take = (f && String(f.take || '').trim()) || builtinTake;
+  if (ver > 0) return { id: t.id, name: t.name || t.id, take: take || '技术路线流程图：展示从输入、核心处理到验证的完整技术路线与数据、算力条件。', ver: ver, custom: true, src: 'assets/topics/' + encodeURIComponent(t.id) + '.webp?v=' + ver };
+  if (builtinTake) return { id: t.id, name: t.name || t.id, take: take || builtinTake, ver: 0, custom: false, src: 'assets/topics/' + encodeURIComponent(t.id) + '.webp' };
+  return null;
+}
 function topicFigData(id) {
-  const take = TOPIC_FIG_TAKES[id]; if (!take) return null;
   const t = S.topics.find((x) => x.id === id) || {};
-  return { id: id, name: t.name || id, take: take };
+  return topicFigInfo(t);
 }
 function topicFigHtml(t, mode) {
-  const take = TOPIC_FIG_TAKES[t.id]; if (!take) return '';
-  const src = 'assets/topics/' + encodeURIComponent(t.id) + '.webp';
-  const alt = t.id + ' ' + t.name + ' 技术路线流程图：' + take;
+  const fi = topicFigInfo(t); if (!fi) return '';
+  const alt = t.id + ' ' + t.name + ' 技术路线流程图：' + fi.take;
   return '<button type="button" class="topic-fig' + (mode === 'admin' ? ' in-admin' : '') + '" data-act="viewTopicFig" data-id="' + esc(t.id) + '" aria-label="查看 ' + esc(t.id) + ' 技术路线图大图">' +
     '<span class="tf-head"><span class="tf-label">' + icon('nodes', 14) + ' 技术路线图</span><span class="tf-zoom">' + icon('search', 12) + ' 点击放大</span></span>' +
-    '<span class="tf-frame"><img src="' + src + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" width="1680" height="655"></span>' +
-    '<span class="tf-cap"><b>图说</b>' + esc(take) + '</span></button>';
+    '<span class="tf-frame"><img src="' + fi.src + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" width="1680" height="655"></span>' +
+    '<span class="tf-cap"><b>图说</b>' + esc(fi.take) + '</span></button>';
+}
+function topicFigUploadBoxHtml(t) {
+  let prev;
+  if (figDraft) {
+    prev = '<img src="' + figDraft.data + '" alt="新上传的技术路线图预览"><div class="fup-info"><b>已选择新图片</b><span>' + esc(figDraft.name) + ' · ' + Math.max(1, Math.round(figDraft.bytes / 1024)) + ' KB · ' + figDraft.w + '×' + figDraft.h + '</span><small>点击「' + (t ? '保存修改' : '添加题目') + '」后生效，可重新选择替换</small></div>';
+  } else {
+    const fi = t ? topicFigInfo(t) : null;
+    if (fi) prev = '<img src="' + fi.src + '" alt="当前技术路线图"><div class="fup-info"><b>当前已有技术路线图</b><span>' + (fi.ver ? '已上传图片' : '系统配图') + '</span><small>重新上传可替换</small></div>';
+    else prev = '<div class="fup-empty">' + icon('nodes', 22) + '<span><b>暂未上传技术路线图</b><small>不上传也可以先添加题目</small></span></div>';
+  }
+  const hasFig = !!(t && topicFigInfo(t));
+  return '<div class="fup-prev" id="figUploadPrev">' + prev + '</div>' +
+    '<div class="fup-actions"><input type="file" id="topicFigInput" accept="image/png,image/jpeg,image/webp" hidden>' +
+    '<button type="button" class="btn ghost small" data-act="pickTopicFig">' + icon('upload', 15) + ' ' + (figDraft ? '重新选择图片' : (hasFig ? '更换技术路线图' : '上传技术路线图')) + '</button>' +
+    '<span class="fup-tip">PNG / JPG / WebP，自动压缩，建议横版 2.6:1</span></div>';
+}
+function refreshTopicFigUpload() {
+  const box = document.getElementById('figUploadBox');
+  if (box && ui.modal && ui.modal.type === 'topic') box.innerHTML = topicFigUploadBoxHtml(ui.modal.topic);
+}
+async function uploadTopicFig(topicId, dataUrl, take) {
+  const res = await api('api/topic-fig', { body: { topicId: topicId, data: dataUrl, take: take } });
+  if (res.unauthorized) return null;
+  if (!res.ok || !res.json || !res.json.ok) { toast((res.json && res.json.error) || '技术路线图上传失败，请稍后重试'); return null; }
+  return res.json;
+}
+function handleTopicFigFile(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type || '')) return toast('请选择图片文件');
+  if (file.size > 12 * 1024 * 1024) return toast('原图不能超过 12MB，请裁剪后再上传');
+  const reader = new FileReader();
+  reader.onerror = function () { toast('图片读取失败，请重试'); };
+  reader.onload = function () {
+    const img = new Image();
+    img.onerror = function () { toast('图片读取失败，请换一张图片'); };
+    img.onload = function () {
+      try {
+        const w0 = img.naturalWidth || 0, h0 = img.naturalHeight || 0;
+        if (!w0 || !h0) return toast('图片尺寸异常，请换一张图片');
+        const scale = Math.min(1, 1680 / w0, 1200 / h0);
+        const cw = Math.max(1, Math.round(w0 * scale)), ch = Math.max(1, Math.round(h0 * scale));
+        const canvas = document.createElement('canvas'); canvas.width = cw; canvas.height = ch;
+        const ctx = canvas.getContext('2d'); if (!ctx) return toast('当前浏览器无法处理图片，请更换浏览器');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(img, 0, 0, cw, ch);
+        let q = 0.84, dataUrl = canvas.toDataURL('image/webp', q);
+        if (dataUrl.indexOf('data:image/webp') !== 0) { q = 0.82; dataUrl = canvas.toDataURL('image/jpeg', q); }
+        while (dataUrl.length * 0.75 > 300 * 1024 && q > 0.5) { q -= 0.07; dataUrl = canvas.toDataURL(dataUrl.indexOf('data:image/webp') === 0 ? 'image/webp' : 'image/jpeg', q); }
+        const bytes = Math.round(dataUrl.length * 0.75);
+        if (bytes > 480 * 1024) return toast('图片压缩后仍过大（超过约 480KB），请裁剪后再上传');
+        figDraft = { data: dataUrl, name: file.name || '技术路线图', bytes: bytes, w: cw, h: ch };
+        refreshTopicFigUpload();
+        toast('图片已压缩就绪（' + Math.max(1, Math.round(bytes / 1024)) + ' KB），保存后生效');
+      } catch (err) { toast('图片处理失败，请换一张图片重试'); }
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 }
 function studentTopicCardsHtml() {
   const picks = myPicks(); const X = S.config.maxChoices; const locked = isStudentLocked();
@@ -1874,7 +1962,7 @@ function studentTopicCardsHtml() {
   const hot = hotStats();
   const list = S.topics.filter((t) => {
     if (ui.fieldFilter !== 'all' && t.field !== ui.fieldFilter) return false;
-    if (q && (t.name + t.mentor + (t.field || '') + (t.intro || '') + (TOPIC_FIG_TAKES[t.id] || '')).toLowerCase().indexOf(q) < 0) return false;
+    if (q && (t.name + t.mentor + (t.field || '') + (t.intro || '') + (topicFigInfo(t) ? topicFigInfo(t).take : '')).toLowerCase().indexOf(q) < 0) return false;
     if (ui.stuOnlyOpen) {
       if (locked || picks.length >= X) return false;
       if (picks.indexOf(t.id) >= 0) return false;
@@ -2593,6 +2681,8 @@ function topicModalHtml(t) {
       '</div>' +
       '<label class="field"><span>方向 / 标签</span><input class="input" name="field" maxlength="16" value="' + (t ? esc(t.field || '') : '') + '" placeholder="例：计算机视觉"></label>' +
       '<label class="field"><span>题目简介</span><textarea class="input" name="intro" rows="3" maxlength="160" placeholder="一两句话说明题目内容与要求（选填）">' + (t ? esc(t.intro || '') : '') + '</textarea></label>' +
+      '<div class="field"><span>技术路线图 <small style="font-weight:400;color:var(--muted)">（选填）</small></span><div class="fig-upload" id="figUploadBox">' + topicFigUploadBoxHtml(t) + '</div></div>' +
+      '<label class="field"><span>图说 <small style="font-weight:400;color:var(--muted)">（图片介绍，选填）</small></span><input class="input" name="figTake" maxlength="120" value="' + esc(t && topicFigInfo(t) ? topicFigInfo(t).take : '') + '" placeholder="一句话说明技术路线图的核心思路"></label>' +
       '<div class="sheet-actions"><button type="button" class="btn ghost" data-act="closeModal">取消</button><button type="submit" class="btn primary">' + (t ? '保存修改' : '添加题目') + '</button></div>' +
     '</form></div></div>';
 }
@@ -3377,8 +3467,9 @@ function handleAction(act, d, el) {
     case 'xPlus': setMaxChoices(S.config.maxChoices + 1); break;
     case 'stuFilter': ui.studentFilter = d.f || 'all'; render(); break;
     case 'toggleMaskScore': S.config.maskScore = !S.config.maskScore; commit(); render(); toast(S.config.maskScore ? '绩点已打码隐藏（**.**）' : '已恢复显示真实绩点'); break;
-    case 'addTopic': ui.modal = { type: 'topic', topic: null }; renderModal(); break;
-    case 'editTopic': { const t = topicById(d.id); if (!t) return; ui.modal = { type: 'topic', topic: t }; renderModal(); break; }
+    case 'addTopic': figDraft = null; ui.modal = { type: 'topic', topic: null }; renderModal(); break;
+    case 'editTopic': { const t = topicById(d.id); if (!t) return; figDraft = null; ui.modal = { type: 'topic', topic: t }; renderModal(); break; }
+    case 'pickTopicFig': { const inp = document.getElementById('topicFigInput'); if (inp) inp.click(); break; }
     case 'delTopic': {
       const t = topicById(d.id); if (!t) return;
       const linked = assignmentsOfTopic(t.id);
@@ -3535,7 +3626,7 @@ function isImportHeader(p) {
   return false;
 }
 
-function handleFormSubmit(form) {
+async function handleFormSubmit(form) {
   const kind = form.dataset.form;
   const fd = new FormData(form);
   const str = (k) => String(fd.get(k) == null ? '' : fd.get(k)).trim();
@@ -3545,28 +3636,51 @@ function handleFormSubmit(form) {
   if (kind === 'admin') { addAdmin(form); return; }
   if (kind === 'resetAdmin') { resetAdminPwd(form); return; }
   if (kind === 'topic') {
+    if (form.dataset.busy === '1') return;
     const tid = str('tid'); const name = str('name'); const mentor = str('mentor');
     const quota = parseInt(fd.get('quota'), 10); const field = str('field'); const intro = str('intro');
+    const figTakeRaw = str('figTake');
     if (!name) return toast('请填写题目名称');
     if (!mentor) return toast('请填写指导教师');
     if (!(quota >= 1 && quota <= 30)) return toast('名额需为 1–30 的整数');
+    let existing = null;
     if (tid) {
-      const t = topicById(tid); if (!t) return toast('题目不存在');
+      existing = topicById(tid); if (!existing) return toast('题目不存在');
       const used = topicAssignedCount(tid);
       if (quota < used) return toast('该题已指定 ' + used + ' 名学生，名额不能小于 ' + used);
     }
+    const targetId = tid || genTopicId();
+    const beforeFi = existing ? topicFigInfo(existing) : null;
+    let figMeta = null;
+    if (figDraft) {
+      const finalTake = (figTakeRaw || (beforeFi ? beforeFi.take : '') || '技术路线流程图：展示从输入、核心处理到验证的完整技术路线与数据、算力条件。').slice(0, 120);
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const oldText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '上传图片中…'; }
+      form.dataset.busy = '1';
+      const up = await uploadTopicFig(targetId, figDraft.data, finalTake);
+      if (!up) { form.dataset.busy = '0'; if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldText; } return; }
+      figMeta = { ver: up.ver, take: up.take || finalTake };
+      figDraft = null;
+    }
     let msg;
     if (tid) {
-      const t = topicById(tid);
-      Object.assign(t, { name: name, mentor: mentor, quota: quota, field: field, intro: intro });
+      existing = topicById(tid);
+      Object.assign(existing, { name: name, mentor: mentor, quota: quota, field: field, intro: intro });
+      if (figMeta) existing.fig = figMeta;
+      else if (beforeFi) existing.fig = { ver: beforeFi.ver || 0, take: figTakeRaw || beforeFi.take };
       Object.keys(S.assignments || {}).forEach((sid) => {
         const a = S.assignments[sid];
         if (a && a.topicId === tid) { a.title = name.slice(0, 120); a.mentor = mentor.slice(0, 40); }
       });
       msg = '题目已更新';
     }
-    else { S.topics.push({ id: genTopicId(), name: name, mentor: mentor, quota: quota, field: field, intro: intro }); msg = '题目已添加'; }
-    ui.modal = null; renderModal();
+    else {
+      const nt = { id: targetId, name: name, mentor: mentor, quota: quota, field: field, intro: intro };
+      if (figMeta) nt.fig = figMeta;
+      S.topics.push(nt); msg = '题目已添加';
+    }
+    ui.modal = null; figDraft = null; renderModal();
     const u = commit(); render(); toast(u ? msg + '；数据变更导致已发布结果被撤回' : msg);
   } else if (kind === 'student') {
     const editId = str('editId'); const id = str('id'); const name = str('name'); const cls = str('cls');
@@ -3662,6 +3776,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ui.modal) closeModal(); });
 document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'stuOnlyOpen') { ui.stuOnlyOpen = !!e.target.checked; render(); return; }
+  if (e.target && e.target.id === 'topicFigInput') { handleTopicFigFile(e.target.files && e.target.files[0]); return; }
   if (e.target && (e.target.id === 'assignField' || e.target.id === 'assignOnlyOpen')) { refreshAssignTopicList(); return; }
   const el = e.target && e.target.closest ? e.target.closest('[data-change]') : null;
   if (el) { try { handleChange(el); } catch (err) { console.error(err); toast('操作失败：' + (err && err.message ? err.message : err)); } }

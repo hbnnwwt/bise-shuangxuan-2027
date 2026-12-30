@@ -53,6 +53,7 @@ import hmac
 import json
 import os
 import re
+import base64
 import secrets
 import socket
 import sys
@@ -61,13 +62,16 @@ import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import quote, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INDEX_FILE = os.path.join(BASE_DIR, "index.html")
 DATA_FILE = os.path.join(BASE_DIR, "data.json")
 PORT = int(os.environ.get("PORT", "8787") or "8787")
 MAX_BODY = 8 * 1024 * 1024
+FIG_MAX_BYTES = 500 * 1024  # 上传的技术路线图（解码后）上限 500KB
+FIG_UP_DIR = os.path.join(BASE_DIR, "assets", "topics", "uploads")
+FIG_CACHE = {}
 
 # —— 账号 / 会话参数 ——
 PBKDF2_ITER = 120000
@@ -137,14 +141,21 @@ def clean_state(raw):
         if tid in seen_t:
             continue
         seen_t.add(tid)
-        topics.append({
+        topic_out = {
             "id": tid,
             "name": str(t.get("name") or "").strip() or "未命名题目",
             "mentor": str(t.get("mentor") or "").strip(),
             "quota": _clamp(_as_int(t.get("quota"), 1), 1, 50),
             "field": str(t.get("field") or "").strip(),
             "intro": str(t.get("intro") or "").strip(),
-        })
+        }
+        fig_in = t.get("fig")
+        if isinstance(fig_in, dict):
+            fig_ver = max(0, _as_int(fig_in.get("ver"), 0))
+            fig_take = str(fig_in.get("take") or "").strip()[:120]
+            if fig_ver > 0 or fig_take:
+                topic_out["fig"] = {"ver": fig_ver, "take": fig_take}
+        topics.append(topic_out)
 
     students, seen_s = [], set()
     for s in students_in:
@@ -486,6 +497,130 @@ def remote_save(db):
     j = _upstash_call("/set/" + quote(UPSTASH_KEY, safe=""), method="POST", data=payload)
     if isinstance(j, dict) and j.get("error"):
         raise RuntimeError("upstash: %s" % j.get("error"))
+
+
+def _fig_key(tid):
+    return "%s:fig:%s" % (UPSTASH_KEY, tid)
+
+
+def remote_fig_get(tid):
+    if not USE_UPSTASH:
+        return None
+    j = _upstash_call("/get/" + quote(_fig_key(tid), safe=""))
+    if isinstance(j, dict) and j.get("error"):
+        raise RuntimeError("upstash: %s" % j.get("error"))
+    val = j.get("result") if isinstance(j, dict) else None
+    if not val or not isinstance(val, str):
+        return None
+    try:
+        return base64.b64decode(val)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def remote_fig_save(tid, data):
+    if not USE_UPSTASH:
+        return
+    payload = base64.b64encode(data).decode("ascii").encode("ascii")
+    j = _upstash_call("/set/" + quote(_fig_key(tid), safe=""), method="POST", data=payload)
+    if isinstance(j, dict) and j.get("error"):
+        raise RuntimeError("upstash: %s" % j.get("error"))
+
+
+def fig_mime(data):
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    return ""
+
+
+def _fig_local_path(tid):
+    return os.path.join(FIG_UP_DIR, tid + ".webp")
+
+
+def get_topic_fig(tid):
+    if tid in FIG_CACHE:
+        return FIG_CACHE[tid]
+    fp = _fig_local_path(tid)
+    try:
+        with open(fp, "rb") as f:
+            data = f.read()
+        if data:
+            FIG_CACHE[tid] = data
+            return data
+    except OSError:
+        pass
+    if USE_UPSTASH:
+        try:
+            data = remote_fig_get(tid)
+        except Exception as e:  # noqa: BLE001
+            log("读取题目配图失败（%s）：%s" % (tid, e))
+            return None
+        if data:
+            FIG_CACHE[tid] = data
+            try:
+                os.makedirs(FIG_UP_DIR, exist_ok=True)
+                tmp = _fig_local_path(tid) + ".tmp"
+                with open(tmp, "wb") as f:
+                    f.write(data)
+                os.replace(tmp, _fig_local_path(tid))
+            except OSError:
+                pass
+            return data
+    return None
+
+
+def save_topic_fig(tid, data):
+    local_ok = False
+    try:
+        os.makedirs(FIG_UP_DIR, exist_ok=True)
+        tmp = _fig_local_path(tid) + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, _fig_local_path(tid))
+        local_ok = True
+    except OSError as e:  # noqa: BLE001
+        if not USE_UPSTASH:
+            raise RuntimeError("图片写入失败：%s" % e)
+    if USE_UPSTASH:
+        remote_fig_save(tid, data)
+    elif not local_ok:
+        raise RuntimeError("图片写入失败")
+
+
+def handle_topic_fig(body):
+    """导师上传单道题的技术路线图：存独立文件/Upstash 键，不进状态 JSON。"""
+    if not isinstance(body, dict):
+        return 400, {"ok": False, "error": "请求格式不正确"}
+    tid = str(body.get("topicId") or "").strip()
+    if not re.fullmatch(r"T\d{2,3}", tid):
+        return 400, {"ok": False, "error": "题目编号不正确"}
+    take = str(body.get("take") or "").strip()[:120]
+    data_url = str(body.get("data") or "").strip()
+    m = re.match(r"^data:image/(?:webp|png|jpe?g);base64,([A-Za-z0-9+/=\s]+)$", data_url)
+    if not m:
+        return 400, {"ok": False, "error": "图片格式不正确，请上传 PNG、JPG 或 WebP 图片"}
+    try:
+        data = base64.b64decode(re.sub(r"\s+", "", m.group(1)), validate=True)
+    except Exception:  # noqa: BLE001
+        return 400, {"ok": False, "error": "图片数据损坏，请重新选择图片"}
+    if len(data) < 100:
+        return 400, {"ok": False, "error": "图片内容过小，请重新选择图片"}
+    if len(data) > FIG_MAX_BYTES:
+        return 400, {"ok": False, "error": "图片压缩后仍超过 500KB，请裁剪后再上传"}
+    ctype = fig_mime(data)
+    if not ctype:
+        return 400, {"ok": False, "error": "不支持的图片内容，请上传 PNG、JPG 或 WebP 图片"}
+    try:
+        save_topic_fig(tid, data)
+    except Exception as e:  # noqa: BLE001
+        log("保存题目配图失败（%s）：%s" % (tid, e))
+        return 500, {"ok": False, "error": "图片保存失败，请稍后重试"}
+    FIG_CACHE[tid] = data
+    return 200, {"ok": True, "ver": int(time.time() * 1000), "take": take, "bytes": len(data)}
 
 
 def save_db():
@@ -1033,15 +1168,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, data, "text/html; charset=utf-8")
         if path.startswith("/assets/topics/"):
             fn = path[len("/assets/topics/"):]
-            if not re.fullmatch(r"T\d{2}\.webp", fn):
+            fm = re.fullmatch(r"(T\d{2,3})\.webp", fn)
+            if not fm:
                 return self._send(404, {"ok": False, "error": "not found"})
-            fp = os.path.join(BASE_DIR, "assets", "topics", fn)
-            try:
-                with open(fp, "rb") as f:
-                    data = f.read()
-            except OSError:
-                return self._send(404, {"ok": False, "error": "not found"})
-            return self._send(200, data, "image/webp", cache="public, max-age=31536000, immutable")
+            tid = fm.group(1)
+            qv = parse_qs(urlparse(self.path).query).get("v", [""])[0]
+            data = get_topic_fig(tid) if qv else None
+            if data is None:
+                fp = os.path.join(BASE_DIR, "assets", "topics", fn)
+                try:
+                    with open(fp, "rb") as f:
+                        data = f.read()
+                except OSError:
+                    return self._send(404, {"ok": False, "error": "not found"})
+            return self._send(200, data, fig_mime(data) or "application/octet-stream", cache="public, max-age=31536000, immutable")
         if path == "/api/auth/status":
             with LOCK:
                 status, payload = handle_auth_status()
@@ -1072,7 +1212,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/api/auth/login", "/api/auth/setup", "/api/auth/logout", "/api/auth/change-password", "/api/admin", "/api/submit", "/api/accounts"):
+        if path not in ("/api/auth/login", "/api/auth/setup", "/api/auth/logout", "/api/auth/change-password", "/api/admin", "/api/submit", "/api/accounts", "/api/topic-fig"):
             return self._send(404, {"ok": False, "error": "not found"})
         try:
             length = int(self.headers.get("Content-Length") or 0)
@@ -1119,6 +1259,12 @@ class Handler(BaseHTTPRequestHandler):
             if auth[0] != "student":
                 return 403, {"ok": False, "error": "请使用学生账号登录后提交志愿"}
             return handle_submit(body, auth[1])
+        if path == "/api/topic-fig":
+            if not auth:
+                return 401, {"ok": False, "error": "请先登录"}
+            if auth[0] != "admin":
+                return 403, {"ok": False, "error": "只有导师账号可以上传题目配图"}
+            return handle_topic_fig(body)
         if path == "/api/accounts":
             if not auth:
                 return 401, {"ok": False, "error": "请先登录"}
