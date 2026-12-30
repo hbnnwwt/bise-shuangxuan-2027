@@ -1,7 +1,7 @@
 name: keep-alive
 
 # 目的：绕过 Render 免费实例「15 分钟无访问自动休眠 → 冷启动 ~1 分钟 / 502」。
-# 原理：定时向 /api/auth/status 发一个只读 GET，保持实例在线。
+# 原理：定时向 /api/auth/status 发只读 GET，保持实例在线；若实例刚睡醒，持续重试直到起来。
 # 防超额：Render 免费额度 750 实例小时/月；本工作流只在活跃窗口内保活（见 cron 注释），
 #        约 18 小时/天 ≈ 558 小时/月，留出约 190 小时余量，不会触发「超额停服到下月」。
 
@@ -27,13 +27,19 @@ jobs:
         run: |
           set -u
           URL="https://bise-shuangxuan-2027.onrender.com/api/auth/status"
-          for i in 1 2 3; do
-            code=$(curl -sS -o /dev/null -m 95 -w '%{http_code}' "$URL" || echo 000)
-            echo "attempt $i -> HTTP $code ($(date -u +%H:%M:%S) UTC)"
+          deadline=$(( $(date +%s) + 150 ))
+          attempt=0
+          while :; do
+            attempt=$((attempt + 1))
+            code=$(curl -sS -o /dev/null -m 60 -w '%{http_code}' "$URL" || echo 000)
+            echo "attempt $attempt -> HTTP $code ($(date -u +%H:%M:%S) UTC)"
             if [ "$code" = "200" ]; then
               exit 0
             fi
-            sleep 10
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              break
+            fi
+            sleep 8
           done
-          echo "keep-alive ping failed (service may still be waking up)" >&2
+          echo "keep-alive ping failed after $attempt attempts (service may still be waking up)" >&2
           exit 1
