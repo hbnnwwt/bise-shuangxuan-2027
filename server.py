@@ -983,7 +983,7 @@ class Handler(BaseHTTPRequestHandler):
             return  # 轮询日志太吵，忽略
         log("%s %s" % (self.address_string(), msg))
 
-    def _send(self, status, body, ctype="application/json; charset=utf-8"):
+    def _send(self, status, body, ctype="application/json; charset=utf-8", cache="no-store, max-age=0"):
         if isinstance(body, (dict, list)):
             body = json.dumps(body, ensure_ascii=False).encode("utf-8")
         elif isinstance(body, str):
@@ -991,7 +991,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store, max-age=0")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         if status == 401:
@@ -1031,6 +1031,17 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 return self._send(500, "index.html 缺失：请确认它与 server.py 在同一目录", "text/plain; charset=utf-8")
             return self._send(200, data, "text/html; charset=utf-8")
+        if path.startswith("/assets/topics/"):
+            fn = path[len("/assets/topics/"):]
+            if not re.fullmatch(r"T\d{2}\.webp", fn):
+                return self._send(404, {"ok": False, "error": "not found"})
+            fp = os.path.join(BASE_DIR, "assets", "topics", fn)
+            try:
+                with open(fp, "rb") as f:
+                    data = f.read()
+            except OSError:
+                return self._send(404, {"ok": False, "error": "not found"})
+            return self._send(200, data, "image/webp", cache="public, max-age=31536000, immutable")
         if path == "/api/auth/status":
             with LOCK:
                 status, payload = handle_auth_status()

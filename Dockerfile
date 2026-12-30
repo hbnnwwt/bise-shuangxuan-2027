@@ -5,6 +5,7 @@ FROM python:3.12-slim
 WORKDIR /app
 
 COPY index.html server.py requirements.txt ./
+COPY assets ./assets
 
 ENV PORT=8080
 EXPOSE 8080

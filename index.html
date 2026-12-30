@@ -865,6 +865,34 @@ textarea.input{resize:vertical;min-height:84px}
 
 .cmp-table td.best{color:var(--brand-ink);font-weight:800}
 
+
+/* 题目技术路线图 */
+.topic-fig{display:block;width:100%;margin:11px 0 12px;padding:9px 9px 8px;border:1px solid #e0e7dc;border-radius:14px;background:linear-gradient(180deg,#fbfdf9,#f2f7f2);text-align:left;font:inherit;color:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.topic-fig:hover{border-color:#b9cdbf;box-shadow:0 6px 16px rgba(13,92,82,.08)}
+.topic-fig:active{transform:scale(.995)}
+.topic-fig:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.topic-fig .tf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 7px}
+.topic-fig .tf-label{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--brand-ink);letter-spacing:.02em}
+.topic-fig .tf-zoom{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);white-space:nowrap}
+.topic-fig .tf-frame{display:block;border-radius:10px;overflow:hidden;border:1px solid #e2e9e0;background:#fff}
+.topic-fig .tf-frame img{display:block;width:100%;height:auto;aspect-ratio:1680 / 655;object-fit:cover}
+.topic-fig .tf-cap{display:block;margin-top:7px;padding:0 2px;font-size:12px;line-height:1.65;color:var(--sub)}
+.topic-fig .tf-cap b{color:var(--brand);font-weight:700;margin-right:5px}
+.topic-card.closed .topic-fig{background:#fbf9f4;border-color:#e8e0d0}
+.topic-fig.in-admin{margin-top:10px;background:linear-gradient(180deg,#fcfbf7,#f7f4ec)}
+.fig-overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center}
+.fig-backdrop{position:absolute;inset:0;background:rgba(11,22,18,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.fig-panel{position:relative;z-index:1;display:flex;flex-direction:column;width:min(1200px,100%);height:100%;background:#f7f8f5;overflow:hidden}
+.fig-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line);background:#fff;flex:none}
+.fig-title{display:flex;align-items:center;gap:8px;min-width:0;font-family:var(--serif);font-weight:700;font-size:14px;line-height:1.45;color:var(--ink)}
+.fig-title>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#edf2ec;padding:10px}
+.fig-scroll img{display:block;width:100%;max-width:1120px;height:auto;margin:0 auto;border-radius:10px;background:#fff;box-shadow:0 4px 16px rgba(20,40,30,.08)}
+.fig-note{flex:none;padding:9px 14px 11px;border-top:1px solid var(--line);background:#fff;font-size:12.5px;line-height:1.65;color:var(--sub)}
+.fig-note b{color:var(--brand);margin-right:5px}
+.fig-tip{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+@media (min-width:720px){.fig-panel{height:auto;max-height:calc(100vh - 56px);margin:28px auto;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.fig-scroll img{border-radius:12px}}
+@media (max-width:719px){.fig-scroll img{width:960px;max-width:none;margin:0}.fig-note{padding-bottom:14px}}
 </style>
 </head>
 <body>
@@ -1503,6 +1531,19 @@ function renderModal() {
   else if (m.type === 'pwd') { inner = pwdModalHtml(); }
   else if (m.type === 'admin') { inner = adminModalHtml(); }
   else if (m.type === 'resetAdmin') { inner = resetAdminModalHtml(m.username, m.mname); }
+  else if (m.type === 'fig') {
+    const fd = topicFigData(m.id);
+    if (fd) {
+      const src = 'assets/topics/' + encodeURIComponent(fd.id) + '.webp';
+      inner = '<div class="fig-overlay" role="dialog" aria-modal="true" aria-label="技术路线图">' +
+        '<div class="fig-backdrop" data-act="closeModal"></div>' +
+        '<div class="fig-panel">' +
+          '<div class="fig-bar"><div class="fig-title"><span class="tcode">' + esc(fd.id) + '</span><span>' + esc(fd.name) + '</span></div><button class="icon-btn" data-act="closeModal" aria-label="关闭大图">' + icon('close', 18) + '</button></div>' +
+          '<div class="fig-scroll"><img src="' + src + '" alt="' + esc(fd.id + ' ' + fd.name + ' 技术路线流程图：' + fd.take) + '"></div>' +
+          '<div class="fig-note"><b>图说</b>' + esc(fd.take) + '<span class="fig-tip">手机上可左右滑动查看完整大图，点右上角关闭</span></div>' +
+        '</div></div>';
+    }
+  }
   root.innerHTML = inner;
 }
 function openConfirm(opt) {
@@ -1799,13 +1840,41 @@ function studentTopicsHtml(me, picks, X, freshPub) {
       '<div id="stTopicList" class="topic-list">' + studentTopicCardsHtml() + '</div>' +
     '</div>';
 }
+const TOPIC_FIG_TAKES = {
+  T01: '用语言学先验做检测后处理，以关键点误差与下游识别双指标验收。',
+  T02: '用规范图谱支撑条款匹配与章节草稿，让生成内容可回溯到条文依据。',
+  T03: '把预测输出变成时变边权，以行程耗时收益检验预测的决策价值。',
+  T04: '复用开源 EDR 做流程建模与结果归一化，以检出率、误报率和耗时验收。',
+  T05: '把 5668 词规范表重组为可查询图谱与教学界面，服务易混词查询。',
+  T06: '把音系规则编码为分项评分与偏差定位，用专家一致性标定可信度。',
+  T07: '以音系多标签约束细粒度表征，只在易混词子集做轻量化分支。',
+  T08: '以 gloss 为语义锚点，用最短链路打通汉语文本到手语词目序列。',
+  T09: '只改变邻接一个自变量，用受控实验回答物理拓扑何时够用。',
+  T10: '以掩码扰动替代热力图目测，为注意力结构重要性提供可验证证据。',
+  T11: '把交通状态从评测分组升级为模型构件，用分专家与门控融合完成消融。',
+  T12: '把历史残差做成可插拔校正模块，同时讲清“何时校正反而变差”。'
+};
+function topicFigData(id) {
+  const take = TOPIC_FIG_TAKES[id]; if (!take) return null;
+  const t = S.topics.find((x) => x.id === id) || {};
+  return { id: id, name: t.name || id, take: take };
+}
+function topicFigHtml(t, mode) {
+  const take = TOPIC_FIG_TAKES[t.id]; if (!take) return '';
+  const src = 'assets/topics/' + encodeURIComponent(t.id) + '.webp';
+  const alt = t.id + ' ' + t.name + ' 技术路线流程图：' + take;
+  return '<button type="button" class="topic-fig' + (mode === 'admin' ? ' in-admin' : '') + '" data-act="viewTopicFig" data-id="' + esc(t.id) + '" aria-label="查看 ' + esc(t.id) + ' 技术路线图大图">' +
+    '<span class="tf-head"><span class="tf-label">' + icon('nodes', 14) + ' 技术路线图</span><span class="tf-zoom">' + icon('search', 12) + ' 点击放大</span></span>' +
+    '<span class="tf-frame"><img src="' + src + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" width="1680" height="655"></span>' +
+    '<span class="tf-cap"><b>图说</b>' + esc(take) + '</span></button>';
+}
 function studentTopicCardsHtml() {
   const picks = myPicks(); const X = S.config.maxChoices; const locked = isStudentLocked();
   const q = (ui.search || '').trim().toLowerCase();
   const hot = hotStats();
   const list = S.topics.filter((t) => {
     if (ui.fieldFilter !== 'all' && t.field !== ui.fieldFilter) return false;
-    if (q && (t.name + t.mentor + (t.field || '') + (t.intro || '')).toLowerCase().indexOf(q) < 0) return false;
+    if (q && (t.name + t.mentor + (t.field || '') + (t.intro || '') + (TOPIC_FIG_TAKES[t.id] || '')).toLowerCase().indexOf(q) < 0) return false;
     if (ui.stuOnlyOpen) {
       if (locked || picks.length >= X) return false;
       if (picks.indexOf(t.id) >= 0) return false;
@@ -1848,6 +1917,7 @@ function studentTopicCardsHtml() {
       '<h3 class="tc-name">' + esc(t.name) + '</h3>' +
       '<div class="tc-mentor">' + icon('user', 14) + ' ' + esc(t.mentor || '—') + ' 老师</div>' +
       (t.intro ? '<p class="tc-intro">' + esc(t.intro) + '</p>' : '') +
+      topicFigHtml(t, 'student') +
       '<div class="tc-foot"><div class="tc-hot">' + hotHtml + '</div><div class="tc-action">' + action + '</div></div>' +
     '</article>';
   }).join('');
@@ -2180,6 +2250,7 @@ function topicAdminCard(t, hot) {
     '<div class="at-head"><span class="tcode" style="margin-top:3px">' + esc(t.id) + '</span><h3>' + esc(t.name) + '</h3><span class="at-quota">' + t.quota + ' 人</span></div>' +
     '<div class="at-meta"><b>' + esc(t.mentor || '未填导师') + '</b>' + (t.field ? ' · ' + esc(t.field) : '') + (assigned ? ' · <span class="at-assigned">已指定 ' + assigned + ' 人，占用 ' + Math.min(assigned, t.quota) + ' 个名额' + (open <= 0 ? '（名额已满，学生不可选）' : '，还可报 ' + open + ' 人') + '</span>' : '') + '</div>' +
     (t.intro ? '<p class="at-intro">' + esc(t.intro) + '</p>' : '') +
+    topicFigHtml(t, 'admin') +
     '<div class="at-foot"><div class="at-stats">第一志愿 <b>' + first + '</b> 人' + (first > open ? ' · <span class="over-txt">超额 ' + (first - open) + '</span>' : '') + ' · 意向 <b>' + total + '</b> 人 · 报录比 <b>' + ratio + '</b> : 1</div>' +
     '<div class="at-actions"><button class="btn ghost" data-act="editTopic" data-id="' + esc(t.id) + '">编辑</button><button class="btn danger-ghost" data-act="delTopic" data-id="' + esc(t.id) + '">删除</button></div></div>' +
   '</article>';
@@ -3336,6 +3407,7 @@ function handleAction(act, d, el) {
       });
       break;
     }
+    case 'viewTopicFig': { const fd = topicFigData(d.id); if (fd) { ui.modal = { type: 'fig', id: fd.id }; renderModal(); } break; }
     case 'importTopics': ui.modal = { type: 'import', kind: 'topics' }; renderModal(); break;
     case 'addStudent': ui.modal = { type: 'student', student: null }; renderModal(); break;
     case 'editStudent': { const s = studentById(d.id); if (!s) return; ui.modal = { type: 'student', student: s }; renderModal(); break; }
@@ -3587,6 +3659,7 @@ document.addEventListener('click', function (e) {
   if (!act) return;
   try { handleAction(act, el.dataset, el); } catch (err) { console.error(err); toast('操作失败：' + (err && err.message ? err.message : err)); }
 });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ui.modal) closeModal(); });
 document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'stuOnlyOpen') { ui.stuOnlyOpen = !!e.target.checked; render(); return; }
   if (e.target && (e.target.id === 'assignField' || e.target.id === 'assignOnlyOpen')) { refreshAssignTopicList(); return; }
