@@ -98,7 +98,7 @@ def log(*a):
 def empty_state():
     return {
         "version": 1,
-        "config": {"maxChoices": 3, "requireFull": False, "showHot": True, "priority": "score", "locked": False, "published": False},
+        "config": {"maxChoices": 3, "requireFull": False, "showHot": True, "maskScore": False, "priority": "score", "locked": False, "published": False},
         "topics": [], "students": [], "submissions": {}, "assignments": {}, "matching": None, "publishedAt": None,
     }
 
@@ -162,22 +162,53 @@ def clean_state(raw):
             score = 0.0
         students.append({"id": sid, "name": name, "cls": str(s.get("cls") or "").strip(), "score": round(_clamp(score, 0.0, 5.0), 2)})  # score = 绩点（0–5.00）
 
-    # 导师直接指定题目：assignments = { 学号: {title, mentor} }，只保留名单内的学生
+    # 导师直接指定题目：assignments = { 学号: {topicId, title, mentor} }，关联已添加题目并占用该题名额
+    topic_map = {t["id"]: t for t in topics}
     assignments = {}
     raw_as = raw.get("assignments") if isinstance(raw.get("assignments"), dict) else {}
     for k, v in raw_as.items():
         sid = str(k)
         if sid not in seen_s:
             continue
+        topic_id, title, mentor = "", "", ""
         if isinstance(v, dict):
-            title, mentor = str(v.get("title") or "").strip(), str(v.get("mentor") or "").strip()
+            topic_id = str(v.get("topicId") or v.get("tid") or "").strip()
+            title = str(v.get("title") or "").strip()
+            mentor = str(v.get("mentor") or "").strip()
         elif isinstance(v, str):
-            title, mentor = v.strip(), ""
+            title = v.strip()
         else:
             continue
+        if topic_id and topic_id not in topic_map:
+            topic_id = ""
+        # 兼容旧备份：旧记录标题与现有题目完全一致时自动关联；其余旧记录保留标题与导师，待导师重新选择关联题目
+        if not topic_id and title:
+            for t in topics:
+                if t["name"] == title:
+                    topic_id = t["id"]
+                    break
+        if topic_id:
+            tt = topic_map[topic_id]
+            title = tt["name"]
+            mentor = tt["mentor"] or mentor
         if not title:
             continue
-        assignments[sid] = {"title": title[:120], "mentor": mentor[:40]}
+        entry = {"title": title[:120], "mentor": mentor[:40]}
+        if topic_id:
+            entry["topicId"] = topic_id
+        assignments[sid] = entry
+    # 被导师指定占用的名额数（按题目汇总），用于限制其他学生选择并在学生端只下发数量、不下发他人学号
+    reserved = {}
+    for a in assignments.values():
+        tid = a.get("topicId")
+        if tid in topic_map:
+            reserved[tid] = reserved.get(tid, 0) + 1
+
+    def topic_open(tid):
+        t = topic_map.get(tid)
+        if not t:
+            return 0
+        return max(0, int(t["quota"]) - reserved.get(tid, 0))
 
     subs = {}
     raw_subs = raw.get("submissions") if isinstance(raw.get("submissions"), dict) else {}
@@ -189,7 +220,7 @@ def clean_state(raw):
         raw_list = v.get("list") if isinstance(v.get("list"), list) else []
         for x in raw_list:
             x = str(x)
-            if x in seen_t and x not in lst:
+            if x in seen_t and x not in lst and topic_open(x) > 0:
                 lst.append(x)
         # 学生自拟题目：{title, intro, approved?}；title 与 intro 都非空才有效；approved 只能由导师端保存
         self_obj = None
@@ -214,6 +245,7 @@ def clean_state(raw):
         "maxChoices": _clamp(_as_int(cfg_in.get("maxChoices"), 3), 1, 6),
         "requireFull": bool(cfg_in.get("requireFull")),
         "showHot": cfg_in.get("showHot") is not False,
+        "maskScore": bool(cfg_in.get("maskScore")),
         "priority": cfg_in.get("priority") if cfg_in.get("priority") in ("score", "id", "random") else "score",
         "locked": bool(cfg_in.get("locked")),
         "published": bool(cfg_in.get("published")),
@@ -224,7 +256,7 @@ def clean_state(raw):
         assign = {}
         for s in students:
             t = assign_in.get(s["id"])
-            assign[s["id"]] = t if (isinstance(t, str) and t in seen_t) else None
+            assign[s["id"]] = t if (isinstance(t, str) and t in seen_t and s["id"] not in assignments and topic_open(t) > 0) else None
         adj_in = matching.get("adjusted") if isinstance(matching.get("adjusted"), dict) else {}
         adjusted = {k: True for k in adj_in if k in seen_s and assign.get(k)}
         fp = str(matching.get("fingerprint") or "")
@@ -236,6 +268,7 @@ def clean_state(raw):
     out = {
         "version": 1, "config": cfg, "topics": topics, "students": students, "submissions": subs,
         "assignments": assignments,
+        "reserved": reserved,
         "matching": matching,
         "publishedAt": raw.get("publishedAt") if isinstance(raw.get("publishedAt"), (int, float)) else None,
     }
@@ -578,8 +611,16 @@ def student_state(st, sid):
         return None
     cfg = dict(st["config"])
     asg = st.get("assignments") or {}
+    reserved = st.get("reserved")
+    if not isinstance(reserved, dict):
+        reserved = {}
+        for a in asg.values():
+            tid = a.get("topicId") if isinstance(a, dict) else ""
+            if tid:
+                reserved[tid] = reserved.get(tid, 0) + 1
     out = {"version": 1, "config": cfg, "topics": st["topics"], "students": [me],
-           "submissions": {}, "assignments": ({sid: asg[sid]} if sid in asg else {}), "matching": None, "publishedAt": None}
+           "submissions": {}, "assignments": ({sid: asg[sid]} if sid in asg else {}), "reserved": reserved,
+           "matching": None, "publishedAt": None}
     sub = st["submissions"].get(sid)
     if sub:
         out["submissions"][sid] = sub
@@ -822,6 +863,14 @@ def handle_admin(body):
     st = clean_state(body.get("state"))
     if st is None:
         return 400, {"ok": False, "error": "数据格式不正确"}
+    used = {}
+    for a in st.get("assignments", {}).values():
+        tid = a.get("topicId")
+        if tid:
+            used[tid] = used.get(tid, 0) + 1
+    for t in st.get("topics", []):
+        if used.get(t["id"], 0) > t["quota"]:
+            return 400, {"ok": False, "error": "题目「%s」已指定人数超过名额，不能保存" % t["name"]}
     if rev != DB["rev"]:
         return 409, {"ok": False, "error": "数据已被其他端修改", "rev": DB["rev"], "state": DB["state"]}
     prev = DB
@@ -869,6 +918,17 @@ def handle_submit(body, sid):
         x = str(x)
         if x in tids and x not in lst:
             lst.append(x)
+    # 已被导师指定占满名额的题目，其他学生不能再选择
+    reserved = {}
+    for a in (st.get("assignments") or {}).values():
+        tid = a.get("topicId") if isinstance(a, dict) else ""
+        if tid:
+            reserved[tid] = reserved.get(tid, 0) + 1
+    topic_map = {t["id"]: t for t in st["topics"]}
+    for x in lst:
+        t = topic_map.get(x)
+        if t and reserved.get(x, 0) >= int(t.get("quota") or 0):
+            return 409, {"ok": False, "error": "题目「%s」已被导师指定，名额已满，不能选择" % t["name"]}
     maxc = int(cfg.get("maxChoices") or 3)
     if len(lst) > maxc:
         return 400, {"ok": False, "error": "最多填报 %d 个志愿" % maxc}
