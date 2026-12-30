@@ -266,6 +266,8 @@ a.btn{cursor:pointer}
   transition:border-color .15s ease,box-shadow .15s ease;
 }
 .topic-card.selected{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand),0 8px 20px rgba(13,92,82,.08);background:linear-gradient(180deg,#fffdf8 0%,#f2f8f5 100%)}
+.topic-card.closed{background:#f7f4ec;border-color:#e7dfcf}
+.topic-card.closed .tc-name,.topic-card.closed .tc-mentor{opacity:.72}
 .tc-top{display:flex;align-items:center;gap:6px}
 .tc-quota{margin-left:auto;font-size:11px;color:var(--ink-2);font-weight:600;background:#f1ecdf;border-radius:8px;padding:2px 8px;white-space:nowrap}
 .topic-card.selected .tc-quota{background:var(--brand-soft);color:var(--brand-ink)}
@@ -395,6 +397,8 @@ a.btn{cursor:pointer}
 .at-quota{flex:none;font-size:11.5px;font-weight:700;color:var(--brand-ink);background:var(--brand-soft);border-radius:8px;padding:2px 8px;white-space:nowrap}
 .at-meta{font-size:11.5px;color:var(--ink-2);margin-top:5px}
 .at-meta b{font-weight:600}
+.at-assigned{color:#8a6414;font-weight:600}
+.a-topic.closed{background:#faf7f0;border-color:#eadfc4}
 .at-intro{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .at-foot{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
 .at-stats{flex:1;min-width:0;font-size:11px;color:var(--ink-2);line-height:1.5}
@@ -674,6 +678,42 @@ textarea.input{resize:vertical;min-height:84px}
 .assign-tip .ic{flex:none;margin-top:2px;color:var(--gold)}
 .assign-tip b{color:#5c4310}
 .assign-who{display:flex;align-items:center;gap:10px;background:var(--card-2);border:1px solid var(--line);border-radius:13px;padding:9px 11px;margin-bottom:12px}
+.sheet.assign-sheet{max-width:520px}
+.tp-legacy{display:flex;gap:7px;align-items:flex-start;background:#fbf5e8;border:1px solid #f0e2c4;border-radius:11px;padding:8px 10px;margin:-4px 0 10px;font-size:11px;line-height:1.6;color:#6b5418}
+.tp-legacy .ic{flex:none;margin-top:2px;color:var(--gold)}
+.topic-picker{border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden}
+.tp-controls{padding:8px;background:var(--card-2);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.tp-search{display:flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:0 9px}
+.tp-search .ic{flex:none;color:var(--muted)}
+.tp-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:8px 0;font-size:12.5px;color:var(--ink)}
+.tp-search:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(13,92,82,.1)}
+.tp-filter-row{display:flex;align-items:center;gap:8px}
+.tp-field{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:9px;background:#fff;font-size:11.5px;padding:6px 7px;color:var(--ink);outline:none}
+.tp-field:focus{border-color:var(--brand)}
+.tp-check{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ink-2);white-space:nowrap;cursor:pointer}
+.tp-check input{margin:0;accent-color:var(--brand)}
+.tp-list{max-height:236px;overflow:auto;padding:4px;overscroll-behavior:contain}
+.tp-opt{width:100%;display:flex;align-items:flex-start;gap:7px;padding:8px;border:1px solid transparent;border-radius:10px;background:transparent;text-align:left;color:var(--ink);cursor:pointer}
+.tp-opt + .tp-opt{margin-top:2px}
+.tp-opt:hover:not(:disabled){background:var(--card-2);border-color:var(--line)}
+.tp-opt.selected{background:var(--brand-soft);border-color:var(--brand-2)}
+.tp-opt:disabled{opacity:.58;cursor:not-allowed}
+.tp-opt .tcode{margin-top:2px}
+.tp-opt-main{flex:1;min-width:0}
+.tp-opt-name{display:block;font-size:12.5px;font-weight:600;line-height:1.45;word-break:break-word}
+.tp-opt-meta{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);line-height:1.5;word-break:break-word}
+.tp-opt-state{flex:none;font-size:10px;font-weight:700;border-radius:99px;padding:2px 6px;white-space:nowrap;margin-top:1px}
+.tp-opt-state.ok{background:#eaf5ef;color:#1f6a50}
+.tp-opt-state.full{background:#efeae0;color:#7a7060}
+.tp-opt-state.cur{background:var(--brand-soft);color:var(--brand-ink)}
+.tp-empty{padding:18px 12px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}
+.assign-selected{margin-top:8px}
+.tp-picked{display:flex;align-items:flex-start;gap:8px;border:1px solid #cfe4d6;background:#f3faf6;border-radius:12px;padding:9px 10px}
+.tp-picked.empty{border-color:var(--line);background:var(--card-2);color:var(--muted);font-size:11.5px;line-height:1.6}
+.tp-picked-ic{flex:none;width:22px;height:22px;border-radius:99px;background:#dff1e7;color:#1f6a50;display:flex;align-items:center;justify-content:center}
+.tp-picked-main{flex:1;min-width:0}
+.tp-picked-name{font-size:12px;font-weight:700;line-height:1.5;color:var(--ink);word-break:break-word}
+.tp-picked-meta{font-size:10.5px;color:var(--ink-2);margin-top:2px;line-height:1.5}
 .assign-card{padding:18px 16px;border-color:#eadfc4;background:linear-gradient(160deg,#fffdf7,#fbf4e4)}
 .asg-kicker{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#8a6414;background:var(--gold-soft);border-radius:99px;padding:3px 10px}
 .asg-title{font-family:var(--serif);font-size:19px;font-weight:800;line-height:1.5;margin-top:10px;color:var(--ink);word-break:break-word}
@@ -896,7 +936,7 @@ const LEGACY_KEYS = ['bs-selection-2027-v1', 'bs-selection-2027-v2']; // 旧版�
 const DRAFT_PREFIX = 'bs-draft-2027:';
 const AUTH_KEY = 'bs-auth-2027';
 
-function defaultConfig() { return { maxChoices: 3, requireFull: false, showHot: true, priority: 'score', locked: false, published: false }; }
+function defaultConfig() { return { maxChoices: 3, requireFull: false, showHot: true, maskScore: false, priority: 'score', locked: false, published: false }; }
 function emptyState() { return { version: 1, config: defaultConfig(), topics: [], students: [], submissions: {}, assignments: {}, drafts: {}, matching: null, publishedAt: null }; }
 
 function hasSelfObj(v) { return !!(v && v.self && String(v.self.title || '').trim() && String(v.self.intro || '').trim()); }
@@ -905,7 +945,7 @@ function fingerprintOf(st) {
   const subs = Object.keys(st.submissions).sort().map((id) => { const x = st.submissions[id]; return [id, x.list.slice(0, X), x.submittedAt, x.self ? [x.self.title, x.self.intro, !!x.self.approved] : null]; });
   const stu = st.students.map((s) => [s.id, Number(s.score) || 0]).sort((a, b) => a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0));
   const top = st.topics.map((t) => [t.id, Number(t.quota) || 0]).sort((a, b) => a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0));
-  const asg = Object.keys(st.assignments || {}).sort().map((id) => { const a = st.assignments[id] || {}; return [id, String(a.title || ''), String(a.mentor || '')]; });
+  const asg = Object.keys(st.assignments || {}).sort().map((id) => { const a = st.assignments[id] || {}; return [id, String(a.topicId || ''), String(a.title || ''), String(a.mentor || '')]; });
   return hashStr(JSON.stringify([X, st.config.priority, top, stu, subs, asg]));
 }
 function fingerprint() { return fingerprintOf(S); }
@@ -913,7 +953,7 @@ function fingerprint() { return fingerprintOf(S); }
 function normalizeState(o, keepMatching) {
   if (!o || typeof o !== 'object') return null;
   if (!Array.isArray(o.topics) || !Array.isArray(o.students)) return null;
-  const topics = []; const seenT = new Set();
+  const topics = []; const seenT = new Set(); const topicMap = {}; const topicQuota = {};
   o.topics.forEach((t, i) => {
     if (!t) return;
     let id = String(t.id || ('T' + pad2(i + 1)));
@@ -921,7 +961,8 @@ function normalizeState(o, keepMatching) {
     const name = String(t.name || '').trim() || '未命名题目';
     const quota = Math.max(1, Math.min(50, parseInt(t.quota, 10) || 1));
     seenT.add(id);
-    topics.push({ id: id, name: name, mentor: String(t.mentor || '').trim(), quota: quota, field: String(t.field || '').trim(), intro: String(t.intro || '').trim() });
+    const cleanTopic = { id: id, name: name, mentor: String(t.mentor || '').trim(), quota: quota, field: String(t.field || '').trim(), intro: String(t.intro || '').trim() };
+    topics.push(cleanTopic); topicMap[id] = cleanTopic; topicQuota[id] = quota;
   });
   const students = []; const seenS = new Set();
   o.students.forEach((s) => {
@@ -936,18 +977,42 @@ function normalizeState(o, keepMatching) {
   const asIn = (o.assignments && typeof o.assignments === 'object' && !Array.isArray(o.assignments)) ? o.assignments : {};
   Object.keys(asIn).forEach((k) => {
     const sid = String(k); if (!seenS.has(sid)) return;
-    const v = asIn[k]; let title = '', mentor = '';
+    const v = asIn[k]; let title = '', mentor = '', topicId = '';
     if (typeof v === 'string') title = v.trim();
-    else if (v && typeof v === 'object') { title = String(v.title || '').trim(); mentor = String(v.mentor || '').trim(); }
+    else if (v && typeof v === 'object') {
+      title = String(v.title || '').trim();
+      mentor = String(v.mentor || '').trim();
+      topicId = String(v.topicId || v.tid || '').trim();
+    }
+    if (topicId && !topicMap[topicId]) topicId = '';
+    // 兼容旧备份：若旧记录标题与现有题目完全一致，自动关联；其余旧标题保留为未关联状态，由导师重新选择题目
+    if (!topicId && title) {
+      for (const t of topics) if (t.name === title) { topicId = t.id; break; }
+    }
+    if (topicId) {
+      const t = topicMap[topicId];
+      title = t.name; mentor = t.mentor || mentor;
+    }
     if (!title) return;
-    assignments[sid] = { title: title.slice(0, 120), mentor: mentor.slice(0, 40) };
+    const a = { title: title.slice(0, 120), mentor: mentor.slice(0, 40) };
+    if (topicId) a.topicId = topicId;
+    assignments[sid] = a;
   });
+  // 被导师指定占用的题目名额：{ 题目ID: 已指定人数 }；学生视角由服务端只下发数量，不下发他人学号
+  const reserved = {};
+  const resIn = (o.reserved && typeof o.reserved === 'object' && !Array.isArray(o.reserved)) ? o.reserved : null;
+  if (resIn) {
+    Object.keys(resIn).forEach((tid) => { const n = parseInt(resIn[tid], 10); if (seenT.has(tid) && n > 0) reserved[tid] = n; });
+  } else {
+    Object.keys(assignments).forEach((sid) => { const tid = assignments[sid].topicId; if (tid && seenT.has(tid)) reserved[tid] = (reserved[tid] || 0) + 1; });
+  }
+  const openTid = (tid) => seenT.has(tid) && ((topicQuota[tid] || 0) - (reserved[tid] || 0) > 0);
   const submissions = {};
   const subsIn = (o.submissions && typeof o.submissions === 'object') ? o.submissions : {};
   Object.keys(subsIn).forEach((k) => {
     const sid = String(k); if (!seenS.has(sid) || assignments[sid]) return;
     const v = subsIn[k]; if (!v || typeof v !== 'object') return;
-    const list = Array.isArray(v.list) ? v.list.map(String).filter((x, i, arr) => seenT.has(x) && arr.indexOf(x) === i) : [];
+    const list = Array.isArray(v.list) ? v.list.map(String).filter((x, i, arr) => openTid(x) && arr.indexOf(x) === i) : [];
     let self = null;
     if (v.self && typeof v.self === 'object') {
       const title = String(v.self.title || '').trim().slice(0, 80); const intro = String(v.self.intro || '').trim().slice(0, 600);
@@ -964,7 +1029,7 @@ function normalizeState(o, keepMatching) {
     Object.keys(o.drafts).forEach((k) => {
       const sid = String(k); if (!seenS.has(sid) || assignments[sid]) return;
       const d = cleanDraft(o.drafts[k]); if (!d) return;
-      d.list = d.list.filter((x, i, arr) => seenT.has(x) && arr.indexOf(x) === i);
+      d.list = d.list.filter((x, i, arr) => openTid(x) && arr.indexOf(x) === i);
       if (d.list.length || d.self) drafts[sid] = d;
     });
   }
@@ -973,11 +1038,12 @@ function normalizeState(o, keepMatching) {
     maxChoices: Math.max(1, Math.min(6, parseInt(c.maxChoices, 10) || 3)),
     requireFull: !!c.requireFull,
     showHot: c.showHot !== false,
+    maskScore: c.maskScore === true,
     priority: ['score', 'id', 'random'].indexOf(c.priority) >= 0 ? c.priority : 'score',
     locked: !!c.locked,
     published: !!c.published
   };
-  const ns = { version: 1, config: config, topics: topics, students: students, submissions: submissions, assignments: assignments, drafts: drafts, matching: null, publishedAt: (typeof o.publishedAt === 'number' ? o.publishedAt : null), hot: null };
+  const ns = { version: 1, config: config, topics: topics, students: students, submissions: submissions, assignments: assignments, reserved: reserved, drafts: drafts, matching: null, publishedAt: (typeof o.publishedAt === 'number' ? o.publishedAt : null), hot: null };
   if (o.hot && typeof o.hot === 'object') {
     ns.hot = {
       first: (o.hot.first && typeof o.hot.first === 'object') ? o.hot.first : {},
@@ -990,13 +1056,13 @@ function normalizeState(o, keepMatching) {
     if (m.fresh === true) {
       // 学生视角：服务端只下发「本人」的录取结果
       const assign = {};
-      students.forEach((s) => { const t = m.assign[s.id]; assign[s.id] = (t && seenT.has(String(t))) ? String(t) : null; });
+      students.forEach((s) => { const t = m.assign[s.id]; assign[s.id] = (t && openTid(String(t))) ? String(t) : null; });
       const adjusted = {};
       if (m.adjusted && typeof m.adjusted === 'object') { Object.keys(m.adjusted).forEach((k) => { if (seenS.has(k) && m.adjusted[k] && assign[k]) adjusted[k] = true; }); }
       ns.matching = { strategy: ['da', 'rounds', 'fcfs'].indexOf(m.strategy) >= 0 ? m.strategy : 'da', at: Number(m.at) || Date.now(), assign: assign, adjusted: adjusted, fresh: true, fingerprint: fp };
     } else if (m.fingerprint === fp) {
       const assign = {};
-      students.forEach((s) => { const t = m.assign[s.id]; assign[s.id] = (t && seenT.has(String(t))) ? String(t) : null; });
+      students.forEach((s) => { const t = m.assign[s.id]; assign[s.id] = (t && openTid(String(t))) ? String(t) : null; });
       const adjusted = {};
       if (m.adjusted && typeof m.adjusted === 'object') { Object.keys(m.adjusted).forEach((k) => { if (seenS.has(k) && m.adjusted[k]) adjusted[k] = true; }); }
       students.forEach((s) => { if (!assign[s.id]) delete adjusted[s.id]; });
@@ -1065,8 +1131,11 @@ const STRATS = {
 const STRAT_ORDER = ['da', 'rounds', 'fcfs'];
 const PRIORITY_LABEL = { score: '绩点（高→低）', id: '学号（小→大）', random: '随机抽签（固定种子）' };
 
-/* 参与双选的学生：排除已被导师直接指定题目的学生（他们不填报志愿、不占题目池名额、不参与匹配） */
-function modelData() { return { topics: S.topics, students: poolStudents(), submissions: S.submissions, maxChoices: S.config.maxChoices }; }
+/* 参与双选的学生：排除已被导师指定题目的学生（他们占用所关联题目的名额、不填报志愿、不参与匹配） */
+function modelData() {
+  const topics = S.topics.filter((t) => topicOpenQuota(t) > 0).map((t) => ({ id: t.id, name: t.name, mentor: t.mentor, quota: topicOpenQuota(t) }));
+  return { topics: topics, students: poolStudents(), submissions: S.submissions, maxChoices: S.config.maxChoices };
+}
 function effectivePrefs(sid, data) {
   const sub = data.submissions[sid];
   if (!sub) return [];
@@ -1189,9 +1258,10 @@ function evaluate(data, res, rule) {
 }
 
 function computeAll() {
-  if (!S.topics.length || !poolStudents().length) return null;
+  const data = modelData();
+  if (!data.topics.length || !data.students.length) return null;
   if (!Object.keys(S.submissions).length) return null;
-  const data = modelData(); const out = {};
+  const out = {};
   for (const k of STRAT_ORDER) {
     let r;
     if (k === 'da') r = runDA(data, S.config.priority);
@@ -1220,12 +1290,30 @@ function matchingMetrics() {
 /* ---------------- ④ 派生数据与小工具 ---------------- */
 function topicById(id) { for (const t of S.topics) if (t.id === id) return t; return null; }
 function studentById(id) { for (const s of S.students) if (s.id === id) return s; return null; }
-function mentorAssignedOf(sid) { const a = S.assignments && S.assignments[sid]; return (a && a.title) ? a : null; }
+function scoreText(score) { return (S.config && S.config.maskScore) ? '**.**' : Number(score).toFixed(2); }
+function mentorAssignedOf(sid) { const a = S.assignments && S.assignments[sid]; return (a && (a.topicId || a.title)) ? a : null; }
+/* 被导师指定占用的名额数：导师端按 assignments 实时计算；学生端使用服务端下发的 reserved 数量（不含他人学号） */
+function topicAssignedCount(tid) {
+  if (ROLE === 'admin') {
+    let n = 0;
+    Object.keys(S.assignments || {}).forEach((sid) => { const a = S.assignments[sid]; if (a && a.topicId === tid) n++; });
+    return n;
+  }
+  return (S.reserved && Number(S.reserved[tid])) || 0;
+}
+function topicOpenQuota(t) { return Math.max(0, (Number(t && t.quota) || 0) - topicAssignedCount(t && t.id)); }
+function topicSelectable(t) { return !!t && topicOpenQuota(t) > 0; }
+function assignmentsOfTopic(tid) {
+  return S.students.filter((s) => { const a = mentorAssignedOf(s.id); return !!(a && a.topicId === tid); });
+}
 function selfApprovedOf(sid) { const sub = S.submissions && S.submissions[sid]; const sf = sub && sub.self; return (sf && sf.approved && sf.title && sf.intro) ? sf : null; }
-/* 已确定题目的学生：导师直接指定，或学生自拟题目经导师审核通过（两者都不填报、不占名额、不参与匹配） */
+/* 已确定题目的学生：导师直接指定（关联题目并占用名额），或学生自拟题目经导师审核通过（不占题目池名额、不参与匹配） */
 function assignedOf(sid) {
   const a = mentorAssignedOf(sid);
-  if (a) return { title: a.title, mentor: a.mentor || '', intro: '', source: 'mentor' };
+  if (a) {
+    const t = a.topicId ? topicById(a.topicId) : null;
+    return { title: t ? t.name : a.title, mentor: t ? t.mentor : (a.mentor || ''), intro: t ? (t.intro || '') : '', topicId: a.topicId || '', source: 'mentor' };
+  }
   const sf = selfApprovedOf(sid);
   if (sf) return { title: sf.title, mentor: '', intro: sf.intro, source: 'self' };
   return null;
@@ -1242,6 +1330,8 @@ function fixedMixText() {
 function poolStudents() { return S.students.filter((s) => !assignedOf(s.id)); }
 function poolCount() { return poolStudents().length; }
 function quotaSum() { let q = 0; S.topics.forEach((t) => { q += Number(t.quota) || 0; }); return q; }
+function openQuotaSum() { let q = 0; S.topics.forEach((t) => { q += topicOpenQuota(t); }); return q; }
+function reservedQuotaSum() { let q = 0; S.topics.forEach((t) => { q += Math.min(Number(t.quota) || 0, topicAssignedCount(t.id)); }); return q; }
 function xMax() { return S.topics.length ? Math.min(6, S.topics.length) : 6; }
 function isStudentLocked() { return !!S.config.locked; }
 function submittedSet() {
@@ -1270,7 +1360,7 @@ function hotStats() {
 function draftOf(sid) {
   if (!S.drafts || !sid) return null;
   const d = cleanDraft(S.drafts[sid]); if (!d) return null;
-  d.list = d.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices);
+  d.list = d.list.filter((t) => topicSelectable(topicById(t))).slice(0, S.config.maxChoices);
   return d;
 }
 function selfBaseOf(sid) {
@@ -1279,7 +1369,7 @@ function selfBaseOf(sid) {
 }
 function draftEnsure(sid) {
   const sub = S.submissions[sid];
-  const baseList = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
+  const baseList = sub ? sub.list.filter((t) => topicSelectable(topicById(t))).slice(0, S.config.maxChoices) : [];
   const baseSelf = selfBaseOf(sid);
   const cur = draftOf(sid);
   if (cur) return { list: cur.list.slice(), self: cur.self ? Object.assign({}, cur.self) : Object.assign({}, baseSelf) };
@@ -1287,9 +1377,9 @@ function draftEnsure(sid) {
 }
 function draftMatchesSubmission(sid, d) {
   const sub = S.submissions[sid]; const X = S.config.maxChoices;
-  const baseList = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, X) : [];
+  const baseList = sub ? sub.list.filter((t) => topicSelectable(topicById(t))).slice(0, X) : [];
   const baseSelf = selfBaseOf(sid);
-  const dList = d.list.filter((t) => !!topicById(t)).slice(0, X);
+  const dList = d.list.filter((t) => topicSelectable(topicById(t))).slice(0, X);
   const dSelf = d.self ? { on: !!d.self.on, title: String(d.self.title || ''), intro: String(d.self.intro || '') } : baseSelf;
   return JSON.stringify(dList) === JSON.stringify(baseList) && JSON.stringify(dSelf) === JSON.stringify(baseSelf);
 }
@@ -1301,7 +1391,7 @@ function saveDraft(sid, d) {
 function myPicks() {
   const sid = ui.curStudent; if (!sid || assignedOf(sid)) return [];
   const sub = S.submissions[sid];
-  const base = sub ? sub.list.filter((t) => !!topicById(t)).slice(0, S.config.maxChoices) : [];
+  const base = sub ? sub.list.filter((t) => topicSelectable(topicById(t))).slice(0, S.config.maxChoices) : [];
   if (isStudentLocked()) return base;
   const d = draftOf(sid);
   return d ? d.list : base;
@@ -1329,7 +1419,7 @@ function updateMySelf(mut, rerender) {
   if (rerender) render();
 }
 function remainingMap() {
-  const rem = {}; S.topics.forEach((t) => { rem[t.id] = t.quota; });
+  const rem = {}; S.topics.forEach((t) => { rem[t.id] = topicOpenQuota(t); });
   if (S.matching && isFresh()) {
     S.students.forEach((s) => { if (assignedOf(s.id)) return; const t = S.matching.assign[s.id]; if (t && rem[t] !== undefined) rem[t]--; });
   }
@@ -1592,7 +1682,7 @@ function guideHtml() {
         '<p><b>导师端（组织者）</b></p>' +
         '<ul class="g-list">' +
           '<li>总名额留 <b>10%–20% 余量</b>；X 设为 <b>3–5</b> 个，鼓励学生填满、留一个保底。</li>' +
-          '<li><b>已提前确定题目的学生</b>：在「学生」页点该生的图钉按钮直接「指定题目」，无需填报志愿、不占题目池名额、不参与志愿匹配，发布时与其他同学一并公布。</li>' +
+          '<li><b>已提前确定题目的学生</b>：在「学生」页点该生的图钉按钮，从已添加题目中搜索选择并「指定题目」；指定后无需填报志愿、不参与志愿匹配，所选题目占用 1 个名额，其他学生不可再选，发布时与其他同学一并公布。</li>' +
           '<li>先公布规则（优先规则、X、调剂办法），再开放填报——规则透明比"技术"更重要。</li>' +
           '<li>填报期间可关闭"实时热度"，避免学生跟风或恐慌性改志愿（概览 → 向学生展示实时热度）。</li>' +
           '<li>截止锁定后：运行匹配 → 查看三策略对比 → 处理未匹配学生 → 发布结果。</li>' +
@@ -1657,10 +1747,10 @@ function studentAssignCardHtml(asg, freshPub) {
       '<div class="asg-kicker">' + icon(isSelf ? 'spark' : 'pin', 14) + ' ' + (isSelf ? '自拟题目已通过导师审核' : '导师已为你指定题目') + '</div>' +
       '<h3 class="asg-title">' + esc(asg.title) + '</h3>' +
       (isSelf && asg.intro ? '<p class="asg-intro">' + esc(asg.intro) + '</p>' : '') +
-      (asg.mentor ? '<div class="asg-meta">' + icon('user', 14) + ' ' + esc(asg.mentor) + ' 老师</div>' : (isSelf ? '<div class="asg-meta">' + icon('check', 14) + ' 导师审核通过</div>' : '')) +
+      (asg.mentor ? '<div class="asg-meta">' + icon('user', 14) + ' ' + esc(asg.mentor) + ' 老师' + (asg.topicId ? ' · 题目编号 ' + esc(asg.topicId) : '') + '</div>' : (isSelf ? '<div class="asg-meta">' + icon('check', 14) + ' 导师审核通过</div>' : '')) +
       '<p class="asg-note">' + (isSelf
         ? '你自拟的题目已通过导师审核，确定为你的毕业设计题目；无需在选题大厅填报志愿，也不参与志愿匹配。'
-        : '你的毕业设计题目已由导师确定，无需在选题大厅填报志愿，也不参与志愿匹配。') +
+        : '你的毕业设计题目已由导师确定并关联到题目库，该题名额已为你占用，无需在选题大厅填报志愿，也不参与志愿匹配。') +
         (freshPub ? '最终结果已发布，可在「我的结果」查看。' : '最终结果发布后会显示在「我的结果」。') + '</p>' +
       (freshPub ? '<div class="btn-row" style="margin-top:12px"><button class="btn primary small" data-act="stuTab" data-tab="result">查看我的结果</button></div>' : '') +
     '</div></div>';
@@ -1705,22 +1795,26 @@ function studentTopicCardsHtml() {
   return list.map((t) => {
     const idx = picks.indexOf(t.id); const sel = idx >= 0;
     const first = hot.first[t.id] || 0, total = hot.total[t.id] || 0;
+    const open = topicOpenQuota(t); const closed = open <= 0;
     const full = picks.length >= X && !sel;
     let action;
     if (sel) {
       action = '<div class="pick-state"><span class="rank-pill">' + rankLabel(idx + 1) + '</span><button class="btn tiny ghost" data-act="removePick" data-id="' + esc(t.id) + '" ' + (locked ? 'disabled' : '') + '>移除</button></div>';
+    } else if (closed) {
+      action = '<button class="btn small ghost" disabled>已被指定 · 不可选</button>';
     } else {
       const dis = full || locked;
       action = '<button class="btn small ' + (dis ? 'ghost' : 'primary') + '" data-act="addPick" data-id="' + esc(t.id) + '" ' + (dis ? 'disabled' : '') + '>' + (locked ? '已锁定' : (full ? '志愿已满' : '＋ 加入志愿')) + '</button>';
     }
+    const quotaNote = closed ? ' · 已被导师指定，不可选' : (open < t.quota ? ' · 可报 ' + open + ' 人' : '');
     let hotHtml;
     if (S.config.showHot) {
-      hotHtml = '第一志愿 <b>' + first + '</b> 人' + (first > t.quota ? ' · <span class="over-txt">超额 ' + (first - t.quota) + '</span>' : '') + '<br><span>共 ' + total + ' 人意向 · 名额 ' + t.quota + '</span>';
+      hotHtml = '第一志愿 <b>' + first + '</b> 人' + (first > open ? ' · <span class="over-txt">超额 ' + (first - open) + '</span>' : '') + '<br><span>共 ' + total + ' 人意向 · 名额 ' + t.quota + quotaNote + '</span>';
     } else {
-      hotHtml = '<span>名额 ' + t.quota + ' 人 · 按志愿与优先规则录取</span>';
+      hotHtml = '<span>名额 ' + t.quota + ' 人' + (quotaNote ? ' · ' + quotaNote.replace(/^ · /, '') : ' · 按志愿与优先规则录取') + '</span>';
     }
-    return '<article class="topic-card ' + (sel ? 'selected' : '') + '">' +
-      '<div class="tc-top"><span class="tcode">' + esc(t.id) + '</span><span class="tag">' + esc(t.field || '未分类') + '</span><span class="tc-quota">名额 ' + t.quota + '</span></div>' +
+    return '<article class="topic-card ' + (sel ? 'selected ' : '') + (closed ? 'closed' : '') + '">' +
+      '<div class="tc-top"><span class="tcode">' + esc(t.id) + '</span><span class="tag">' + esc(t.field || '未分类') + '</span><span class="tc-quota">' + (closed ? '已指定' : '名额 ' + t.quota) + '</span></div>' +
       '<h3 class="tc-name">' + esc(t.name) + '</h3>' +
       '<div class="tc-mentor">' + icon('user', 14) + ' ' + esc(t.mentor || '—') + ' 老师</div>' +
       (t.intro ? '<p class="tc-intro">' + esc(t.intro) + '</p>' : '') +
@@ -1839,13 +1933,14 @@ function studentResultHtml(me, freshPub) {
         '<p>' + (isSelf ? '你自拟的题目已通过导师审核，确定为你的毕业设计题目；最终结果发布后会在这里显示。' : '题目已确定，无需填报志愿；最终结果发布后会在这里显示。') + '</p>' +
         '<div class="wait-list"><div><span>' + (isSelf ? '自拟题目' : '指定题目') + '</span><span>' + esc(asg.title) + '</span></div>' +
         (isSelf && asg.intro ? '<div><span>题目介绍</span><span>' + esc(asg.intro) + '</span></div>' : '') +
+        (!isSelf && asg.topicId ? '<div><span>题目编号</span><span>' + esc(asg.topicId) + '</span></div>' : '') +
         (asg.mentor ? '<div><span>指导教师</span><span>' + esc(asg.mentor) + '</span></div>' : '') + '</div>' +
         '</div></div>';
     }
     return '<div class="tab-body">' +
       '<section class="result-hero"><div class="rh-kicker">' + icon(isSelf ? 'spark' : 'award', 13) + ' ' + (isSelf ? '自拟题目 · 导师通过' : '导师指定题目') + '</div>' +
         '<h2 class="rh-title">' + esc(asg.title) + '</h2>' +
-        '<div class="rh-meta">' + (asg.mentor ? '<span>' + esc(asg.mentor) + ' 老师</span>' : '') + '<span>' + (isSelf ? '导师审核通过' : '导师直接指定') + '</span></div>' +
+        '<div class="rh-meta">' + (asg.topicId ? '<span>' + esc(asg.topicId) + '</span>' : '') + (asg.mentor ? '<span>' + esc(asg.mentor) + ' 老师</span>' : '') + '<span>' + (isSelf ? '导师审核通过' : '导师直接指定') + '</span></div>' +
         '<p class="rh-note">' + (isSelf ? '该题目由你自拟并经导师审核通过，不参与志愿匹配。' : '该题目由导师直接为你指定，不参与志愿匹配。') + '</p></section>' +
       (isSelf && asg.intro ? '<div class="card self-submitted ok" style="margin-top:12px"><div class="ss-head"><span class="ss-kicker">' + icon('edit', 12) + ' 题目介绍</span></div><p class="ss-intro">' + esc(asg.intro) + '</p></div>' : '') +
       '<div class="card" style="margin-top:12px"><div class="tiny-note" style="margin-top:0">结果由导师端于 ' + fmtDateTime(S.publishedAt) + ' 发布。如有疑问请联系指导教师或教务老师。</div></div>' +
@@ -1974,10 +2069,10 @@ function accountsHtml() {
 }
 
 function overviewHtml() {
-  const st = stageInfo(); const Q = quotaSum(); const N = S.students.length; const M = S.topics.length; const X = S.config.maxChoices;
+  const st = stageInfo(); const Q = quotaSum(); const Qopen = openQuotaSum(); const Qres = reservedQuotaSum(); const N = S.students.length; const M = S.topics.length; const X = S.config.maxChoices;
   const A = assignedCount(), Np = N - A;
   const mm = (st.fresh && Np > 0) ? matchingMetrics() : null;
-  const qDiff = Q - Np;
+  const qDiff = Qopen - Np;
   const steps = [
     { t: '设置题目名额', s: st.hasBase ? 'done' : 'active' },
     { t: '学生填报', s: (Np === 0 && N > 0) ? 'done' : ((st.fresh || S.config.locked) ? 'done' : (st.hasBase ? 'active' : 'todo')) },
@@ -2011,7 +2106,7 @@ function overviewHtml() {
       '<div class="stage-steps">' + stepsHtml + '</div></section>' +
     onboard +
     '<div class="kpi-grid" style="margin-top:10px;grid-template-columns:repeat(3,1fr)">' + kpis + '</div>' +
-    (A ? '<p class="tiny-note" style="margin:8px 4px 0">已确定题目 <b>' + A + '</b> 人（' + fixedMixText() + '；不占题目池名额、不参与志愿匹配）；其余 <b>' + Np + '</b> 人参与双选。<button class="btn link-link" data-act="adminTab" data-tab="students">去学生页管理指定 ' + icon('chevron', 12) + '</button></p>' : '') +
+    (A ? '<p class="tiny-note" style="margin:8px 4px 0">已确定题目 <b>' + A + '</b> 人（' + fixedMixText() + '；其中导师指定题目已关联题目库并占用 ' + Qres + ' 个名额，其他学生不可再选；自拟通过不占题目池名额）；其余 <b>' + Np + '</b> 人参与双选。<button class="btn link-link" data-act="adminTab" data-tab="students">去学生页管理指定 ' + icon('chevron', 12) + '</button></p>' : '') +
 
     '<div class="sec"><div class="sec-head"><div><h2>基本设置</h2><p>决定学生怎么填、同分怎么排</p></div></div>' +
       '<div class="card set-card">' +
@@ -2021,6 +2116,8 @@ function overviewHtml() {
           '<span class="switch"><input type="checkbox" data-change="toggleRequireFull" ' + (S.config.requireFull ? 'checked' : '') + '><span></span></span></label>' +
         '<label class="set-row"><div class="set-txt"><div class="set-title">向学生展示实时热度</div><div class="set-desc">显示每题「第一志愿人数 / 总意向人数」，可关闭以减少跟风</div></div>' +
           '<span class="switch"><input type="checkbox" data-change="toggleShowHot" ' + (S.config.showHot ? 'checked' : '') + '><span></span></span></label>' +
+        '<label class="set-row"><div class="set-txt"><div class="set-title">绩点打码隐藏</div><div class="set-desc">开启后，学生列表、调剂面板、指定题目弹窗中的绩点显示为 **.**，方便投屏或截图分享；编辑学生和导出文件仍保留真实绩点</div></div>' +
+          '<span class="switch"><input type="checkbox" data-change="toggleMaskScore" ' + (S.config.maskScore ? 'checked' : '') + '><span></span></span></label>' +
         '<label class="set-row"><div class="set-txt"><div class="set-title">同分与优先规则</div><div class="set-desc">某题申请超额时，用它决定谁被暂收；三种策略共用同一规则</div></div>' +
           '<select class="mini-select" data-change="setPriority">' + priorityOpts + '</select></label>' +
       '</div></div>' +
@@ -2046,25 +2143,27 @@ function overviewHtml() {
 /* ——— 题目管理 ——— */
 function topicAdminCard(t, hot) {
   const first = hot.first[t.id] || 0, total = hot.total[t.id] || 0;
-  const ratio = t.quota ? (total / t.quota).toFixed(1) : '0';
-  return '<article class="a-topic">' +
+  const assigned = topicAssignedCount(t.id); const open = topicOpenQuota(t);
+  const ratioBase = open > 0 ? open : 0;
+  const ratio = ratioBase ? (total / ratioBase).toFixed(1) : (total ? '—' : '0');
+  return '<article class="a-topic' + (open <= 0 ? ' closed' : '') + '">' +
     '<div class="at-head"><span class="tcode" style="margin-top:3px">' + esc(t.id) + '</span><h3>' + esc(t.name) + '</h3><span class="at-quota">' + t.quota + ' 人</span></div>' +
-    '<div class="at-meta"><b>' + esc(t.mentor || '未填导师') + '</b>' + (t.field ? ' · ' + esc(t.field) : '') + '</div>' +
+    '<div class="at-meta"><b>' + esc(t.mentor || '未填导师') + '</b>' + (t.field ? ' · ' + esc(t.field) : '') + (assigned ? ' · <span class="at-assigned">已指定 ' + assigned + ' 人，占用 ' + Math.min(assigned, t.quota) + ' 个名额' + (open <= 0 ? '（名额已满，学生不可选）' : '，还可报 ' + open + ' 人') + '</span>' : '') + '</div>' +
     (t.intro ? '<p class="at-intro">' + esc(t.intro) + '</p>' : '') +
-    '<div class="at-foot"><div class="at-stats">第一志愿 <b>' + first + '</b> 人' + (first > t.quota ? ' · <span class="over-txt">超额 ' + (first - t.quota) + '</span>' : '') + ' · 意向 <b>' + total + '</b> 人 · 报录比 <b>' + ratio + '</b> : 1</div>' +
+    '<div class="at-foot"><div class="at-stats">第一志愿 <b>' + first + '</b> 人' + (first > open ? ' · <span class="over-txt">超额 ' + (first - open) + '</span>' : '') + ' · 意向 <b>' + total + '</b> 人 · 报录比 <b>' + ratio + '</b> : 1</div>' +
     '<div class="at-actions"><button class="btn ghost" data-act="editTopic" data-id="' + esc(t.id) + '">编辑</button><button class="btn danger-ghost" data-act="delTopic" data-id="' + esc(t.id) + '">删除</button></div></div>' +
   '</article>';
 }
 function topicsHtml() {
   const Q = quotaSum(), N = S.students.length, M = S.topics.length; const hot = hotStats();
-  const A = assignedCount(), Np = N - A;
+  const A = assignedCount(), Np = N - A; const Qopen = openQuotaSum(), Qres = reservedQuotaSum();
   return '<div class="tab-body">' +
-    '<div class="sec-head" style="margin-top:4px"><div><h2>题目与名额</h2><p>共 ' + M + ' 个题目 · 总名额 ' + Q + ' 个' + (N ? ' · 学生 ' + N + ' 人' + (A ? '（已定题 ' + A + ' 人，待双选 ' + Np + ' 人）' : '') : '') + '</p></div></div>' +
+    '<div class="sec-head" style="margin-top:4px"><div><h2>题目与名额</h2><p>共 ' + M + ' 个题目 · 总名额 ' + Q + ' 个' + (Qres ? '（导师指定已占用 ' + Qres + ' 个，可报 ' + Qopen + ' 个）' : '') + (N ? ' · 学生 ' + N + ' 人' + (A ? '（已定题 ' + A + ' 人，待双选 ' + Np + ' 人）' : '') : '') + '</p></div></div>' +
     '<div class="btn-row" style="margin-bottom:10px">' +
       '<button class="btn primary small" data-act="addTopic">' + icon('plus', 15) + ' 新增题目</button>' +
       '<button class="btn ghost small" data-act="importTopics">' + icon('upload', 15) + ' 批量导入</button>' +
     '</div>' +
-    (Q < Np && Np > 0 ? '<div class="warn-card card" style="margin-bottom:10px"><div class="warn-title">' + icon('close', 15) + ' 名额不足</div><p>总名额 ' + Q + ' 个，少于待双选学生 ' + Np + ' 人，差额 ' + (Np - Q) + ' 个。可能出现学生无法匹配，请增加题目名额。</p></div>' : '') +
+    (Qopen < Np && Np > 0 ? '<div class="warn-card card" style="margin-bottom:10px"><div class="warn-title">' + icon('close', 15) + ' 名额不足</div><p>可报总名额 ' + Qopen + ' 个' + (Qres ? '（总名额 ' + Q + ' 个，已指定占用 ' + Qres + ' 个）' : '') + '，少于待双选学生 ' + Np + ' 人，差额 ' + (Np - Qopen) + ' 个。可能出现学生无法匹配，请增加题目名额。</p></div>' : '') +
     (!S.topics.length ? emptyBox('还没有题目', '点击「新增题目」或「批量导入」开始设置题目与名额') : S.topics.map((t) => topicAdminCard(t, hot)).join('')) +
   '</div>';
 }
@@ -2078,7 +2177,7 @@ function adminStudentListHtml() {
     if (ui.studentFilter === 'assigned' && !asg) return false;
     if (ui.studentFilter === 'sub' && (asg || !subSet.has(s.id))) return false;
     if (ui.studentFilter === 'unsub' && (asg || subSet.has(s.id))) return false;
-    if (q && (s.name + s.id + (s.cls || '') + (asg ? asg.title : '')).toLowerCase().indexOf(q) < 0) return false;
+    if (q && (s.name + s.id + (s.cls || '') + (asg ? asg.title + (asg.topicId || '') : '')).toLowerCase().indexOf(q) < 0) return false;
     return true;
   }).sort((a, b) => a.id < b.id ? -1 : 1);
   if (!S.students.length) return '<div style="padding:18px 0">' + emptyBox('还没有学生', '点击「新增学生」或「批量导入」添加名单') + '</div>';
@@ -2092,9 +2191,9 @@ function adminStudentListHtml() {
       '<span class="avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
       '<div class="sr-main"><div class="sr-name">' + esc(s.name) + chip + '</div>' +
       '<div class="sr-meta">' + esc(s.id) + (s.cls ? ' · <span class="sr-cls">' + esc(s.cls) + '</span>' : '') + '</div>' +
-      (asg ? '<div class="sr-assign' + (isSelfAsg ? ' self' : '') + '">' + icon(isSelfAsg ? 'spark' : 'pin', 11) + '<span>' + (isSelfAsg ? '<b>自拟题目</b> · ' : '') + esc(asg.title) + (asg.mentor ? ' · ' + esc(asg.mentor) + ' 老师' : (isSelfAsg ? ' · 导师审核通过' : '')) + '</span></div>' : '') +
+      (asg ? '<div class="sr-assign' + (isSelfAsg ? ' self' : '') + '">' + icon(isSelfAsg ? 'spark' : 'pin', 11) + '<span>' + (isSelfAsg ? '<b>自拟题目</b> · ' : (asg.topicId ? '<b>' + esc(asg.topicId) + '</b> · ' : '<b>未关联题目</b> · ')) + esc(asg.title) + (asg.mentor ? ' · ' + esc(asg.mentor) + ' 老师' : (isSelfAsg ? ' · 导师审核通过' : '')) + '</span></div>' : '') +
       '</div>' +
-      '<div class="sr-score"><b>' + Number(s.score).toFixed(2) + '</b><small>绩点</small></div>' +
+      '<div class="sr-score"><b>' + scoreText(s.score) + '</b><small>' + (S.config.maskScore ? '已隐藏' : '绩点') + '</small></div>' +
       '<div class="sr-acts">' + (isSelfAsg ? '' : '<button class="mini-icon pin ' + (asg ? 'on' : '') + '" data-act="assignStudent" data-id="' + esc(s.id) + '" aria-label="' + (asg ? '修改指定题目' : '指定题目') + '" title="' + (asg ? '修改指定题目' : '指定题目') + '">' + icon('pin', 15) + '</button>') +
       '<button class="mini-icon" data-act="resetStudentPwd" data-id="' + esc(s.id) + '" data-name="' + esc(s.name) + '" aria-label="重置密码" title="重置密码为初始密码">' + icon('key', 15) + '</button>' +
       '<button class="mini-icon" data-act="editStudent" data-id="' + esc(s.id) + '" aria-label="编辑" title="编辑">' + icon('edit', 15) + '</button>' +
@@ -2111,8 +2210,9 @@ function studentsHtml() {
       '<button class="btn primary small" data-act="addStudent">' + icon('plus', 15) + ' 新增学生</button>' +
       '<button class="btn ghost small" data-act="importStudents">' + icon('upload', 15) + ' 批量导入</button>' +
       '<button class="btn ghost small" data-act="exportAccounts">' + icon('download', 15) + ' 账号表</button>' +
+      '<button class="btn ghost small" data-act="toggleMaskScore">' + icon(S.config.maskScore ? 'eyeOff' : 'eye', 15) + ' ' + (S.config.maskScore ? '显示绩点' : '隐藏绩点') + '</button>' +
     '</div>' +
-    '<div class="assign-tip">' + icon('pin', 14) + '<span>题目已提前确定的学生：点该行右侧<b>图钉</b>按钮为其「<b>指定题目</b>」，指定后无需填报志愿、不占题目池名额、不参与志愿匹配。学生自己提交的<b>自拟题目</b>由导师在「填报」页审核，通过后同样不占名额、不参与匹配（本页显示绿色「自拟通过」）。</span></div>' +
+    '<div class="assign-tip">' + icon('pin', 14) + '<span>题目已提前确定的学生：点该行右侧<b>图钉</b>按钮为其「<b>指定题目</b>」，从已添加题目中搜索选择并关联。指定后无需填报志愿、不参与志愿匹配；<b>所选题目占用 1 个名额，其他学生不能再选</b>。取消指定或改选其他题目后名额自动恢复。学生自己提交的<b>自拟题目</b>由导师在「填报」页审核，通过后不占名额、不参与匹配（本页显示绿色「自拟通过」）。</span></div>' +
     '<div class="stu-tools"><div class="searchbar">' + icon('search', 17) + '<input id="adminStuSearch" type="search" placeholder="搜索姓名 / 学号 / 班级 / 指定题目" value="' + esc(ui.adminSearch || '') + '" autocomplete="off"></div></div>' +
     '<div class="field-chips" style="padding-top:0">' +
       '<button class="fchip ' + (ui.studentFilter === 'all' ? 'on' : '') + '" data-act="stuFilter" data-f="all">全部 ' + total + '</button>' +
@@ -2181,12 +2281,13 @@ function subsHtml() {
   const topicsSorted = S.topics.slice().sort((a, b) => ((hot.first[b.id] || 0) - (hot.first[a.id] || 0)) || ((hot.total[b.id] || 0) - (hot.total[a.id] || 0)));
   const heatHtml = topicsSorted.map((t) => {
     const first = hot.first[t.id] || 0, total = hot.total[t.id] || 0;
-    const max = Math.max(t.quota, first, 1);
+    const open = topicOpenQuota(t); const assigned = topicAssignedCount(t.id);
+    const max = Math.max(open || 1, first, 1);
     const width = first ? Math.max(4, Math.round(first / max * 100)) : 0;
     return '<div class="heat-row">' +
-      '<div class="heat-top"><span class="heat-name"><span class="tcode">' + esc(t.id) + '</span>' + esc(t.name) + '</span><span class="heat-q">名额 ' + t.quota + '</span></div>' +
-      '<div class="bar ' + (first > t.quota ? 'warn' : '') + '"><i style="width:' + width + '%"></i></div>' +
-      '<div class="heat-meta"><span>第一志愿 <b>' + first + '</b> 人' + (first > t.quota ? ' <span class="hot-over">· 超额 ' + (first - t.quota) + '</span>' : '') + '</span><span>总意向 <b>' + total + '</b> 人</span><span>报录比 <b>' + (t.quota ? (total / t.quota).toFixed(1) : '—') + '</b> : 1</span></div>' +
+      '<div class="heat-top"><span class="heat-name"><span class="tcode">' + esc(t.id) + '</span>' + esc(t.name) + '</span><span class="heat-q">名额 ' + t.quota + (assigned ? ' · 已指定 ' + assigned : '') + '</span></div>' +
+      '<div class="bar ' + (first > open ? 'warn' : '') + '"><i style="width:' + width + '%"></i></div>' +
+      '<div class="heat-meta"><span>第一志愿 <b>' + first + '</b> 人' + (first > open ? ' <span class="hot-over">· 超额 ' + (first - open) + '</span>' : '') + '</span><span>总意向 <b>' + total + '</b> 人</span><span>报录比 <b>' + (open ? (total / open).toFixed(1) : (total ? '—' : '0')) + '</b> : 1</span></div>' +
     '</div>';
   }).join('');
   const progPct = N ? Math.round(subN / N * 100) : 100;
@@ -2256,7 +2357,7 @@ function adjustPanelHtml(m) {
     const why = sf ? '自拟题目待导师审核' : (sub ? '所填志愿均落选' : '未提交志愿');
     const selfIntro = sf ? (sf.intro.length > 46 ? sf.intro.slice(0, 46) + '…' : sf.intro) : '';
     const opts = remTotal ? S.topics.filter((t) => rem[t.id] > 0).map((t) => '<option value="' + esc(t.id) + '">' + esc(t.id) + ' ' + esc(t.name.length > 9 ? t.name.slice(0, 9) + '…' : t.name) + '（余 ' + rem[t.id] + '）</option>').join('') : '';
-    return '<div class="adjust-row"><div class="adj-who"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + ' · 绩点 ' + Number(s.score).toFixed(2) + '</span><em>' + why + '</em>' +
+    return '<div class="adjust-row"><div class="adj-who"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + ' · 绩点 ' + scoreText(s.score) + '</span><em>' + why + '</em>' +
         (sf ? '<div class="adj-self">自拟：<b>' + esc(sf.title) + '</b>' + (selfIntro ? '（' + esc(selfIntro) + '）' : '') + '</div>' : '') + '</div>' +
       '<div class="adj-act">' + (sf ? '<button class="btn tiny primary" data-act="approveSelf" data-id="' + esc(s.id) + '">通过自拟</button>' : '') + (remTotal
         ? '<select data-adjust="' + esc(s.id) + '"><option value="">调剂到…</option>' + opts + '</select><button class="btn tiny primary" data-act="adjustStudent" data-sid="' + esc(s.id) + '">调剂</button>'
@@ -2276,7 +2377,7 @@ function resultByStudentHtml(m) {
         to = '<b>自拟</b>' + esc(asg.title) + '<small>学生自拟 · 导师审核通过，不参与志愿匹配</small>';
       } else {
         badge = '<span class="chip amber">导师指定</span>';
-        to = '<b>指定</b>' + esc(asg.title) + '<small>' + (asg.mentor ? esc(asg.mentor) + ' 老师 · ' : '') + '导师直接指定，不参与志愿匹配</small>';
+        to = '<b>' + (asg.topicId ? esc(asg.topicId) : '指定') + '</b>' + esc(asg.title) + '<small>' + (asg.mentor ? esc(asg.mentor) + ' 老师 · ' : '') + '导师直接指定，占用该题名额，不参与志愿匹配</small>';
       }
     } else {
       const tid = S.matching.assign[s.id]; const t = tid ? topicById(tid) : null; const k = m.ranks[s.id];
@@ -2292,11 +2393,13 @@ function resultByStudentHtml(m) {
 function resultByTopicHtml(m) {
   const adj = S.matching.adjusted || {};
   const mentorList = S.students.filter((s) => !!mentorAssignedOf(s.id)).sort((a, b) => a.id < b.id ? -1 : 1);
+  const linkedMentor = mentorList.filter((s) => { const a = mentorAssignedOf(s.id); return !!(a && a.topicId && topicById(a.topicId)); });
+  const unlinkedMentor = mentorList.filter((s) => { const a = mentorAssignedOf(s.id); return !(a && a.topicId && topicById(a.topicId)); });
   const selfList = S.students.filter((s) => !mentorAssignedOf(s.id) && !!selfApprovedOf(s.id)).sort((a, b) => a.id < b.id ? -1 : 1);
-  const asgHtml = mentorList.length
-    ? '<div class="res-topic"><div class="rt-head"><div><span class="tcode">指定</span> <b>导师直接指定题目</b></div>' +
-      '<span class="rt-count" style="color:var(--gold);background:var(--gold-soft)">' + mentorList.length + ' 人</span></div>' +
-      '<div class="rt-students">' + mentorList.map((s) => { const a = mentorAssignedOf(s.id); return '<span class="stu-chip asg"><b>' + esc(s.name) + '</b> ' + esc(a.title) + '<i>' + esc(a.mentor || '导师') + '</i></span>'; }).join('') + '</div></div>'
+  const asgHtml = unlinkedMentor.length
+    ? '<div class="res-topic"><div class="rt-head"><div><span class="tcode">指定</span> <b>导师直接指定（未关联题目）</b></div>' +
+      '<span class="rt-count" style="color:var(--gold);background:var(--gold-soft)">' + unlinkedMentor.length + ' 人</span></div>' +
+      '<div class="rt-students">' + unlinkedMentor.map((s) => { const a = mentorAssignedOf(s.id); return '<span class="stu-chip asg"><b>' + esc(s.name) + '</b> ' + esc(a.title) + '<i>' + esc(a.mentor || '导师') + '</i></span>'; }).join('') + '</div></div>'
     : '';
   const selfHtml = selfList.length
     ? '<div class="res-topic"><div class="rt-head"><div><span class="tcode">自拟</span> <b>学生自拟题目（导师通过）</b></div>' +
@@ -2306,11 +2409,14 @@ function resultByTopicHtml(m) {
   return '<div class="res-list">' + S.topics.map((t) => {
     const adm = S.students.filter((s) => !assignedOf(s.id) && S.matching.assign[s.id] === t.id).map((s) => ({ s: s, k: adj[s.id] ? null : m.ranks[s.id] }))
       .sort((a, b) => ((a.k || 99) - (b.k || 99)) || (a.s.id < b.s.id ? -1 : 1));
-    const chips = adm.length
-      ? adm.map((x) => '<span class="stu-chip ' + (x.k ? '' : 'adj') + '">' + esc(x.s.name) + '<i>' + (x.k ? rankLabel(x.k) : '调剂') + '</i></span>').join('')
+    const assigned = linkedMentor.filter((s) => { const a = mentorAssignedOf(s.id); return a && a.topicId === t.id; });
+    const total = adm.length + assigned.length;
+    const chips = (assigned.length || adm.length)
+      ? assigned.map((s) => '<span class="stu-chip asg"><b>' + esc(s.name) + '</b><i>导师指定</i></span>').join('') +
+        adm.map((x) => '<span class="stu-chip ' + (x.k ? '' : 'adj') + '">' + esc(x.s.name) + '<i>' + (x.k ? rankLabel(x.k) : '调剂') + '</i></span>').join('')
       : '<span class="muted" style="font-size:11.5px">暂无录取</span>';
     return '<div class="res-topic"><div class="rt-head"><div><span class="tcode">' + esc(t.id) + '</span> <b>' + esc(t.name) + '</b></div>' +
-      '<span class="rt-count ' + (adm.length < t.quota ? 'short' : '') + '">已录 ' + adm.length + '/' + t.quota + '</span></div>' +
+      '<span class="rt-count ' + (total < t.quota ? 'short' : '') + '">已录 ' + total + '/' + t.quota + (assigned.length ? '（含指定 ' + assigned.length + ' 人）' : '') + '</span></div>' +
       '<div class="rt-students">' + chips + '</div></div>';
   }).join('') + asgHtml + selfHtml + '</div>';
 }
@@ -2360,7 +2466,7 @@ function matchHtml() {
   let html = '<div class="tab-body">' +
     '<div class="sec-head" style="margin-top:4px"><div><h2>智能匹配</h2><p>对比策略 → 运行匹配 → 处理未匹配 → 发布结果</p></div>' +
     '<button class="btn ghost tiny" data-act="goGuide">' + icon('book', 14) + ' 规则说明</button></div>' +
-    (A ? '<div class="assign-tip" style="margin-bottom:10px">' + icon('pin', 14) + '<span>已定题 <b>' + A + '</b> 人（' + fixedMixText() + '；不占题目池名额、不参与匹配）；其余 <b>' + Np + '</b> 人参与志愿匹配。导师指定名单见「学生」页，自拟题目审核见「填报」页，结果见下方「按学生看 / 按题目看」。</span></div>' : '') +
+    (A ? '<div class="assign-tip" style="margin-bottom:10px">' + icon('pin', 14) + '<span>已定题 <b>' + A + '</b> 人（' + fixedMixText() + '）；其中导师指定已关联题目并占用 ' + reservedQuotaSum() + ' 个名额，其他学生不可再选；自拟通过不占题目池名额、均不参与志愿匹配。其余 <b>' + Np + '</b> 人参与志愿匹配。导师指定名单见「学生」页，自拟题目审核见「填报」页，结果见下方「按学生看 / 按题目看」。</span></div>' : '') +
     '<div class="sec-title" style="font-size:14.5px;margin:2px 2px 8px">① 选择策略</div>' + stratPickerHtml() +
     '<div style="margin-top:10px"><button class="btn primary big" data-act="runMatch" ' + (hasData ? '' : 'disabled') + '>' + icon('spark', 17) + ' ' + (S.matching && fresh ? '重新运行' : '运行') + '「' + STRATS[ui.matchStrategy].name + '」</button></div>';
   if (allAssigned) html += '<p class="tiny-note" style="text-align:center">全部学生题目均已确定（' + fixedMixText() + '），无需运行匹配，直接在最下方「发布最终结果」即可。</p>';
@@ -2406,16 +2512,96 @@ function studentModalHtml(s) {
       '<div class="sheet-actions"><button type="button" class="btn ghost" data-act="closeModal">取消</button><button type="submit" class="btn primary">' + (s ? '保存修改' : '添加学生') + '</button></div>' +
     '</form></div></div>';
 }
+function assignTopicStatus(t, sid) {
+  const used = topicAssignedCount(t.id);
+  const raw = mentorAssignedOf(sid);
+  const isCur = !!(raw && raw.topicId === t.id);
+  const othersUsed = Math.max(0, used - (isCur ? 1 : 0));
+  if (isCur) return { ok: true, tag: '当前', cls: 'cur' };
+  if (othersUsed < (Number(t.quota) || 0)) return { ok: true, tag: '可指定', cls: 'ok' };
+  return { ok: false, tag: '已满', cls: 'full' };
+}
+function assignTopicOptionsHtml(sid, q, field, onlyOpen, selectedTid) {
+  if (!S.topics.length) return '<div class="tp-empty">还没有题目，请先到「题目」页添加题目</div>';
+  const qlow = String(q || '').trim().toLowerCase();
+  const list = S.topics.filter((t) => {
+    if (field !== 'all' && t.field !== field) return false;
+    const st = assignTopicStatus(t, sid);
+    if (onlyOpen && !st.ok) return false;
+    if (qlow && (t.id + ' ' + t.name + ' ' + (t.mentor || '') + ' ' + (t.field || '')).toLowerCase().indexOf(qlow) < 0) return false;
+    return true;
+  });
+  if (!list.length) return '<div class="tp-empty">没有符合条件的题目，请调整搜索或筛选条件</div>';
+  return list.map((t) => {
+    const st = assignTopicStatus(t, sid);
+    const used = topicAssignedCount(t.id);
+    const sel = selectedTid === t.id;
+    const quotaTxt = st.cls === 'cur' ? ('已指定给该生 · 名额 ' + t.quota + ' 人')
+      : (st.ok ? ('可指定 · 名额 ' + t.quota + ' 人' + (used ? ' · 已指定 ' + used + ' 人' : ''))
+        : ('名额已满（已指定 ' + used + '/' + t.quota + '）'));
+    return '<button type="button" class="tp-opt' + (sel ? ' selected' : '') + '" data-act="assignPickTopic" data-id="' + esc(t.id) + '" ' + (st.ok ? '' : 'disabled') + '>' +
+      '<span class="tcode">' + esc(t.id) + '</span>' +
+      '<span class="tp-opt-main"><span class="tp-opt-name">' + esc(t.name) + '</span>' +
+      '<span class="tp-opt-meta">' + esc(t.mentor || '未填导师') + ' 老师' + (t.field ? ' · ' + esc(t.field) : '') + ' · ' + esc(quotaTxt) + '</span></span>' +
+      '<span class="tp-opt-state ' + st.cls + '">' + st.tag + '</span></button>';
+  }).join('');
+}
+function assignSelectedHtml(tid, sid) {
+  const t = tid ? topicById(tid) : null;
+  if (!t) return '<div class="tp-picked empty">尚未选择题目，请从上方列表中选择一道已添加的题目</div>';
+  return '<div class="tp-picked"><span class="tp-picked-ic">' + icon('check', 14) + '</span><div class="tp-picked-main"><div class="tp-picked-name">' + esc(t.id) + ' · ' + esc(t.name) + '</div>' +
+    '<div class="tp-picked-meta">' + esc(t.mentor || '—') + ' 老师' + (t.field ? ' · ' + esc(t.field) : '') + ' · 名额 ' + t.quota + ' 人</div></div></div>';
+}
+function refreshAssignTopicList() {
+  const list = document.getElementById('assignTopicList'); if (!list) return;
+  const form = list.closest('form'); if (!form) return;
+  const sidEl = form.querySelector('[name="sid"]');
+  const sid = String(sidEl && sidEl.value || '');
+  const hidden = document.getElementById('assignTopicId');
+  const qEl = document.getElementById('assignSearch');
+  const fieldEl = document.getElementById('assignField');
+  const onlyEl = document.getElementById('assignOnlyOpen');
+  list.innerHTML = assignTopicOptionsHtml(sid, qEl ? qEl.value : '', fieldEl ? fieldEl.value : 'all', !!(onlyEl && onlyEl.checked), hidden ? hidden.value : '');
+}
+function syncAssignSelection() {
+  const hidden = document.getElementById('assignTopicId'); if (!hidden) return;
+  const form = hidden.closest('form'); if (!form) return;
+  const sidEl = form.querySelector('[name="sid"]');
+  const sid = String(sidEl && sidEl.value || '');
+  const tid = hidden.value || '';
+  const list = document.getElementById('assignTopicList');
+  if (list) list.querySelectorAll('.tp-opt').forEach((b) => b.classList.toggle('selected', b.dataset.id === tid));
+  const box = document.getElementById('assignSelected');
+  if (box) box.innerHTML = assignSelectedHtml(tid, sid);
+}
 function assignModalHtml(s) {
   const a = assignedOf(s.id);
-  return '<div class="overlay"><div class="backdrop" data-act="closeModal"></div><div class="sheet">' +
+  const raw = mentorAssignedOf(s.id);
+  const curTid = raw && raw.topicId && topicById(raw.topicId) ? raw.topicId : '';
+  const legacyUnlinked = !!(a && a.source === 'mentor' && !curTid);
+  const fields = []; S.topics.forEach((t) => { if (t.field && fields.indexOf(t.field) < 0) fields.push(t.field); });
+  const fieldOpts = '<option value="all">全部方向</option>' + fields.map((f) => '<option value="' + esc(f) + '">' + esc(f) + '</option>').join('');
+  return '<div class="overlay"><div class="backdrop" data-act="closeModal"></div><div class="sheet assign-sheet">' +
     '<div class="sheet-head"><h3>' + (a ? '修改指定题目' : '指定题目') + '</h3><button class="icon-btn" data-act="closeModal" aria-label="关闭">' + icon('close', 16) + '</button></div>' +
     '<form class="form" data-form="assign">' +
       '<input type="hidden" name="sid" value="' + esc(s.id) + '">' +
-      '<div class="assign-who"><span class="avatar">' + esc(s.name.slice(0, 1)) + '</span><div class="sr-main"><div class="sr-name">' + esc(s.name) + (s.cls ? '<span class="chip gray">' + esc(s.cls) + '</span>' : '') + '</div><div class="sr-meta">' + esc(s.id) + ' · 绩点 ' + Number(s.score).toFixed(2) + '</div></div></div>' +
-      '<label class="field"><span>题目名称 <i>*</i></span><input class="input" name="title" required maxlength="80" value="' + (a ? esc(a.title) : '') + '" placeholder="导师为该生确定的毕设题目"></label>' +
-      '<label class="field"><span>指导教师</span><input class="input" name="mentor" maxlength="20" value="' + (a ? esc(a.mentor || '') : '') + '" placeholder="例：王文通"></label>' +
-      '<p class="form-tip">指定后，该生<b>无需填报志愿</b>，<b>不占用题目池名额</b>，也不参与志愿匹配；最终结果发布时随其他同学一并公布，学生端可见。' + (a ? '' : '若该生已提交志愿，指定后其志愿会自动清除。') + '</p>' +
+      '<input type="hidden" name="topicId" id="assignTopicId" value="' + esc(curTid) + '">' +
+      '<div class="assign-who"><span class="avatar">' + esc(s.name.slice(0, 1)) + '</span><div class="sr-main"><div class="sr-name">' + esc(s.name) + (s.cls ? '<span class="chip gray">' + esc(s.cls) + '</span>' : '') + '</div><div class="sr-meta">' + esc(s.id) + ' · 绩点 ' + scoreText(s.score) + '</div></div></div>' +
+      (legacyUnlinked ? '<div class="tp-legacy">' + icon('info', 14) + '<span>该生原指定记录尚未关联题目库，请从下方选择一道已添加的题目并保存。</span></div>' : '') +
+      '<div class="field"><span>选择已添加的题目 <i>*</i></span>' +
+        '<div class="topic-picker">' +
+          '<div class="tp-controls">' +
+            '<div class="tp-search">' + icon('search', 15) + '<input id="assignSearch" type="search" placeholder="搜索题目名称 / 编号 / 导师 / 方向" autocomplete="off"></div>' +
+            '<div class="tp-filter-row">' +
+              '<select id="assignField" class="tp-field" aria-label="按方向筛选">' + fieldOpts + '</select>' +
+              '<label class="tp-check"><input id="assignOnlyOpen" type="checkbox"><span>仅看可指定</span></label>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tp-list" id="assignTopicList">' + assignTopicOptionsHtml(s.id, '', 'all', false, curTid) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="assignSelected" class="assign-selected">' + assignSelectedHtml(curTid, s.id) + '</div>' +
+      '<p class="form-tip">指定后，该生<b>无需填报志愿</b>，也不参与志愿匹配；所选题目会<b>占用 1 个名额</b>，名额满后其他学生不能再选择。改选其他题目或取消指定后，原题名额自动恢复。' + (a ? '' : '若该生已提交志愿，指定后其志愿会自动清除。') + '</p>' +
       '<div class="sheet-actions">' + (a ? '<button type="button" class="btn danger-ghost" data-act="assignClear" data-id="' + esc(s.id) + '" data-name="' + esc(s.name) + '">取消指定</button>' : '') + '<button type="button" class="btn ghost" data-act="closeModal">取消</button><button type="submit" class="btn primary">' + (a ? '保存修改' : '确认指定') + '</button></div>' +
     '</form></div></div>';
 }
@@ -2879,7 +3065,7 @@ function exportSubsCsv() {
     if (asg) {
       const cells = [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), '已指定', ''];
       for (let i = 0; i < X; i++) cells.push('');
-      cells.push(asg.title + (asg.mentor ? '（' + asg.mentor + '）' : ''), '', '', '');
+      cells.push((asg.topicId ? asg.topicId + ' ' : '') + asg.title + (asg.mentor ? '（' + asg.mentor + '）' : ''), '', '', '');
       return cells;
     }
     const sub = S.submissions[s.id];
@@ -2906,7 +3092,8 @@ function exportResultCsv() {
     const asg = assignedOf(s.id);
     if (asg) {
       if (asg.source === 'self') return [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), asg.title, asg.mentor || '', '', '自拟题目', '自拟通过', '自拟题目导师通过'];
-      return [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), asg.title, asg.mentor || '', '', '导师指定', '导师指定', '导师直接指定'];
+      const at = asg.topicId ? topicById(asg.topicId) : null;
+      return [s.id, s.name, s.cls || '', Number(s.score).toFixed(2), (asg.topicId ? asg.topicId + ' ' : '') + asg.title, asg.mentor || '', at ? (at.field || '') : '', '导师指定', '导师指定', '导师直接指定（占用题目名额）'];
     }
     const tid = S.matching.assign[s.id]; const t = tid ? topicById(tid) : null; const k = m ? m.ranks[s.id] : null;
     const how = t ? (adj[s.id] ? '调剂' : '志愿录取') : '未匹配';
@@ -2930,7 +3117,7 @@ function buildPublishText() {
     const asg = assignedOf(s.id);
     if (asg) {
       if (asg.source === 'self') { lines.push(s.id + ' ' + s.name + '：' + asg.title + ' · 自拟题目（导师审核通过）'); return; }
-      lines.push(s.id + ' ' + s.name + '：' + asg.title + (asg.mentor ? '（' + asg.mentor + '）' : '') + ' · 导师指定'); return;
+      lines.push(s.id + ' ' + s.name + '：' + (asg.topicId ? asg.topicId + ' ' : '') + asg.title + (asg.mentor ? '（' + asg.mentor + '）' : '') + ' · 导师指定'); return;
     }
     const tid = S.matching ? S.matching.assign[s.id] : null; const t = tid ? topicById(tid) : null; const k = m ? m.ranks[s.id] : null;
     if (!t) { lines.push(s.id + ' ' + s.name + '：未匹配（待调剂）'); return; }
@@ -3006,7 +3193,8 @@ function handleAction(act, d, el) {
     case 'addPick': {
       if (assignedOf(ui.curStudent)) return toast('你已被导师指定题目，无需填报志愿');
       if (isStudentLocked()) return toast('填报已截止，不能再修改志愿');
-      const tid = d.id; if (!topicById(tid)) return;
+      const tid = d.id; const t = topicById(tid); if (!t) return;
+      if (!topicSelectable(t)) return toast('该题目已被导师指定，名额已满，不能选择');
       const picks = myPicks();
       if (picks.indexOf(tid) >= 0) return;
       if (picks.length >= S.config.maxChoices) return toast('最多填报 ' + S.config.maxChoices + ' 个志愿，请先移除或调整');
@@ -3087,10 +3275,13 @@ function handleAction(act, d, el) {
     case 'xMinus': setMaxChoices(S.config.maxChoices - 1); break;
     case 'xPlus': setMaxChoices(S.config.maxChoices + 1); break;
     case 'stuFilter': ui.studentFilter = d.f || 'all'; render(); break;
+    case 'toggleMaskScore': S.config.maskScore = !S.config.maskScore; commit(); render(); toast(S.config.maskScore ? '绩点已打码隐藏（**.**）' : '已恢复显示真实绩点'); break;
     case 'addTopic': ui.modal = { type: 'topic', topic: null }; renderModal(); break;
     case 'editTopic': { const t = topicById(d.id); if (!t) return; ui.modal = { type: 'topic', topic: t }; renderModal(); break; }
     case 'delTopic': {
       const t = topicById(d.id); if (!t) return;
+      const linked = assignmentsOfTopic(t.id);
+      if (linked.length) return toast('该题已指定给 ' + linked.map((s) => s.name).join('、') + '，请先在「学生」页取消指定或改选其他题目');
       let users = 0;
       S.students.forEach((s) => { const sub = S.submissions[s.id]; if (sub && sub.list.indexOf(t.id) >= 0) users++; });
       openConfirm({
@@ -3119,17 +3310,27 @@ function handleAction(act, d, el) {
     case 'addStudent': ui.modal = { type: 'student', student: null }; renderModal(); break;
     case 'editStudent': { const s = studentById(d.id); if (!s) return; ui.modal = { type: 'student', student: s }; renderModal(); break; }
     case 'assignStudent': { const s = studentById(d.id); if (!s) return; ui.modal = { type: 'assign', student: s }; renderModal(); break; }
+    case 'assignPickTopic': {
+      const t = topicById(d.id); if (!t) return;
+      const hidden = document.getElementById('assignTopicId'); if (!hidden) return;
+      const form = hidden.closest('form'); const sidEl = form ? form.querySelector('[name="sid"]') : null;
+      const sid = String(sidEl && sidEl.value || '');
+      const st = assignTopicStatus(t, sid);
+      if (!st.ok) return toast('该题目名额已满，不能指定');
+      hidden.value = t.id; syncAssignSelection();
+      break;
+    }
     case 'assignClear': {
       const s = studentById(d.id); if (!s) return;
       openConfirm({
         title: '取消「' + s.name + '」的指定题目？',
-        html: '取消后该生恢复为普通待双选学生，需要自行填报志愿并参与匹配。' + (S.config.published ? '当前已发布的结果会随之撤回，需要重新发布。' : ''),
+        html: '取消后该生恢复为普通待双选学生，需要自行填报志愿并参与匹配；原指定题目占用的名额同时释放，其他学生可选择。' + (S.config.published ? '当前已发布的结果会随之撤回，需要重新发布。' : ''),
         okText: '取消指定', danger: true,
         onOk: function () {
           if (S.assignments) delete S.assignments[d.id];
           ui.modal = null; renderModal();
           const u = commit(); cmpCache = { key: null, val: null }; render();
-          toast(u ? '已取消指定，已发布结果被撤回' : '已取消指定：' + s.name + ' 恢复为待双选学生');
+          toast(u ? '已取消指定，原题名额已释放，已发布结果被撤回' : '已取消指定：' + s.name + ' 恢复为待双选学生，原题名额已释放');
         }
       });
       break;
@@ -3213,6 +3414,7 @@ function handleChange(el) {
   const ch = el.dataset.change;
   if (ch === 'toggleRequireFull') { S.config.requireFull = !!el.checked; commit(); render(); toast(el.checked ? '已开启：学生必须填满全部志愿' : '已关闭：允许少填志愿'); }
   else if (ch === 'toggleShowHot') { S.config.showHot = !!el.checked; commit(); render(); toast(el.checked ? '学生端将显示实时热度' : '学生端已隐藏实时热度'); }
+  else if (ch === 'toggleMaskScore') { S.config.maskScore = !!el.checked; commit(); render(); toast(el.checked ? '绩点已打码隐藏（**.**）' : '已恢复显示真实绩点'); }
   else if (ch === 'setPriority') { S.config.priority = el.value; const u = commit(); render(); toast(u ? '优先规则已更新；数据变更导致已发布结果被撤回' : '优先规则已更新为：' + PRIORITY_LABEL[S.config.priority]); }
   else if (ch === 'toggleLock') onToggleLock(el);
   else if (ch === 'togglePublish') onTogglePublish(el);
@@ -3246,8 +3448,21 @@ function handleFormSubmit(form) {
     if (!name) return toast('请填写题目名称');
     if (!mentor) return toast('请填写指导教师');
     if (!(quota >= 1 && quota <= 30)) return toast('名额需为 1–30 的整数');
+    if (tid) {
+      const t = topicById(tid); if (!t) return toast('题目不存在');
+      const used = topicAssignedCount(tid);
+      if (quota < used) return toast('该题已指定 ' + used + ' 名学生，名额不能小于 ' + used);
+    }
     let msg;
-    if (tid) { const t = topicById(tid); if (!t) return toast('题目不存在'); Object.assign(t, { name: name, mentor: mentor, quota: quota, field: field, intro: intro }); msg = '题目已更新'; }
+    if (tid) {
+      const t = topicById(tid);
+      Object.assign(t, { name: name, mentor: mentor, quota: quota, field: field, intro: intro });
+      Object.keys(S.assignments || {}).forEach((sid) => {
+        const a = S.assignments[sid];
+        if (a && a.topicId === tid) { a.title = name.slice(0, 120); a.mentor = mentor.slice(0, 40); }
+      });
+      msg = '题目已更新';
+    }
     else { S.topics.push({ id: genTopicId(), name: name, mentor: mentor, quota: quota, field: field, intro: intro }); msg = '题目已添加'; }
     ui.modal = null; renderModal();
     const u = commit(); render(); toast(u ? msg + '；数据变更导致已发布结果被撤回' : msg);
@@ -3267,15 +3482,39 @@ function handleFormSubmit(form) {
     const u = commit(); render(); toast(u ? msg + '；数据变更导致已发布结果被撤回' : msg);
   } else if (kind === 'assign') {
     const sid = str('sid'); const s = studentById(sid); if (!s) return toast('学生不存在');
-    const title = str('title'); const mentor = str('mentor');
-    if (!title) return toast('请填写题目名称');
+    const topicId = str('topicId'); const t = topicById(topicId);
+    if (!t) return toast('请从列表中选择一道已添加的题目');
+    const st = assignTopicStatus(t, sid);
+    if (!st.ok) return toast('该题目名额已满，不能指定');
     if (!S.assignments) S.assignments = {};
     const had = !!mentorAssignedOf(sid);
-    S.assignments[sid] = { title: title.slice(0, 120), mentor: mentor.slice(0, 40) };
+    const prevRaw = S.assignments[sid] || null;
+    S.assignments[sid] = { topicId: t.id, title: t.name.slice(0, 120), mentor: (t.mentor || '').slice(0, 40) };
     delete S.submissions[sid]; if (S.drafts) delete S.drafts[sid];
+    // 指定后若该题名额已满，自动清理其他学生对该题的普通志愿，避免继续选择已被指定的题目
+    let removed = 0;
+    if (topicOpenQuota(t) <= 0) {
+      S.students.forEach((x) => {
+        if (x.id === sid) return;
+        const sub = S.submissions[x.id];
+        if (sub && Array.isArray(sub.list) && sub.list.indexOf(t.id) >= 0) {
+          sub.list = sub.list.filter((id) => id !== t.id);
+          removed++;
+          if (!sub.list.length && !hasSelfObj(sub)) delete S.submissions[x.id];
+        }
+        if (S.drafts && S.drafts[x.id]) {
+          const dr = draftOf(x.id);
+          if (dr && dr.list.indexOf(t.id) >= 0) {
+            dr.list = dr.list.filter((id) => id !== t.id); removed++;
+            if (dr.list.length || dr.self) S.drafts[x.id] = dr; else delete S.drafts[x.id];
+          } else if (!dr) delete S.drafts[x.id];
+        }
+      });
+    }
     ui.modal = null; renderModal();
     const u = commit(); cmpCache = { key: null, val: null }; render();
-    toast((had ? '已更新指定题目' : '已为 ' + s.name + ' 指定题目') + (u ? '；数据变化导致已发布结果被撤回' : ''));
+    const changeNote = prevRaw && prevRaw.topicId && prevRaw.topicId !== t.id ? '（原题名额已释放）' : '';
+    toast((had ? '已更新指定题目' : '已为 ' + s.name + ' 指定题目') + '：' + t.id + ' ' + t.name + changeNote + (removed ? '；已移除其他学生对该题的 ' + removed + ' 条志愿' : '') + (u ? '；数据变化导致已发布结果被撤回' : ''));
   } else if (kind === 'import') {
     const impKind = form.dataset.kind;
     const lines = String(fd.get('text') || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
@@ -3319,6 +3558,7 @@ document.addEventListener('click', function (e) {
   try { handleAction(act, el.dataset, el); } catch (err) { console.error(err); toast('操作失败：' + (err && err.message ? err.message : err)); }
 });
 document.addEventListener('change', function (e) {
+  if (e.target && (e.target.id === 'assignField' || e.target.id === 'assignOnlyOpen')) { refreshAssignTopicList(); return; }
   const el = e.target && e.target.closest ? e.target.closest('[data-change]') : null;
   if (el) { try { handleChange(el); } catch (err) { console.error(err); toast('操作失败：' + (err && err.message ? err.message : err)); } }
 });
@@ -3332,6 +3572,7 @@ document.addEventListener('input', function (e) {
   const t = e.target; if (!t || !t.id) return;
   if (t.id === 'stuSearch') { ui.search = t.value; refreshStudentTopics(); }
   else if (t.id === 'adminStuSearch') { ui.adminSearch = t.value; refreshAdminStudentList(); }
+  else if (t.id === 'assignSearch') { refreshAssignTopicList(); }
   else if (t.id === 'selfTitle') { updateMySelf((s) => { s.title = t.value; }, false); }
   else if (t.id === 'selfIntro') {
     updateMySelf((s) => { s.intro = t.value; }, false);
