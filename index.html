@@ -256,6 +256,16 @@ a.btn{cursor:pointer}
 .searchbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line-2);border-radius:13px;padding:0 12px;color:var(--muted)}
 .searchbar input{flex:1;min-width:0;border:0;background:transparent;padding:10px 0;font-size:13.5px;color:var(--ink);outline:none}
 .searchbar input::placeholder{color:#a3aca7}
+.stu-only-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px 0}
+.stu-only-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;user-select:none;position:relative}
+.stu-only-toggle input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.sot-box{width:18px;height:18px;border-radius:6px;border:1.5px solid #c9c2b3;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none;transition:background .15s ease,border-color .15s ease}
+.sot-box .ic{opacity:0;transform:scale(.7);transition:opacity .15s ease,transform .15s ease}
+.stu-only-toggle.on .sot-box{background:var(--brand);border-color:var(--brand)}
+.stu-only-toggle.on .sot-box .ic{opacity:1;transform:scale(1)}
+.stu-only-toggle.on .sot-txt{color:var(--brand-ink)}
+.stu-only-toggle input:focus-visible + .sot-box{box-shadow:0 0 0 3px rgba(13,92,82,.18)}
+.stu-only-tip{font-size:11px;color:var(--muted);white-space:nowrap}
 .field-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;margin:0 -2px;scrollbar-width:none}
 .field-chips::-webkit-scrollbar{display:none}
 .fchip{flex:none;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:500}
@@ -1458,7 +1468,7 @@ let pushPending = 0, pushChain = Promise.resolve(), pollTimer = null;
 let ACCTS = { admins: [], modified: [] }; // 账号管理页数据（仅导师可取）
 const ui = {
   route: 'login', adminTab: 'overview', studentTab: 'topics', curStudent: null,
-  search: '', fieldFilter: 'all', loginUser: '',
+  search: '', fieldFilter: 'all', stuOnlyOpen: false, loginUser: '',
   studentFilter: 'all', adminSearch: '',
   matchStrategy: 'da', resultView: 'student',
   prev: null, modal: null
@@ -1766,6 +1776,13 @@ function studentTopicsHtml(me, picks, X, freshPub) {
   const fields = []; S.topics.forEach((t) => { if (t.field && fields.indexOf(t.field) < 0) fields.push(t.field); });
   const chips = '<button class="fchip ' + (ui.fieldFilter === 'all' ? 'on' : '') + '" data-act="stuField" data-field="all">全部</button>' +
     fields.map((f) => '<button class="fchip ' + (ui.fieldFilter === f ? 'on' : '') + '" data-act="stuField" data-field="' + esc(f) + '">' + esc(f) + '</button>').join('');
+  const pickCount = myPicks().length;
+  const selectableCount = (!locked && pickCount < X) ? S.topics.filter((t) => topicOpenQuota(t) > 0 && myPicks().indexOf(t.id) < 0).length : 0;
+  const hiddenCount = S.topics.length - selectableCount;
+  const onlyOpenRow = '<div class="stu-only-row">' +
+    '<label class="stu-only-toggle' + (ui.stuOnlyOpen ? ' on' : '') + '"><input type="checkbox" id="stuOnlyOpen" aria-label="只显示可选题目"' + (ui.stuOnlyOpen ? ' checked' : '') + '>' +
+      '<span class="sot-box" aria-hidden="true">' + icon('check', 11) + '</span><span class="sot-txt">只显示可选题目</span></label>' +
+    '<span class="stu-only-tip">' + (ui.stuOnlyOpen ? ('已隐藏 ' + hiddenCount + ' 道') : ('可选 ' + selectableCount + ' 道')) + '</span></div>';
   const selfCur = mySelf();
   const selfEntry = '<button class="self-entry' + (selfCur.on ? ' on' : '') + '" data-act="stuTab" data-tab="self">' + icon('spark', 16) +
     '<span><b>' + (selfCur.on ? '已填写自拟题目' : '想自己拟题？') + '</b> ' + (selfCur.on ? esc(selfCur.title || '待补全题目名称') : '除了选题目，也可以提交自拟题目，由导师审核') + '</span>' +
@@ -1777,6 +1794,7 @@ function studentTopicsHtml(me, picks, X, freshPub) {
         '<button class="btn tiny soft sp-btn" data-act="stuTab" data-tab="picks">查看志愿表</button></div>' +
       selfEntry +
       '<div class="searchbar">' + icon('search', 18) + '<input id="stuSearch" type="search" placeholder="搜索题目、导师或方向" value="' + esc(ui.search || '') + '" autocomplete="off"></div>' +
+      onlyOpenRow +
       '<div class="field-chips">' + chips + '</div>' +
       '<div id="stTopicList" class="topic-list">' + studentTopicCardsHtml() + '</div>' +
     '</div>';
@@ -1788,10 +1806,22 @@ function studentTopicCardsHtml() {
   const list = S.topics.filter((t) => {
     if (ui.fieldFilter !== 'all' && t.field !== ui.fieldFilter) return false;
     if (q && (t.name + t.mentor + (t.field || '') + (t.intro || '')).toLowerCase().indexOf(q) < 0) return false;
+    if (ui.stuOnlyOpen) {
+      if (locked || picks.length >= X) return false;
+      if (picks.indexOf(t.id) >= 0) return false;
+      if (topicOpenQuota(t) <= 0) return false;
+    }
     return true;
   });
   if (!S.topics.length) return emptyBox('还没有题目', '请先在导师端添加题目与名额');
-  if (!list.length) return '<div class="empty">没有找到符合条件的题目，换个关键词或方向看看</div>';
+  if (!list.length) {
+    if (ui.stuOnlyOpen) {
+      if (locked) return '<div class="empty">填报已截止，志愿已锁定，暂无可选题目</div>';
+      if (picks.length >= X) return '<div class="empty">你的志愿已填满（' + picks.length + '/' + X + '），可到「我的志愿」调整已选题目</div>';
+      return '<div class="empty">当前筛选条件下没有可选的题目：可能已被导师指定或名额已满，试试取消勾选或切换方向</div>';
+    }
+    return '<div class="empty">没有找到符合条件的题目，换个关键词或方向看看</div>';
+  }
   return list.map((t) => {
     const idx = picks.indexOf(t.id); const sel = idx >= 0;
     const first = hot.first[t.id] || 0, total = hot.total[t.id] || 0;
@@ -2751,7 +2781,7 @@ function doLogout(msg) {
   AUTH = null; ROLE = null; saveAuth();
   S = emptyState(); ACCTS = { admins: [], modified: [] };
   ui.curStudent = null; ui.modal = null; ui.prev = null;
-  ui.search = ''; ui.fieldFilter = 'all'; ui.adminSearch = ''; ui.studentFilter = 'all'; ui.loginUser = '';
+  ui.search = ''; ui.fieldFilter = 'all'; ui.stuOnlyOpen = false; ui.adminSearch = ''; ui.studentFilter = 'all'; ui.loginUser = '';
   ui.route = 'login'; ui.adminTab = 'overview'; ui.studentTab = 'topics';
   try { document.getElementById('modalRoot').innerHTML = ''; } catch (e) { /* ignore */ }
   try { history.pushState(null, '', '#/login'); } catch (e) { /* ignore */ }
@@ -3558,6 +3588,7 @@ document.addEventListener('click', function (e) {
   try { handleAction(act, el.dataset, el); } catch (err) { console.error(err); toast('操作失败：' + (err && err.message ? err.message : err)); }
 });
 document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'stuOnlyOpen') { ui.stuOnlyOpen = !!e.target.checked; render(); return; }
   if (e.target && (e.target.id === 'assignField' || e.target.id === 'assignOnlyOpen')) { refreshAssignTopicList(); return; }
   const el = e.target && e.target.closest ? e.target.closest('[data-change]') : null;
   if (el) { try { handleChange(el); } catch (err) { console.error(err); toast('操作失败：' + (err && err.message ? err.message : err)); } }
